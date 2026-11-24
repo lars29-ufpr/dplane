@@ -21,6 +21,25 @@ export const MODELS_2D = [
             return { x: nextX, y: nextY };
         }
     },
+{
+    id: 'henon',
+    nameKey: 'model.henon.name',
+    nameFallback: 'Mapa de Hénon',
+    defaultX0: 0.0,
+        defaultY0: 0.0,
+            domainX: { min: -1.5, max: 1.5 },
+            domainY: { min: -0.5, max: 0.5 },
+            params: [
+                { id: 'a', labelKey: 'model.henon.param.a', default: 1.4, min: 0.0, max: 1.6, step: 0.01 },
+                { id: 'b', labelKey: 'model.henon.param.b', default: 0.3, min: -0.5, max: 0.5, step: 0.01 }
+            ],
+            step: function(x, y, p) {
+                return {
+                    x: 1 - p.a * x * x + y,
+                    y: p.b * x
+                };
+            }
+},
     {
         id: 'ikeda',
         nameKey: 'model.ikeda.name',

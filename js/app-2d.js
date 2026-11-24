@@ -39,6 +39,10 @@ class DPlane2DApp {
         });
 
         this.modelSelect = document.getElementById('model-select');
+        this.tsModeSelect = document.getElementById('timeseries-mode-select');
+        if (this.tsModeSelect) {
+            this.tsModeSelect.addEventListener('change', () => this.updateSimulation());
+        }
         this.slidersContainer = document.getElementById('sliders-container');
         this.x0Slider = document.getElementById('x0-slider');
         this.x0Input = document.getElementById('x0-input');
@@ -194,12 +198,14 @@ class DPlane2DApp {
             this.iterations
         );
 
+        const tsMode = this.tsModeSelect ? this.tsModeSelect.value : 'both';
         this.timeSeriesPlot.render(
             this.currentModel.step,
             this.currentParams,
             this.currentX0,
             this.currentY0,
-            150
+            150,
+            tsMode
         );
     }
 }

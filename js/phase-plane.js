@@ -68,20 +68,24 @@ let x = x0;
             currentIter++;
         }
         ctx.stroke();
-
-        ctx.fillStyle = '#06b6d4'; 
-
+const getBandStyle = (iter) => {
+            if (iter <= 100) return 'rgba(203, 213, 225, 0.45)';
+            if (iter <= 1000) return 'rgba(59, 130, 246, 0.55)';
+            if (iter <= 5000) return 'rgba(34, 211, 238, 0.45)';
+            return 'rgba(125, 211, 252, 0.22)';
+        };
         const drawBatch = () => {
-            const batchSize = 1200; 
-            
+            const batchSize = 1200;
+            const buckets = new Map();
+
             for (let i = 0; i < batchSize && currentIter < iterations; i++) {
                 const next = stepFunc(x, y, params);
-                x = next.x; 
+                x = next.x;
                 y = next.y;
                 currentIter++;
 
                 if (!isFinite(x) || !isFinite(y) || Math.abs(x) > 1e6 || Math.abs(y) > 1e6) {
-                    currentIter = iterations; 
+                    currentIter = iterations;
                     break;
                 }
 
@@ -89,7 +93,16 @@ let x = x0;
                 const sy = vp.toScreenY(y);
 
                 if (sx >= 0 && sx <= vp.width && sy >= 0 && sy <= vp.height) {
-                    ctx.fillRect(sx, sy, 1, 1);
+                    const style = getBandStyle(currentIter);
+                    if (!buckets.has(style)) buckets.set(style, []);
+                    buckets.get(style).push(sx, sy);
+                }
+            }
+
+            for (const [style, coords] of buckets.entries()) {
+                ctx.fillStyle = style;
+                for (let j = 0; j < coords.length; j += 2) {
+                    ctx.fillRect(coords[j], coords[j + 1], 1, 1);
                 }
             }
 
