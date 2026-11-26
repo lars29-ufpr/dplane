@@ -31,15 +31,34 @@ class DPlane2DApp {
         }
 
         window.addEventListener('languageChanged', () => {
+            const savedTsMode = this.tsModeSelect ? this.tsModeSelect.value : 'both';
+            const savedParams = { ...this.currentParams };
             this.populateModelSelector();
             if (this.currentModel) {
                 this.modelSelect.value = this.currentModel.id;
-                this.buildSliders(true); // true = preserva valores atuais dos sliders ao trocar idioma
+                this.buildSliders();
+                this.updateModelInfo();
+                if (this.currentModel.params) {
+                    this.currentModel.params.forEach((param) => {
+                        if (savedParams[param.id] !== undefined && this.paramSliderMap[param.id]) {
+                            const val = savedParams[param.id];
+                            this.currentParams[param.id] = val;
+                            const ctrl = this.paramSliderMap[param.id];
+                            ctrl.slider.value = val;
+                            ctrl.label.textContent = `${ctrl.translatedLabel}: ${val.toFixed(2)}`;
+                        }
+                    });
+                }
+                if (this.tsModeSelect) {
+                    this.tsModeSelect.value = savedTsMode;
+                }
+                this.updateSimulation();
             }
         });
 
         this.modelSelect = document.getElementById('model-select');
         this.tsModeSelect = document.getElementById('timeseries-mode-select');
+        this.modelDescDisplay = document.getElementById('model-2d-desc');
         if (this.tsModeSelect) {
             this.tsModeSelect.addEventListener('change', () => this.updateSimulation());
         }
@@ -138,7 +157,11 @@ class DPlane2DApp {
         this.buildSliders(false);
         this.updateSimulation();
     }
-
+    updateModelInfo() {
+        if (!this.currentModel || !this.modelDescDisplay) return;
+        const dict = translations[currentLang] || translations.pt;
+        this.modelDescDisplay.textContent = dict[this.currentModel.descKey] || '';
+    }
     buildSliders(preserveValues = false) {
         this.slidersContainer.innerHTML = '';
         if (!preserveValues) {

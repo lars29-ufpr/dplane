@@ -2,14 +2,16 @@
 
 export const MODELS_1D = [
     {
-        id: "blank",
-        nameKey: "model.blank.name",
-        formula: "x",
-        params: [], 
-        defaultX0: 0.5,
-        domain: { min: -5, max: 5 },
-        descKey: "model.blank.desc",
-        bifurcationConfig: null 
+        id: "tent",
+        nameKey: "model.tent.name",
+        formula: "p.r * Math.min(x, 1 - x)",
+            params: [
+                { id: "r", labelKey: "model.tent.param.r", min: 0.0, max: 2.0, step: 0.01, default: 1.5 }
+            ],
+            defaultX0: 0.2,
+                domain: { min: 0, max: 1 },
+                descKey: "model.tent.desc",
+                bifurcationConfig: { paramX: "r", xMin: 0.0, xMax: 2.0, yMin: 0, yMax: 1 }
     },
     {
         id: "logistic",

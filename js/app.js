@@ -32,6 +32,10 @@ class DPlaneApp {
         this.modelSelect = document.getElementById('model-select');
         this.slidersContainer = document.getElementById('sliders-container');
         this.lyapunovDisplay = document.getElementById('lyapunov-value');
+        this.regimeDisplay = document.getElementById('regime-value');
+        this.paramSliderMap = {};
+        this.modelFormulaDisplay = document.getElementById('model-formula');
+        this.modelDescDisplay = document.getElementById('model-desc');
         this.x0Input = document.getElementById('x0-input');
         this.x0Slider = document.getElementById('x0-slider');
 
@@ -45,6 +49,8 @@ class DPlaneApp {
             // CORREÇÃO: Só reconstrói os sliders se já existir um modelo carregado
             if (this.currentModel) {
                 this.buildSliders();
+                this.updateModelInfo();
+                this.updateSimulation(false);
             }
         });
 
@@ -73,6 +79,36 @@ class DPlaneApp {
         this.bifurcationViewport = new Viewport(bifCanvas, 0, 4, 0, 1);
         this.bifurcationPlot = new BifurcationPlot(bifCanvas, this.bifurcationViewport);
         setupInteractions(bifCanvas, this.bifurcationViewport, () => this.updateBifurcationOnly());
+
+        let downX = 0, downY = 0;
+        bifCanvas.addEventListener('mousedown', (e) => {
+            downX = e.clientX;
+            downY = e.clientY;
+        });
+        bifCanvas.addEventListener('click', (e) => {
+            if (Math.hypot(e.clientX - downX, e.clientY - downY) > 4) return;
+            if (!this.currentModel || !this.currentModel.bifurcationConfig) return;
+
+            const rect = bifCanvas.getBoundingClientRect();
+            const px = e.clientX - rect.left;
+            const innerLeft = this.bifurcationViewport.padding.left;
+            const innerRight = this.bifurcationViewport.width - this.bifurcationViewport.padding.right;
+            if (px < innerLeft || px > innerRight) return;
+
+            const paramId = this.currentModel.bifurcationConfig.paramX;
+            const ctrl = this.paramSliderMap[paramId];
+            if (!ctrl) return;
+
+            let newVal = this.bifurcationViewport.toWorldX(px);
+            const minV = parseFloat(ctrl.slider.min);
+            const maxV = parseFloat(ctrl.slider.max);
+            newVal = Math.max(minV, Math.min(maxV, newVal));
+
+            this.currentParams[paramId] = newVal;
+            ctrl.slider.value = newVal;
+            ctrl.label.textContent = `${ctrl.translatedLabel}: ${newVal.toFixed(2)}`;
+            this.updateSimulation(false, paramId, newVal);
+        });
     }
 
     populateModelSelector() {
@@ -115,10 +151,26 @@ class DPlaneApp {
             this.bifurcationViewport.yMin = bifConfig.yMin;
             this.bifurcationViewport.yMax = bifConfig.yMax;
         }
-
         this.buildSliders();
-        this.updateSimulation(true); 
+        this.updateModelInfo();
+        this.updateSimulation(true);
     }
+
+    updateModelInfo() {
+        if (!this.currentModel) return;
+        const t = translations[currentLang] || translations.pt;
+        if (this.modelFormulaDisplay) {
+            const cleanFormula = String(this.currentModel.formula || '')
+            .replace(/p\./g, '')
+            .replace(/Math\./g, '')
+            .replace(/(^|[^a-zA-Z])x(?=[^a-zA-Z]|$)/g, '$1xₙ');
+            this.modelFormulaDisplay.textContent = `xₙ₊₁ = ${cleanFormula}`;
+        }
+        if (this.modelDescDisplay) {
+            this.modelDescDisplay.textContent = t[this.currentModel.descKey] || '';
+        }
+    }
+
 
     buildSliders() {
         // CORREÇÃO DE SEGURANÇA: Aborta se o modelo ainda não existir
@@ -206,6 +258,7 @@ class DPlaneApp {
 
             wrapper.appendChild(label);
             wrapper.appendChild(controlRow);
+            this.paramSliderMap[param.id] = { slider, label, translatedLabel };
             this.slidersContainer.appendChild(wrapper);
         });
     }
@@ -242,7 +295,9 @@ class DPlaneApp {
             this.lyapunovDisplay.textContent = `λ = ${isNaN(lyapunov) ? 'Div' : lyapunov.toFixed(3)}`;
             this.lyapunovDisplay.style.color = lyapunov > 0 ? '#ef4444' : '#10b981';
         }
-
+        if (this.regimeDisplay) {
+            this.regimeDisplay.textContent = this.detectRegime();
+        }
         this.updateCobwebOnly();
         
         this.timeSeriesPlot.render(
@@ -260,6 +315,29 @@ class DPlaneApp {
         } else if (changedParamId && this.currentModel.bifurcationConfig && this.currentModel.bifurcationConfig.paramX === changedParamId) {
             this.bifurcationPlot.drawParamIndicator(changedParamValue);
         }
+    }
+    detectRegime() {
+        const t = translations[currentLang] || translations.pt;
+        let x = this.currentX0;
+        for (let i = 0; i < 400; i++) {
+            x = this.compiledFunc(x, this.currentParams);
+            if (!isFinite(x) || Math.abs(x) > 1e6) return t["regime.divergent"];
+        }
+        const tail = [];
+        for (let i = 0; i < 64; i++) {
+            x = this.compiledFunc(x, this.currentParams);
+            if (!isFinite(x) || Math.abs(x) > 1e6) return t["regime.divergent"];
+            tail.push(x);
+        }
+        const last = tail[tail.length - 1];
+        const eps = 1e-4;
+        if (Math.abs(tail[tail.length - 2] - last) < eps) return t["regime.fixed"];
+        for (let p = 2; p <= 32; p++) {
+            if (Math.abs(tail[tail.length - 1 - p] - last) < eps) {
+                return t["regime.period"].replace("{k}", p);
+            }
+        }
+        return t["regime.chaos"];
     }
 }
 

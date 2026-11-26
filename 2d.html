@@ -64,6 +64,9 @@
             <div id="sliders-container" class="sliders-container">
                 <!-- Sliders injetados aqui -->
             </div>
+            <div class="control-group" style="margin-top: 12px;">
+             <p id="model-2d-desc" class="model-desc" style="font-size: 0.85rem; line-height: 1.45; color: var(--text-muted); margin: 0;"></p>
+         </div>
         </aside>
 
         <section class="plots-area" style="grid-template-columns: 1fr;">
@@ -75,10 +78,10 @@
             <div class="plot-card full-width" style="height: 30vh; display: flex; flex-direction: column;">
          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
     <h2 data-i18n="plot.timeseries2d" style="margin: 0; white-space: nowrap;">Série Temporal (X e Y vs n)</h2>
-    <select id="timeseries-mode-select" style="padding: 4px 8px; border-radius: 6px; font-size: 0.85rem; width: auto;">
-        <option value="both">X e Y</option>
-        <option value="x">Apenas X</option>
-        <option value="y">Apenas Y</option>
+ <select id="timeseries-mode-select" style="padding: 4px 8px; border-radius: 6px; font-size: 0.85rem; width: auto;">
+        <option value="both" data-i18n="ts.mode.both">X e Y</option>
+        <option value="x" data-i18n="ts.mode.x">Apenas X</option>
+        <option value="y" data-i18n="ts.mode.y">Apenas Y</option>
     </select>
 </div>
                 <canvas id="timeseries-2d-canvas" style="flex: 1; width: 100%;"></canvas>
