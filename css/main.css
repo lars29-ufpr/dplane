@@ -195,3 +195,111 @@ canvas {
     -webkit-appearance: none;
     margin: 0;
 }
+
+/* ==========================================================================
+   Responsividade Mobile: Aviso na Vertical + Layout Otimizado na Horizontal
+   ========================================================================== */
+
+/* 1. Celular em pé (Portrait): solicita rotação para modo paisagem */
+@media screen and (max-width: 768px) and (orientation: portrait) {
+    body {
+        overflow: hidden !important;
+        height: 100vh !important;
+    }
+
+    body > * {
+        visibility: hidden !important;
+    }
+
+    body::before {
+        content: "↻";
+        position: fixed;
+        top: 38%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 3.5rem;
+        color: var(--accent);
+        z-index: 9999;
+        visibility: visible;
+    }
+
+    body::after {
+        content: "Gire o celular para a horizontal (modo paisagem) para visualizar os gráficos do dplane.";
+        position: fixed;
+        top: 52%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 82%;
+        max-width: 340px;
+        text-align: center;
+        font-size: 1.05rem;
+        line-height: 1.5;
+        color: var(--text-main);
+        background-color: var(--panel-bg);
+        border: 1px solid var(--accent);
+        border-radius: 12px;
+        padding: 1.25rem 1.5rem;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+        z-index: 9999;
+        visibility: visible;
+    }
+}
+
+/* 2. Celular deitado (Landscape): barra compacta + gráficos largos em 1 coluna */
+@media screen and (max-height: 540px) and (orientation: landscape) {
+    .top-bar {
+        padding: 0.45rem 1rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .top-bar h1 {
+        font-size: 1.15rem;
+    }
+
+    .subtitle {
+        font-size: 0.82rem;
+    }
+
+    .diagnostic-badge {
+        padding: 0.25rem 0.65rem;
+        font-size: 0.85rem;
+    }
+
+    .dashboard {
+        padding: 0.65rem;
+        gap: 0.65rem;
+        align-items: flex-start;
+    }
+
+    .control-panel {
+        width: 245px;
+        flex-shrink: 0;
+        padding: 0.85rem;
+        gap: 0.9rem;
+        font-size: 0.88rem;
+    }
+
+    .instructions {
+        font-size: 0.78rem;
+    }
+
+    .plots-area {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+
+    .plot-card {
+        padding: 0.75rem;
+    }
+
+    .plot-card h2 {
+        font-size: 0.95rem;
+        margin-bottom: 0.5rem;
+    }
+
+    canvas,
+    .plot-card.full-width canvas {
+        height: 260px;
+    }
+}
