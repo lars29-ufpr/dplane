@@ -304,6 +304,35 @@
       text-decoration: underline;
       margin: 0 8px;
     }
+    .suite-ecosystem-box {
+      background: rgba(34, 211, 238, 0.08);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 14px 0 18px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+    .suite-ecosystem-box a {
+      color: var(--cyan-accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .suite-ecosystem-box a:hover {
+      text-decoration: underline;
+    }
+    .footer-links a {
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 0.85rem;
+      margin: 0 8px;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover {
+      color: var(--cyan-accent);
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
@@ -339,6 +368,10 @@
 
       <hr class="about-divider">
 
+      <div class="suite-ecosystem-box">
+        Parte do ecossistema de Dinâmica da UFPR — explore também os simuladores de tempo contínuo <strong>dfieldX</strong> e <strong>pplaneX</strong> na <a href="https://lars29-ufpr.github.io/suite-edo/" target="_blank" rel="noopener noreferrer">Suíte de Análise de EDOs ↗</a>.
+      </div>
+
       <div class="institutional-logos">
         <img src="assets/ufpr.jpg" alt="Logo UFPR">
         <img src="assets/DMAT.png" alt="Brasão DMAT - UFPR">
@@ -371,6 +404,7 @@
       <div><strong>dplane</strong> • Departamento de Matemática (DMAT) • Universidade Federal do Paraná (UFPR)</div>
       <div class="footer-links">
         <button type="button" onclick="reabrirSobre()">Sobre o dplane</button>
+        <a href="https://lars29-ufpr.github.io/suite-edo/" target="_blank" rel="noopener noreferrer">Suíte de EDOs (dfieldX &amp; pplaneX) ↗</a>
       </div>
     </footer>
   </main>
