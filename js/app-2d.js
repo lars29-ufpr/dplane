@@ -36,16 +36,17 @@ class DPlane2DApp {
             this.populateModelSelector();
             if (this.currentModel) {
                 this.modelSelect.value = this.currentModel.id;
-                this.buildSliders();
+                this.buildSliders(true);
                 this.updateModelInfo();
-                if (this.currentModel.params) {
+                if (this.currentModel.params && this.paramSliderMap) {
                     this.currentModel.params.forEach((param) => {
-                        if (savedParams[param.id] !== undefined && this.paramSliderMap[param.id]) {
+                        const ctrl = this.paramSliderMap[param.id];
+                        if (savedParams[param.id] !== undefined && ctrl && ctrl.slider && ctrl.label) {
                             const val = savedParams[param.id];
                             this.currentParams[param.id] = val;
-                            const ctrl = this.paramSliderMap[param.id];
                             ctrl.slider.value = val;
-                            ctrl.label.textContent = `${ctrl.translatedLabel}: ${val.toFixed(2)}`;
+                            const decimals = (param.step < 0.01) ? 3 : 2;
+                            ctrl.label.textContent = `${ctrl.translatedLabel}: ${val.toFixed(decimals)}`;
                         }
                     });
                 }
@@ -59,6 +60,7 @@ class DPlane2DApp {
         this.modelSelect = document.getElementById('model-select');
         this.tsModeSelect = document.getElementById('timeseries-mode-select');
         this.modelDescDisplay = document.getElementById('model-2d-desc');
+        this.modelFormulaDisplay = document.getElementById('model-2d-formula');
         if (this.tsModeSelect) {
             this.tsModeSelect.addEventListener('change', () => this.updateSimulation());
         }
@@ -156,25 +158,33 @@ class DPlane2DApp {
 
         this.buildSliders(false);
         this.updateSimulation();
+        this.updateModelInfo();
     }
+
     updateModelInfo() {
-        if (!this.currentModel || !this.modelDescDisplay) return;
-        const dict = translations[currentLang] || translations.pt;
-        this.modelDescDisplay.textContent = dict[this.currentModel.descKey] || '';
+        if (!this.currentModel) return;
+        if (this.modelFormulaDisplay) {
+            this.modelFormulaDisplay.textContent = this.currentModel.formula || '';
+        }
+        if (this.modelDescDisplay) {
+            const dict = translations[currentLang] || translations.pt;
+            this.modelDescDisplay.textContent = dict[this.currentModel.descKey] || '';
+        }
     }
+
     buildSliders(preserveValues = false) {
         this.slidersContainer.innerHTML = '';
         if (!preserveValues) {
             this.currentParams = {};
         }
 
-        if (!this.currentModel.params) return;
+        if (!this.currentModel || !this.currentModel.params) return;
         const dict = translations[currentLang] || translations.pt;
 
         this.currentModel.params.forEach(param => {
             const val = (preserveValues && this.currentParams[param.id] !== undefined)
-                ? this.currentParams[param.id]
-                : param.default;
+            ? this.currentParams[param.id]
+            : param.default;
             this.currentParams[param.id] = val;
 
             const wrapper = document.createElement('div');

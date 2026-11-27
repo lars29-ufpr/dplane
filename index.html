@@ -1,93 +1,581 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>dplane | Sistemas Dinâmicos Discretos</title>
-    <link rel="stylesheet" href="css/main.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dplane • Sistemas Dinâmicos Discretos</title>
+  <link rel="icon" type="image/jpeg" href="assets/dplane.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0b1329;
+      --card-bg: #131d3b;
+      --card-border: #1e2c56;
+      --cyan-accent: #22d3ee;
+      --green-btn: #22c55e;
+      --green-btn-hover: #16a34a;
+      --coral-accent: #f87171;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      user-select: none;
+    }
+
+    /* Etapa 1: Canvas da Animação de Abertura */
+    #matrix-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 100;
+      cursor: pointer;
+      transition: opacity 0.8s ease-out;
+    }
+
+    #skip-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 28px;
+      z-index: 101;
+      background: rgba(19, 29, 59, 0.7);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: all 0.2s;
+    }
+
+    #skip-btn:hover {
+      color: var(--cyan-accent);
+      border-color: var(--cyan-accent);
+    }
+
+    /* Etapa 2: Tela "Sobre" */
+    #about-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease-in;
+      overflow-y: auto;
+    }
+
+    #about-screen.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .about-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      max-width: 620px;
+      width: 100%;
+      padding: 28px 34px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .about-logo-badge {
+      width: 76px;
+      height: 76px;
+      border-radius: 16px;
+      margin: 0 auto 10px;
+      display: block;
+      border: 1px solid rgba(34, 211, 238, 0.25);
+    }
+
+    .about-title {
+      font-family: 'Comfortaa', sans-serif;
+      font-size: 2.1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .about-version {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .about-author {
+      color: #60a5fa;
+      font-weight: 600;
+      font-size: 0.96rem;
+      line-height: 1.45;
+      margin-bottom: 6px;
+    }
+
+    .about-credit {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .about-divider {
+      border: 0;
+      border-top: 1px solid var(--card-border);
+      margin: 16px 0;
+    }
+
+    .about-subtitle {
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+
+    .about-list {
+      text-align: left;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      padding: 0 8px;
+    }
+
+    .about-list li::before {
+      content: "• ";
+      color: var(--cyan-accent);
+      font-weight: bold;
+    }
+
+    /* Pílula institucional preservando as cores originais da UFPR e do DMAT */
+    .institutional-logos {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      margin: 14px 0 20px;
+      background: #f8fafc;
+      padding: 10px 22px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .institutional-logos img {
+      height: 44px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .primary-btn {
+      display: block;
+      margin: 0 auto;
+      background: var(--green-btn);
+      color: #052e16;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 32px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .primary-btn:hover {
+      background: var(--green-btn-hover);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    /* Etapa 3: Lobby Principal (Escolha Módulo 1D / Módulo 2D) */
+    #main-interface {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease-in;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 40px 20px 20px;
+      position: relative;
+      z-index: 10;
+    }
+
+    #main-interface.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .lobby-header {
+      text-align: center;
+    }
+
+    .brand-title {
+      font-family: 'Comfortaa', sans-serif;
+      font-size: 3.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .brand-subtitle {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 24px;
+    }
+
+    .modules-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      width: 100%;
+      max-width: 960px;
+    }
+
+    @media (max-width: 720px) {
+      .modules-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .module-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 32px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .module-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--cyan-accent);
+      box-shadow: 0 12px 30px rgba(34, 211, 238, 0.15);
+    }
+
+    .module-card h2 {
+      font-size: 1.45rem;
+      margin-bottom: 10px;
+      color: var(--cyan-accent);
+    }
+
+    .module-card p {
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    footer {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-links button {
+      background: none;
+      border: none;
+      color: var(--cyan-accent);
+      font-size: 0.84rem;
+      cursor: pointer;
+      text-decoration: underline;
+      margin: 0 8px;
+    }
+  </style>
 </head>
 <body>
-   <header class="top-bar">
-        <h1>
-            <span data-i18n="title.main">dplane</span> 
-            <span class="subtitle" data-i18n="title.module">Módulo 1D</span>
-        </h1>
-        
-        <!-- Navegação entre os módulos -->
-        <nav class="module-nav" style="margin-left: 1rem; display: flex; gap: 10px;">
-            <a href="index.html" class="nav-btn active" style="color: var(--accent); text-decoration: none; padding: 5px 10px; border: 1px solid var(--accent); border-radius: 4px; background: rgba(56, 189, 248, 0.1);">1D</a>
-            <a href="2d.html" class="nav-btn" style="color: var(--text-muted); text-decoration: none; padding: 5px 10px; border: 1px solid var(--border); border-radius: 4px;">2D</a>
-        </nav>
-        
-        <!-- Seletor de Idiomas -->
-        <div class="lang-selector" style="margin-left: auto; margin-right: 15px;">
-            <select id="lang-select">
-                <option value="pt">🇧🇷 Português</option>
-                <option value="en">🇺🇸 English</option>
-                <option value="es">🇪🇸 Español</option>
-            </select>
-        </div>
 
-      <div class="diagnostic-badge">
-            <span data-i18n="label.lyapunov">Expoente de Lyapunov:</span> <span id="lyapunov-value">Calculando...</span>
-            <span style="margin: 0 8px; opacity: 0.4;">|</span>
-            <span id="regime-value">—</span>
-        </div>
-    </header>
+  <!-- Etapa 1: Abertura Matrix -->
+  <canvas id="matrix-canvas"></canvas>
+  <button id="skip-btn" onclick="irParaSobre()">Pular Introdução ✕</button>
 
-    <main class="dashboard">
-        <!-- Painel de Controles Lateral -->
-        <aside class="control-panel">
-            <div class="control-group">
-                <label for="model-select" data-i18n="label.model">Modelo Dinâmico</label>
-                <select id="model-select"></select>
-            </div>
+  <!-- Etapa 2: Sobre o dplane -->
+  <section id="about-screen">
+    <div class="about-card">
+      <canvas id="dplane-icon-canvas" class="about-logo-badge" width="152" height="152"></canvas>
+      <h1 class="about-title"><span style="color: var(--cyan-accent);">d</span>plane</h1>
+      <p class="about-version">Versão 1.0 (2026)</p>
 
-            <div class="control-group">
-                <label data-i18n="label.initial_condition">Condição Inicial (x₀)</label>
-                <div class="input-row">
-                    <input type="range" id="x0-slider" min="0" max="1" step="0.01">
-                    <input type="number" id="x0-input" step="0.01">
-                </div>
-            </div>
+      <div class="about-author">
+        Desenvolvido por:<br>
+        Luiz Antonio Ribeiro de Santana<br>
+        Departamento de Matemática (DMAT) — UFPR
+      </div>
+      <p class="about-credit">
+        Módulo 2D concebido a partir de sugestão do Prof. José Renato Ramos Barbosa.
+      </p>
 
-           <div id="sliders-container" class="sliders-container">
-             <!-- Sliders injetados pelo app.js entrarão aqui -->
-         </div>
+      <hr class="about-divider">
 
-         <div id="model-info" class="model-info" style="margin-top: 12px; padding: 10px; border: 1px solid var(--border); border-radius: 6px; background: rgba(15, 23, 42, 0.5); font-size: 0.85rem; line-height: 1.4;">
-             <div id="model-formula" style="font-family: monospace; color: var(--accent); margin-bottom: 6px; word-break: break-word;"></div>
-             <p id="model-desc" style="margin: 0; color: var(--text-muted);"></p>
-         </div
-            
-            <div class="instructions">
-                <p><strong data-i18n="tips.title">Dicas:</strong></p>
-                <ul>
-                    <li data-i18n="tips.zoom">Role a roda do mouse sobre o gráfico para dar Zoom.</li>
-                    <li data-i18n="tips.pan">Clique e arraste para mover a janela (Pan).</li>
-                    <li data-i18n="tips.butterfly">Observe o Efeito Borboleta na série temporal quando λ > 0.</li>
-                </ul>
-            </div>
-        </aside>
+      <p class="about-subtitle">Análise e Simulação de Sistemas Dinâmicos Discretos 1D e 2D</p>
+      <ul class="about-list">
+        <li>Exploração interativa de mapas escalares e sistemas planares acoplados.</li>
+        <li>Diagrama de teia (Cobweb), diagramas de bifurcação e séries temporais.</li>
+        <li>Retratos de fase 2D com controle em tempo real de condições iniciais, parâmetros e iterações.</li>
+      </ul>
 
-        <!-- Área dos Gráficos -->
-        <section class="plots-area">
-            <div class="plot-card">
-                <h2 data-i18n="plot.cobweb">Diagrama de Teia (Cobweb)</h2>
-                <canvas id="cobweb-canvas"></canvas>
-            </div>
-            <div class="plot-card">
-                <h2 data-i18n="plot.timeseries">Série Temporal (Órbita Dupla)</h2>
-                <canvas id="timeseries-canvas"></canvas>
-            </div>
-            <div class="plot-card full-width">
-                <h2 data-i18n="plot.bifurcation">Diagrama de Bifurcação 1D</h2>
-                <canvas id="bifurcation-canvas"></canvas>
-            </div>
-        </section>
-    </main>
+      <hr class="about-divider">
 
-<!-- Carrega o aplicativo como módulo ES6 -->
-    <script type="module" src="js/app.js?v=2"></script>
+      <div class="institutional-logos">
+        <img src="assets/ufpr.jpg" alt="Logo UFPR">
+        <img src="assets/DMAT.png" alt="Brasão DMAT - UFPR">
+      </div>
+
+      <button class="primary-btn" onclick="irParaLobby()">Continuar para os Módulos →</button>
+    </div>
+  </section>
+
+  <!-- Etapa 3: Lobby (Seleção 1D / 2D) -->
+  <main id="main-interface">
+    <div class="lobby-header">
+      <h1 class="brand-title"><span style="color: var(--cyan-accent);">d</span>plane</h1>
+      <p class="brand-subtitle">Ambiente computacional para análise e simulação de sistemas dinâmicos discretos.</p>
+    </div>
+
+    <div class="modules-grid">
+      <div class="module-card" onclick="window.location.href='1d.html'">
+        <h2>Módulo 1D</h2>
+        <p>Relações recorrentes escalares, séries temporais, diagramas de bifurcação e diagrama de teia (Cobweb Plot) interativo.</p>
+      </div>
+
+      <div class="module-card" onclick="window.location.href='2d.html'">
+        <h2>Módulo 2D</h2>
+        <p>Sistemas planares acoplados, retratos de fase com zoom/pan, séries temporais e exploração paramétrica.</p>
+      </div>
+    </div>
+
+    <footer>
+      <div><strong>dplane</strong> • Departamento de Matemática (DMAT) • Universidade Federal do Paraná (UFPR)</div>
+      <div class="footer-links">
+        <button type="button" onclick="reabrirSobre()">Sobre o dplane</button>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // Carrega assets/dplane.jpeg e recorta automaticamente a margem branca externa
+    function carregarLogoDplane() {
+      const iconCanvas = document.getElementById('dplane-icon-canvas');
+      if (!iconCanvas) return;
+      const ictx = iconCanvas.getContext('2d');
+      const img = new Image();
+      img.onload = () => {
+        const crop = Math.round(img.width * 0.11);
+        ictx.drawImage(
+          img,
+          crop, crop, img.width - crop * 2, img.height - crop * 2,
+          0, 0, iconCanvas.width, iconCanvas.height
+        );
+      };
+      img.src = 'assets/dplane.jpeg';
+    }
+    carregarLogoDplane();
+
+    // --- Animação de Abertura Matrix ---
+    const canvas = document.getElementById('matrix-canvas');
+    const ctx = canvas.getContext('2d');
+    const aboutScreen = document.getElementById('about-screen');
+    const mainInterface = document.getElementById('main-interface');
+    const skipBtn = document.getElementById('skip-btn');
+
+    let w, h;
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const palette = ['#1e293b', '#0369a1', '#0284c7', '#38bdf8', '#22d3ee'];
+
+    function gerarPontosDaLogo() {
+      const targets = [];
+      const cx = w / 2;
+      const cy = h / 2 - 40;
+
+      const turns = 2.8;
+      const totalPoints = 55;
+      for (let i = 0; i < totalPoints; i++) {
+        const theta = (i / totalPoints) * Math.PI * 2 * turns;
+        const r = 18 + Math.pow(i / totalPoints, 1.2) * 110;
+        targets.push({
+          x: cx + r * Math.cos(theta),
+          y: cy + r * Math.sin(theta),
+          color: (i === totalPoints - 1) ? '#f87171' : '#22d3ee',
+          size: (i === totalPoints - 1) ? 7 : 5
+        });
+      }
+
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = 450;
+      offCanvas.height = 100;
+      const offCtx = offCanvas.getContext('2d');
+      offCtx.font = "bold 64px 'Comfortaa', sans-serif";
+      offCtx.fillStyle = "#ffffff";
+      offCtx.fillText("dplane", 50, 75);
+
+      const imgData = offCtx.getImageData(0, 0, 450, 100).data;
+      const gap = 8;
+      for (let y = 0; y < 100; y += gap) {
+        for (let x = 0; x < 450; x += gap) {
+          const idx = (y * 450 + x) * 4;
+          if (imgData[idx + 3] > 128) {
+            const isD = x < 100;
+            targets.push({
+              x: cx - 225 + x,
+              y: cy + 130 + y,
+              color: isD ? '#22d3ee' : '#ffffff',
+              size: 4
+            });
+          }
+        }
+      }
+      return targets;
+    }
+
+    const targets = gerarPontosDaLogo();
+    const NUM_PARTICLES = targets.length + 220;
+    const particles = [];
+
+    class Particle {
+      constructor(index) {
+        this.index = index;
+        this.reset(true);
+      }
+
+      reset(init = false) {
+        this.x = Math.random() * w;
+        this.y = init ? Math.random() * h : -20;
+        this.vy = 2.5 + Math.random() * 5.5;
+        this.vx = (Math.random() - 0.5) * 1.5;
+        this.size = 3 + Math.random() * 4;
+        this.color = palette[Math.floor(Math.random() * palette.length)];
+        this.alpha = 0.2 + Math.random() * 0.7;
+
+        this.hasTarget = this.index < targets.length;
+        if (this.hasTarget) {
+          this.tx = targets[this.index].x;
+          this.ty = targets[this.index].y;
+          this.finalColor = targets[this.index].color;
+          this.finalSize = targets[this.index].size;
+        }
+      }
+
+      update(phase) {
+        if (phase === 'fall') {
+          this.y += this.vy;
+          this.x += this.vx;
+          if (this.y > h + 20) this.reset();
+        } else if (phase === 'assemble') {
+          if (this.hasTarget) {
+            this.x += (this.tx - this.x) * 0.08;
+            this.y += (this.ty - this.y) * 0.08;
+            this.color = this.finalColor;
+            this.size = this.finalSize;
+            this.alpha = 1;
+          } else {
+            this.y += this.vy * 0.4;
+            this.alpha *= 0.98;
+          }
+        } else if (phase === 'dissolve') {
+          this.x += (Math.random() - 0.5) * 18;
+          this.y += (Math.random() - 0.5) * 18 - 4;
+          this.alpha *= 0.92;
+        }
+      }
+
+      draw() {
+        if (this.alpha <= 0.02) return;
+        ctx.save();
+        ctx.globalAlpha = this.alpha;
+        ctx.fillStyle = this.color;
+        ctx.fillRect(this.x, this.y, this.size, this.size);
+        ctx.restore();
+      }
+    }
+
+    for (let i = 0; i < NUM_PARTICLES; i++) {
+      particles.push(new Particle(i));
+    }
+
+    let currentPhase = 'fall';
+    let frame = 0;
+
+    function loop() {
+      frame++;
+      ctx.fillStyle = '#0b1329';
+      ctx.fillRect(0, 0, w, h);
+
+      if (frame === 110) currentPhase = 'assemble';
+      if (frame === 340) irParaSobre();
+
+      for (let p of particles) {
+        p.update(currentPhase);
+        p.draw();
+      }
+
+      if (currentPhase !== 'done') {
+        requestAnimationFrame(loop);
+      }
+    }
+
+    function irParaSobre() {
+      if (currentPhase === 'dissolve' || currentPhase === 'done') return;
+      currentPhase = 'dissolve';
+      skipBtn.style.opacity = '0';
+
+      setTimeout(() => {
+        canvas.style.opacity = '0';
+        aboutScreen.classList.add('active');
+        setTimeout(() => {
+          currentPhase = 'done';
+          canvas.remove();
+          skipBtn.remove();
+        }, 800);
+      }, 450);
+    }
+
+    function irParaLobby() {
+      aboutScreen.classList.remove('active');
+      setTimeout(() => {
+        mainInterface.classList.add('active');
+        document.body.style.overflow = 'auto';
+      }, 300);
+    }
+
+    function reabrirSobre() {
+      mainInterface.classList.remove('active');
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => {
+        aboutScreen.classList.add('active');
+      }, 250);
+    }
+
+    canvas.addEventListener('click', irParaSobre);
+    requestAnimationFrame(loop);
+  </script>
 </body>
 </html>

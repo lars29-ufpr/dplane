@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>dplane | Sistemas Dinâmicos Discretos</title>
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+   <header class="top-bar">
+        <h1>
+            <span data-i18n="title.main">dplane</span> 
+            <span class="subtitle" data-i18n="title.module">Módulo 1D</span>
+        </h1>
+        
+        <!-- Navegação entre os módulos -->
+        <nav class="module-nav" style="margin-left: 1rem; display: flex; gap: 10px;">
+            <a href="1d.html" class="nav-btn active" style="color: var(--accent); text-decoration: none; padding: 5px 10px; border: 1px solid var(--accent); border-radius: 4px; background: rgba(56, 189, 248, 0.1);">1D</a>
+            <a href="2d.html" class="nav-btn" style="color: var(--text-muted); text-decoration: none; padding: 5px 10px; border: 1px solid var(--border); border-radius: 4px;">2D</a>
+        </nav>
+        
+        <!-- Seletor de Idiomas -->
+        <div class="lang-selector" style="margin-left: auto; margin-right: 15px;">
+            <select id="lang-select">
+                <option value="pt">🇧🇷 Português</option>
+                <option value="en">🇺🇸 English</option>
+                <option value="es">🇪🇸 Español</option>
+            </select>
+        </div>
+
+      <div class="diagnostic-badge">
+            <span data-i18n="label.lyapunov">Expoente de Lyapunov:</span> <span id="lyapunov-value">Calculando...</span>
+            <span style="margin: 0 8px; opacity: 0.4;">|</span>
+            <span id="regime-value">—</span>
+        </div>
+    </header>
+
+    <main class="dashboard">
+        <!-- Painel de Controles Lateral -->
+        <aside class="control-panel">
+            <div class="control-group">
+                <label for="model-select" data-i18n="label.model">Modelo Dinâmico</label>
+                <select id="model-select"></select>
+            </div>
+
+            <div class="control-group">
+                <label data-i18n="label.initial_condition">Condição Inicial (x₀)</label>
+                <div class="input-row">
+                    <input type="range" id="x0-slider" min="0" max="1" step="0.01">
+                    <input type="number" id="x0-input" step="0.01">
+                </div>
+            </div>
+
+           <div id="sliders-container" class="sliders-container">
+             <!-- Sliders injetados pelo app.js entrarão aqui -->
+         </div>
+
+         <div id="model-info" class="model-info" style="margin-top: 12px; padding: 10px; border: 1px solid var(--border); border-radius: 6px; background: rgba(15, 23, 42, 0.5); font-size: 0.85rem; line-height: 1.4;">
+             <div id="model-formula" style="font-family: monospace; color: var(--accent); margin-bottom: 6px; word-break: break-word;"></div>
+             <p id="model-desc" style="margin: 0; color: var(--text-muted);"></p>
+         </div
+            
+            <div class="instructions">
+                <p><strong data-i18n="tips.title">Dicas:</strong></p>
+                <ul>
+                    <li data-i18n="tips.zoom">Role a roda do mouse sobre o gráfico para dar Zoom.</li>
+                    <li data-i18n="tips.pan">Clique e arraste para mover a janela (Pan).</li>
+                    <li data-i18n="tips.butterfly">Observe o Efeito Borboleta na série temporal quando λ > 0.</li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Área dos Gráficos -->
+        <section class="plots-area">
+            <div class="plot-card">
+                <h2 data-i18n="plot.cobweb">Diagrama de Teia (Cobweb)</h2>
+                <canvas id="cobweb-canvas"></canvas>
+            </div>
+            <div class="plot-card">
+                <h2 data-i18n="plot.timeseries">Série Temporal (Órbita Dupla)</h2>
+                <canvas id="timeseries-canvas"></canvas>
+            </div>
+            <div class="plot-card full-width">
+                <h2 data-i18n="plot.bifurcation">Diagrama de Bifurcação 1D</h2>
+                <canvas id="bifurcation-canvas"></canvas>
+            </div>
+        </section>
+    </main>
+
+<!-- Carrega o aplicativo como módulo ES6 -->
+    <script type="module" src="js/app.js?v=2"></script>
+</body>
+</html>
