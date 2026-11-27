@@ -88,8 +88,7 @@ export const translations = {
 
         "model.cournot.name": "Duopólio de Cournot (Economia)",
         "model.cournot.param.v": "Velocidade Ajuste (v)",
-        "model.cournot.param.c": "Custo Marginal (c)"
-    },
+        "model.cournot.param.c": "Custo Marginal (c)",
         "home.skip": "Pular Introdução ✕",
         "home.version": "Versão 1.0 (2026)",
         "home.authorLabel": "Desenvolvido por:",
@@ -200,8 +199,7 @@ export const translations = {
 
         "model.cournot.name": "Cournot Duopoly (Economics)",
         "model.cournot.param.v": "Adjustment Speed (v)",
-        "model.cournot.param.c": "Marginal Cost (c)"
-    },
+        "model.cournot.param.c": "Marginal Cost (c)",
         "home.skip": "Skip Intro ✕",
         "home.version": "Version 1.0 (2026)",
         "home.authorLabel": "Developed by:",
