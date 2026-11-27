@@ -414,7 +414,7 @@
     function gerarPontosDaLogo() {
       const targets = [];
       const cx = w / 2;
-      const cy = h / 2 - 40;
+      const cy = h / 2 - 48;
 
       const turns = 2.8;
       const totalPoints = 55;
@@ -429,26 +429,34 @@
         });
       }
 
+      const offW = 480;
+      const offH = 120;
       const offCanvas = document.createElement('canvas');
-      offCanvas.width = 450;
-      offCanvas.height = 100;
+      offCanvas.width = offW;
+      offCanvas.height = offH;
       const offCtx = offCanvas.getContext('2d');
-      offCtx.font = "bold 64px 'Comfortaa', sans-serif";
+      offCtx.font = "700 76px 'Comfortaa', sans-serif";
+      offCtx.textAlign = "center";
+      offCtx.textBaseline = "middle";
       offCtx.fillStyle = "#ffffff";
-      offCtx.fillText("dplane", 50, 75);
+      offCtx.fillText("dplane", offW / 2, offH / 2);
 
-      const imgData = offCtx.getImageData(0, 0, 450, 100).data;
-      const gap = 8;
-      for (let y = 0; y < 100; y += gap) {
-        for (let x = 0; x < 450; x += gap) {
-          const idx = (y * 450 + x) * 4;
-          if (imgData[idx + 3] > 128) {
-            const isD = x < 100;
+      const fullWidth = offCtx.measureText("dplane").width;
+      const dWidth = offCtx.measureText("d").width;
+      const dCutoffX = (offW / 2) - (fullWidth / 2) + dWidth + 2;
+
+      const imgData = offCtx.getImageData(0, 0, offW, offH).data;
+      const gap = 4;
+      for (let y = 0; y < offH; y += gap) {
+        for (let x = 0; x < offW; x += gap) {
+          const idx = (y * offW + x) * 4;
+          if (imgData[idx + 3] > 140) {
+            const isD = x < dCutoffX;
             targets.push({
-              x: cx - 225 + x,
-              y: cy + 130 + y,
+              x: cx - (offW / 2) + x,
+              y: cy + 125 + y,
               color: isD ? '#22d3ee' : '#ffffff',
-              size: 4
+              size: 3.2
             });
           }
         }
@@ -456,9 +464,8 @@
       return targets;
     }
 
-    const targets = gerarPontosDaLogo();
-    const NUM_PARTICLES = targets.length + 220;
-    const particles = [];
+    let targets = [];
+    let particles = [];
 
     class Particle {
       constructor(index) {
@@ -517,12 +524,18 @@
       }
     }
 
-    for (let i = 0; i < NUM_PARTICLES; i++) {
-      particles.push(new Particle(i));
-    }
-
     let currentPhase = 'fall';
     let frame = 0;
+
+    function iniciarAnimacao() {
+      targets = gerarPontosDaLogo();
+      const numParticles = targets.length + 220;
+      particles = [];
+      for (let i = 0; i < numParticles; i++) {
+        particles.push(new Particle(i));
+      }
+      document.fonts.ready.then(iniciarAnimacao);
+    }
 
     function loop() {
       frame++;
@@ -538,7 +551,7 @@
       }
 
       if (currentPhase !== 'done') {
-        requestAnimationFrame(loop);
+        document.fonts.ready.then(iniciarAnimacao);
       }
     }
 
@@ -575,7 +588,7 @@
     }
 
     canvas.addEventListener('click', irParaSobre);
-    requestAnimationFrame(loop);
+    document.fonts.ready.then(iniciarAnimacao);
   </script>
 </body>
 </html>
