@@ -464,7 +464,7 @@
       return targets;
     }
 
-    let targets = [];
+    let targets = gerarPontosDaLogo();
     let particles = [];
 
     class Particle {
@@ -524,34 +524,13 @@
       }
     }
 
+    const numParticles = targets.length + 220;
+    for (let i = 0; i < numParticles; i++) {
+      particles.push(new Particle(i));
+    }
+
     let currentPhase = 'fall';
     let frame = 0;
-
-    function iniciarAnimacao() {
-      targets = gerarPontosDaLogo();
-      const numParticles = targets.length + 220;
-      particles = [];
-      for (let i = 0; i < numParticles; i++) {
-        particles.push(new Particle(i));
-      }
-      iniciarAnimacao();
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
-        if (currentPhase === 'fall') {
-          targets = gerarPontosDaLogo();
-          particles.forEach((p, idx) => {
-            p.hasTarget = idx < targets.length;
-            if (p.hasTarget) {
-              p.tx = targets[idx].x;
-              p.ty = targets[idx].y;
-              p.finalColor = targets[idx].color;
-              p.finalSize = targets[idx].size;
-            }
-          });
-        }
-      });
-    }
-    }
 
     function loop() {
       frame++;
@@ -567,23 +546,7 @@
       }
 
       if (currentPhase !== 'done') {
-        iniciarAnimacao();
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
-        if (currentPhase === 'fall') {
-          targets = gerarPontosDaLogo();
-          particles.forEach((p, idx) => {
-            p.hasTarget = idx < targets.length;
-            if (p.hasTarget) {
-              p.tx = targets[idx].x;
-              p.ty = targets[idx].y;
-              p.finalColor = targets[idx].color;
-              p.finalSize = targets[idx].size;
-            }
-          });
-        }
-      });
-    }
+        requestAnimationFrame(loop);
       }
     }
 
@@ -620,7 +583,9 @@
     }
 
     canvas.addEventListener('click', irParaSobre);
-    iniciarAnimacao();
+    requestAnimationFrame(loop);
+
+    // Atualiza os pontos do texto se a fonte Comfortaa terminar de baixar durante a queda
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
         if (currentPhase === 'fall') {
