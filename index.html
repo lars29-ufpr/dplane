@@ -534,7 +534,23 @@
       for (let i = 0; i < numParticles; i++) {
         particles.push(new Particle(i));
       }
-      document.fonts.ready.then(iniciarAnimacao);
+      iniciarAnimacao();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (currentPhase === 'fall') {
+          targets = gerarPontosDaLogo();
+          particles.forEach((p, idx) => {
+            p.hasTarget = idx < targets.length;
+            if (p.hasTarget) {
+              p.tx = targets[idx].x;
+              p.ty = targets[idx].y;
+              p.finalColor = targets[idx].color;
+              p.finalSize = targets[idx].size;
+            }
+          });
+        }
+      });
+    }
     }
 
     function loop() {
@@ -551,7 +567,23 @@
       }
 
       if (currentPhase !== 'done') {
-        document.fonts.ready.then(iniciarAnimacao);
+        iniciarAnimacao();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (currentPhase === 'fall') {
+          targets = gerarPontosDaLogo();
+          particles.forEach((p, idx) => {
+            p.hasTarget = idx < targets.length;
+            if (p.hasTarget) {
+              p.tx = targets[idx].x;
+              p.ty = targets[idx].y;
+              p.finalColor = targets[idx].color;
+              p.finalSize = targets[idx].size;
+            }
+          });
+        }
+      });
+    }
       }
     }
 
@@ -588,7 +620,23 @@
     }
 
     canvas.addEventListener('click', irParaSobre);
-    document.fonts.ready.then(iniciarAnimacao);
+    iniciarAnimacao();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (currentPhase === 'fall') {
+          targets = gerarPontosDaLogo();
+          particles.forEach((p, idx) => {
+            p.hasTarget = idx < targets.length;
+            if (p.hasTarget) {
+              p.tx = targets[idx].x;
+              p.ty = targets[idx].y;
+              p.finalColor = targets[idx].color;
+              p.finalSize = targets[idx].size;
+            }
+          });
+        }
+      });
+    }
   </script>
 </body>
 </html>
