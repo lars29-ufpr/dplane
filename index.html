@@ -333,43 +333,70 @@
       color: var(--cyan-accent);
       text-decoration: underline;
     }
+    #home-lang-select {
+      position: fixed;
+      top: 18px;
+      left: 20px;
+      z-index: 120;
+      background: rgba(15, 23, 42, 0.85);
+      color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: border-color 0.2s;
+    }
+    #home-lang-select:hover, #home-lang-select:focus {
+      border-color: var(--cyan-accent);
+      outline: none;
+    }
   </style>
 </head>
 <body>
 
+  <!-- Seletor de Idioma Global (PT / EN / ES) -->
+  <select id="home-lang-select" aria-label="Idioma / Language">
+    <option value="pt">🇧🇷 PT</option>
+    <option value="en">🇺🇸 EN</option>
+    <option value="es">🇪🇸 ES</option>
+  </select>
+
   <!-- Etapa 1: Abertura Matrix -->
   <canvas id="matrix-canvas"></canvas>
-  <button id="skip-btn" onclick="irParaSobre()">Pular Introdução ✕</button>
+  <button id="skip-btn" onclick="irParaSobre()" data-i18n="home.skip">Pular Introdução ✕</button>
 
   <!-- Etapa 2: Sobre o dplane -->
   <section id="about-screen">
     <div class="about-card">
       <canvas id="dplane-icon-canvas" class="about-logo-badge" width="152" height="152"></canvas>
       <h1 class="about-title"><span style="color: var(--cyan-accent);">d</span>plane</h1>
-      <p class="about-version">Versão 1.0 (2026)</p>
+      <p class="about-version" data-i18n="home.version">Versão 1.0 (2026)</p>
 
       <div class="about-author">
-        Desenvolvido por:<br>
+        <span data-i18n="home.authorLabel">Desenvolvido por:</span><br>
         Luiz Antonio Ribeiro de Santana<br>
-        Departamento de Matemática (DMAT) — UFPR
+        <span data-i18n="home.dept">Departamento de Matemática (DMAT) — UFPR</span>
       </div>
-      <p class="about-credit">
+      <p class="about-credit" data-i18n="home.credit">
         Módulo 2D concebido a partir de sugestão do Prof. José Renato Ramos Barbosa.
       </p>
 
       <hr class="about-divider">
 
-      <p class="about-subtitle">Análise e Simulação de Sistemas Dinâmicos Discretos 1D e 2D</p>
+      <p class="about-subtitle" data-i18n="home.subtitle">Análise e Simulação de Sistemas Dinâmicos Discretos 1D e 2D</p>
       <ul class="about-list">
-        <li>Exploração interativa de mapas escalares e sistemas planares acoplados.</li>
-        <li>Diagrama de teia (Cobweb), diagramas de bifurcação e séries temporais.</li>
-        <li>Retratos de fase 2D com controle em tempo real de condições iniciais, parâmetros e iterações.</li>
+        <li data-i18n="home.feat1">Exploração interativa de mapas escalares e sistemas planares acoplados.</li>
+        <li data-i18n="home.feat2">Diagrama de teia (Cobweb), diagramas de bifurcação e séries temporais.</li>
+        <li data-i18n="home.feat3">Retratos de fase 2D com controle em tempo real de condições iniciais, parâmetros e iterações.</li>
       </ul>
 
       <hr class="about-divider">
 
       <div class="suite-ecosystem-box">
-        Parte do ecossistema de Dinâmica da UFPR — explore também os simuladores de tempo contínuo <strong>dfieldX</strong> e <strong>pplaneX</strong> na <a href="https://lars29-ufpr.github.io/suite-edo/" target="_blank" rel="noopener noreferrer">Suíte de Análise de EDOs ↗</a>.
+        <span data-i18n="home.suitePrefix">Parte do ecossistema de Dinâmica da UFPR — explore também os simuladores de tempo contínuo</span> <strong>dfieldX</strong> <span data-i18n="home.suiteAnd">e</span> <strong>pplaneX</strong> <span data-i18n="home.suiteIn">na</span> <a href="https://lars29-ufpr.github.io/suite-edo/" target="_blank" rel="noopener noreferrer" data-i18n="home.suiteLink">Suíte de Análise de EDOs ↗</a>.
       </div>
 
       <div class="institutional-logos">
@@ -377,7 +404,7 @@
         <img src="assets/DMAT.png" alt="Brasão DMAT - UFPR">
       </div>
 
-      <button class="primary-btn" onclick="irParaLobby()">Continuar para os Módulos →</button>
+      <button class="primary-btn" onclick="irParaLobby()" data-i18n="home.continue">Continuar para os Módulos →</button>
     </div>
   </section>
 
@@ -385,26 +412,26 @@
   <main id="main-interface">
     <div class="lobby-header">
       <h1 class="brand-title"><span style="color: var(--cyan-accent);">d</span>plane</h1>
-      <p class="brand-subtitle">Ambiente computacional para análise e simulação de sistemas dinâmicos discretos.</p>
+      <p class="brand-subtitle" data-i18n="home.lobbySubtitle">Ambiente computacional para análise e simulação de sistemas dinâmicos discretos.</p>
     </div>
 
     <div class="modules-grid">
-      <div class="module-card" onclick="window.location.href='1d.html'">
-        <h2>Módulo 1D</h2>
-        <p>Relações recorrentes escalares, séries temporais, diagramas de bifurcação e diagrama de teia (Cobweb Plot) interativo.</p>
+      <div class="module-card" onclick="abrirModulo('1d.html')">
+        <h2 data-i18n="home.mod1dTitle">Módulo 1D</h2>
+        <p data-i18n="home.mod1dDesc">Relações recorrentes escalares, séries temporais, diagramas de bifurcação e diagrama de teia (Cobweb Plot) interativo.</p>
       </div>
 
-      <div class="module-card" onclick="window.location.href='2d.html'">
-        <h2>Módulo 2D</h2>
-        <p>Sistemas planares acoplados, retratos de fase com zoom/pan, séries temporais e exploração paramétrica.</p>
+      <div class="module-card" onclick="abrirModulo('2d.html')">
+        <h2 data-i18n="home.mod2dTitle">Módulo 2D</h2>
+        <p data-i18n="home.mod2dDesc">Sistemas planares acoplados, retratos de fase com zoom/pan, séries temporais e exploração paramétrica.</p>
       </div>
     </div>
 
     <footer>
-      <div><strong>dplane</strong> • Departamento de Matemática (DMAT) • Universidade Federal do Paraná (UFPR)</div>
+      <div><strong>dplane</strong> • <span data-i18n="home.footerDept">Departamento de Matemática (DMAT) • Universidade Federal do Paraná (UFPR)</span></div>
       <div class="footer-links">
-        <button type="button" onclick="reabrirSobre()">Sobre o dplane</button>
-        <a href="https://lars29-ufpr.github.io/suite-edo/" target="_blank" rel="noopener noreferrer">Suíte de EDOs (dfieldX &amp; pplaneX) ↗</a>
+        <button type="button" onclick="reabrirSobre()" data-i18n="home.aboutBtn">Sobre o dplane</button>
+        <a href="https://lars29-ufpr.github.io/suite-edo/" target="_blank" rel="noopener noreferrer" data-i18n="home.suiteFooter">Suíte de EDOs (dfieldX &amp; pplaneX) ↗</a>
       </div>
     </footer>
   </main>
@@ -636,6 +663,31 @@
         }
       });
     }
+  </script>
+  <script type="module">
+    import { setLanguage } from './js/i18n.js';
+
+    const select = document.getElementById('home-lang-select');
+    const urlLang = new URLSearchParams(window.location.search).get('lang');
+    let savedLang = null;
+    try { savedLang = localStorage.getItem('dplane_lang'); } catch (e) {}
+    const navLang = (navigator.language || 'pt').toLowerCase().slice(0, 2);
+    const initialLang = ['pt', 'en', 'es'].includes(urlLang)
+      ? urlLang
+      : (['pt', 'en', 'es'].includes(savedLang)
+          ? savedLang
+          : (['pt', 'en', 'es'].includes(navLang) ? navLang : 'pt'));
+
+    select.value = initialLang;
+    setLanguage(initialLang);
+
+    select.addEventListener('change', (e) => {
+      setLanguage(e.target.value);
+    });
+
+    window.abrirModulo = (page) => {
+      window.location.href = `${page}?lang=${select.value}`;
+    };
   </script>
 </body>
 </html>

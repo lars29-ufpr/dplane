@@ -90,6 +90,29 @@ export const translations = {
         "model.cournot.param.v": "Velocidade Ajuste (v)",
         "model.cournot.param.c": "Custo Marginal (c)"
     },
+        "home.skip": "Pular Introdução ✕",
+        "home.version": "Versão 1.0 (2026)",
+        "home.authorLabel": "Desenvolvido por:",
+        "home.dept": "Departamento de Matemática (DMAT) — UFPR",
+        "home.credit": "Módulo 2D concebido a partir de sugestão do Prof. José Renato Ramos Barbosa.",
+        "home.subtitle": "Análise e Simulação de Sistemas Dinâmicos Discretos 1D e 2D",
+        "home.feat1": "Exploração interativa de mapas escalares e sistemas planares acoplados.",
+        "home.feat2": "Diagrama de teia (Cobweb), diagramas de bifurcação e séries temporais.",
+        "home.feat3": "Retratos de fase 2D com controle em tempo real de condições iniciais, parâmetros e iterações.",
+        "home.suitePrefix": "Parte do ecossistema de Dinâmica da UFPR — explore também os simuladores de tempo contínuo",
+        "home.suiteAnd": "e",
+        "home.suiteIn": "na",
+        "home.suiteLink": "Suíte de Análise de EDOs ↗",
+        "home.continue": "Continuar para os Módulos →",
+        "home.lobbySubtitle": "Ambiente computacional para análise e simulação de sistemas dinâmicos discretos.",
+        "home.mod1dTitle": "Módulo 1D",
+        "home.mod1dDesc": "Relações recorrentes escalares, séries temporais, diagramas de bifurcação e diagrama de teia (Cobweb Plot) interativo.",
+        "home.mod2dTitle": "Módulo 2D",
+        "home.mod2dDesc": "Sistemas planares acoplados, retratos de fase com zoom/pan, séries temporais e exploração paramétrica.",
+        "home.footerDept": "Departamento de Matemática (DMAT) • Universidade Federal do Paraná (UFPR)",
+        "home.aboutBtn": "Sobre o dplane",
+        "home.suiteFooter": "Suíte de EDOs (dfieldX & pplaneX) ↗"
+    },
     en: {
         "title.main": "dplane",
         "title.module": "1D Module",
@@ -179,6 +202,29 @@ export const translations = {
         "model.cournot.param.v": "Adjustment Speed (v)",
         "model.cournot.param.c": "Marginal Cost (c)"
     },
+        "home.skip": "Skip Intro ✕",
+        "home.version": "Version 1.0 (2026)",
+        "home.authorLabel": "Developed by:",
+        "home.dept": "Department of Mathematics (DMAT) — UFPR",
+        "home.credit": "2D module conceived from a suggestion by Prof. José Renato Ramos Barbosa.",
+        "home.subtitle": "Analysis and Simulation of 1D and 2D Discrete Dynamical Systems",
+        "home.feat1": "Interactive exploration of scalar maps and coupled planar systems.",
+        "home.feat2": "Cobweb plots, bifurcation diagrams, and time series.",
+        "home.feat3": "2D phase portraits with real-time control of initial conditions, parameters, and iterations.",
+        "home.suitePrefix": "Part of the UFPR Dynamics ecosystem — also explore the continuous-time simulators",
+        "home.suiteAnd": "and",
+        "home.suiteIn": "at the",
+        "home.suiteLink": "ODE Analysis Suite ↗",
+        "home.continue": "Continue to Modules →",
+        "home.lobbySubtitle": "Computational environment for the analysis and simulation of discrete dynamical systems.",
+        "home.mod1dTitle": "1D Module",
+        "home.mod1dDesc": "Scalar recurrence relations, time series, bifurcation diagrams, and interactive Cobweb Plot.",
+        "home.mod2dTitle": "2D Module",
+        "home.mod2dDesc": "Coupled planar systems, phase portraits with zoom/pan, time series, and parameter exploration.",
+        "home.footerDept": "Department of Mathematics (DMAT) • Federal University of Paraná (UFPR)",
+        "home.aboutBtn": "About dplane",
+        "home.suiteFooter": "ODE Suite (dfieldX & pplaneX) ↗"
+    },
     es: {
         "title.main": "dplane",
         "title.module": "Módulo 1D",
@@ -266,7 +312,29 @@ export const translations = {
 
         "model.cournot.name": "Duopolio de Cournot (Economía)",
         "model.cournot.param.v": "Velocidad Ajuste (v)",
-        "model.cournot.param.c": "Coste Marginal (c)"
+        "model.cournot.param.c": "Coste Marginal (c)",
+        "home.skip": "Saltar Introducción ✕",
+        "home.version": "Versión 1.0 (2026)",
+        "home.authorLabel": "Desarrollado por:",
+        "home.dept": "Departamento de Matemática (DMAT) — UFPR",
+        "home.credit": "Módulo 2D concebido a partir de una sugerencia del Prof. José Renato Ramos Barbosa.",
+        "home.subtitle": "Análisis y Simulación de Sistemas Dinámicos Discretos 1D y 2D",
+        "home.feat1": "Exploración interactiva de mapas escalares y sistemas planos acoplados.",
+        "home.feat2": "Diagrama de telaraña (Cobweb), diagramas de bifurcación y series temporales.",
+        "home.feat3": "Retratos de fase 2D con control en tiempo real de condiciones iniciales, parámetros e iteraciones.",
+        "home.suitePrefix": "Parte del ecosistema de Dinámica de la UFPR — explore también los simuladores de tiempo continuo",
+        "home.suiteAnd": "y",
+        "home.suiteIn": "en la",
+        "home.suiteLink": "Suite de Análisis de EDO ↗",
+        "home.continue": "Continuar a los Módulos →",
+        "home.lobbySubtitle": "Entorno computacional para el análisis y la simulación de sistemas dinámicos discretos.",
+        "home.mod1dTitle": "Módulo 1D",
+        "home.mod1dDesc": "Relaciones de recurrencia escalares, series temporales, diagramas de bifurcación y diagrama de telaraña (Cobweb) interactivo.",
+        "home.mod2dTitle": "Módulo 2D",
+        "home.mod2dDesc": "Sistemas planos acoplados, retratos de fase con zoom/pan, series temporales y exploración paramétrica.",
+        "home.footerDept": "Departamento de Matemática (DMAT) • Universidad Federal de Paraná (UFPR)",
+        "home.aboutBtn": "Acerca de dplane",
+        "home.suiteFooter": "Suite de EDO (dfieldX & pplaneX) ↗"
     }
 };
 
@@ -275,6 +343,7 @@ export let currentLang = 'pt';
 export function setLanguage(lang) {
     if (!translations[lang]) return;
     currentLang = lang;
+    try { localStorage.setItem('dplane_lang', lang); } catch (e) {}
 
     const elements = document.querySelectorAll('[data-i18n]');
     elements.forEach(el => {
