@@ -5,13 +5,13 @@ export const MODELS_1D = [
         id: "tent",
         nameKey: "model.tent.name",
         formula: "p.r * Math.min(x, 1 - x)",
-            params: [
-                { id: "r", labelKey: "model.tent.param.r", min: 0.0, max: 2.0, step: 0.01, default: 1.5 }
-            ],
-            defaultX0: 0.2,
-                domain: { min: 0, max: 1 },
-                descKey: "model.tent.desc",
-                bifurcationConfig: { paramX: "r", xMin: 0.0, xMax: 2.0, yMin: 0, yMax: 1 }
+        params: [
+            { id: "r", labelKey: "model.tent.param.r", min: 0.0, max: 2.0, step: 0.01, default: 1.5 }
+        ],
+        defaultX0: 0.2,
+        domain: { min: 0, max: 1 },
+        descKey: "model.tent.desc",
+        bifurcationConfig: { paramX: "r", xMin: 0.0, xMax: 2.0, yMin: 0, yMax: 1 }
     },
     {
         id: "logistic",
@@ -77,22 +77,19 @@ export const MODELS_1D = [
         domain: { min: 0, max: 50 },
         descKey: "model.fishery.desc",
         bifurcationConfig: { paramX: "E", xMin: 0.0, xMax: 5.0, yMin: 0, yMax: 50 }
-    }
-];
-
-export const MODELS_2D = [
+    },
     {
-        id: "nicholson_bailey",
-        nameKey: "model.nb.name",
-        formulaX: "p.lambda * x * Math.exp(-p.a * y)",
-        formulaY: "x * (1 - Math.exp(-p.a * y))",
+        id: "custom_1d",
+        nameKey: "model.custom1d.name",
+        isCustom: true,
+        rawFormula: "r * sin(pi * x)",
+        formula: "p.r * Math.sin(Math.PI * x)",
         params: [
-            { id: "lambda", labelKey: "model.nb.param.lambda", min: 1.1, max: 5.0, step: 0.1, default: 2.0 },
-            { id: "a", labelKey: "model.nb.param.a", min: 0.01, max: 0.2, step: 0.01, default: 0.06 }
+            { id: "r", label: "r", min: 0.0, max: 1.0, step: 0.01, default: 0.85 }
         ],
-        defaultX0: 20,
-        defaultY0: 10,
-        bounds: { xMin: 0, xMax: 80, yMin: 0, yMax: 50 },
-        descKey: "model.nb.desc"
+        defaultX0: 0.25,
+        domain: { min: 0, max: 1 },
+        descKey: "model.custom1d.desc",
+        bifurcationConfig: { paramX: "r", xMin: 0.0, xMax: 1.0, yMin: 0, yMax: 1 }
     }
 ];

@@ -183,5 +183,75 @@ export const MODELS_2D = [
                     y: Math.max(0, nextY)
                 };
             }
-}
+},
+    {
+        id: 'arnold',
+        nameKey: 'model.arnold.name',
+        descKey: 'model.arnold.desc',
+        nameFallback: 'Mapa de Arnold (Cat Map)',
+        formula: 'xₙ₊₁ = (xₙ + a·yₙ) mod 1\nyₙ₊₁ = (b·xₙ + (a·b + 1)·yₙ) mod 1',
+        defaultX0: 0.17,
+        defaultY0: 0.31,
+        domainX: { min: 0.0, max: 1.0 },
+        domainY: { min: 0.0, max: 1.0 },
+        params: [
+            { id: 'a', labelKey: 'model.arnold.param.a', default: 1.0, min: 1.0, max: 5.0, step: 1.0 },
+            { id: 'b', labelKey: 'model.arnold.param.b', default: 1.0, min: 1.0, max: 5.0, step: 1.0 }
+        ],
+        step: function(x, y, p) {
+            const mod1 = (v) => ((v % 1) + 1) % 1;
+            return {
+                x: mod1(x + p.a * y),
+                y: mod1(p.b * x + (p.a * p.b + 1) * y)
+            };
+        }
+    },
+    {
+        id: 'nicholson',
+        nameKey: 'model.nicholson.name',
+        descKey: 'model.nicholson.desc',
+        nameFallback: 'Nicholson-Bailey (Ecologia)',
+        formula: 'xₙ₊₁ = r·xₙ·exp(-a·yₙ)\nyₙ₊₁ = c·xₙ·(1 - exp(-a·yₙ))',
+        defaultX0: 25.0,
+        defaultY0: 10.0,
+        domainX: { min: 0.0, max: 120.0 },
+        domainY: { min: 0.0, max: 120.0 },
+        params: [
+            { id: 'r', labelKey: 'model.nicholson.param.r', default: 1.5, min: 1.01, max: 4.0, step: 0.05 },
+            { id: 'a', labelKey: 'model.nicholson.param.a', default: 0.05, min: 0.01, max: 0.3, step: 0.01 },
+            { id: 'c', labelKey: 'model.nicholson.param.c', default: 1.0, min: 0.1, max: 3.0, step: 0.05 }
+        ],
+        step: function(x, y, p) {
+            const surv = Math.exp(-p.a * y);
+            return {
+                x: p.r * x * surv,
+                y: p.c * x * (1 - surv)
+            };
+        }
+    }
 ];
+
+MODELS_2D.push({
+    id: 'custom_2d',
+    nameKey: 'model.custom2d.name',
+    descKey: 'model.custom2d.desc',
+    nameFallback: 'Sistema Personalizado 2D',
+    isCustom: true,
+    rawExprX: '1 - a * x^2 + y',
+    rawExprY: 'b * x',
+    formula: 'xₙ₊₁ = 1 - a * x^2 + y\nyₙ₊₁ = b * x',
+    defaultX0: 0.0,
+    defaultY0: 0.0,
+    domainX: { min: -1.5, max: 1.5 },
+    domainY: { min: -0.5, max: 0.5 },
+    params: [
+        { id: 'a', label: 'a', default: 1.4, min: 0.0, max: 2.0, step: 0.01 },
+        { id: 'b', label: 'b', default: 0.3, min: -1.0, max: 1.0, step: 0.01 }
+    ],
+    step: function(x, y, p) {
+        return {
+            x: 1 - p.a * x * x + y,
+            y: p.b * x
+        };
+    }
+});

@@ -4,31 +4,49 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>dplane | Sistemas Dinâmicos Discretos</title>
+    <link rel="icon" type="image/jpeg" href="assets/dplane.jpeg">
     <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
    <header class="top-bar">
         <h1>
-            <span data-i18n="title.main">dplane</span> 
+            <a href="index.html" id="home-brand-link" style="color: inherit; text-decoration: none;">
+                <span data-i18n="title.main">dplane</span>
+            </a>
             <span class="subtitle" data-i18n="title.module">Módulo 1D</span>
         </h1>
-        
+
         <!-- Navegação entre os módulos -->
         <nav class="module-nav" style="margin-left: 1rem; display: flex; gap: 10px;">
-            <a href="1d.html" class="nav-btn active" style="color: var(--accent); text-decoration: none; padding: 5px 10px; border: 1px solid var(--accent); border-radius: 4px; background: rgba(56, 189, 248, 0.1);">1D</a>
-            <a href="2d.html" class="nav-btn" style="color: var(--text-muted); text-decoration: none; padding: 5px 10px; border: 1px solid var(--border); border-radius: 4px;">2D</a>
+            <a href="1d.html" id="nav-1d" class="nav-btn active" style="color: var(--accent); text-decoration: none; padding: 5px 10px; border: 1px solid var(--accent); border-radius: 4px; background: rgba(56, 189, 248, 0.1);">1D</a>
+            <a href="2d.html" id="nav-2d" class="nav-btn" style="color: var(--text-muted); text-decoration: none; padding: 5px 10px; border: 1px solid var(--border); border-radius: 4px;">2D</a>
         </nav>
-        
-        <!-- Seletor de Idiomas -->
-        <div class="lang-selector" style="margin-left: auto; margin-right: 15px;">
-            <select id="lang-select">
-                <option value="pt">🇧🇷 Português</option>
-                <option value="en">🇺🇸 English</option>
-                <option value="es">🇪🇸 Español</option>
+
+        <!-- Seletor de Fundo dos Gráficos -->
+        <div class="theme-selector" style="margin-right: 12px;">
+            <select id="plot-theme-select" aria-label="Fundo dos Gráficos">
+                <option value="dark" data-i18n="theme.dark">🌑 Escuro</option>
+                <option value="neutral" data-i18n="theme.neutral">🌫️ Neutro</option>
+                <option value="light" data-i18n="theme.light">☀️ Branco</option>
             </select>
         </div>
 
-      <div class="diagnostic-badge">
+        <!-- Seletor de Idiomas (9 idiomas da Suíte) -->
+        <div class="lang-selector" style="margin-left: auto; margin-right: 15px;">
+            <select id="lang-select" aria-label="Idioma / Language">
+                <option value="pt">🇧🇷 Português</option>
+                <option value="en">🇺🇸 English</option>
+                <option value="es">🇪🇸 Español</option>
+                <option value="fr">🇫🇷 Français</option>
+                <option value="ru">🇷🇺 Русский</option>
+                <option value="bg">🇧🇬 Български</option>
+                <option value="uk">🇺🇦 Українська</option>
+                <option value="de">🇩🇪 Deutsch</option>
+                <option value="it">🇮🇹 Italiano</option>
+            </select>
+        </div>
+
+        <div class="diagnostic-badge">
             <span data-i18n="label.lyapunov">Expoente de Lyapunov:</span> <span id="lyapunov-value">Calculando...</span>
             <span style="margin: 0 8px; opacity: 0.4;">|</span>
             <span id="regime-value">—</span>
@@ -43,6 +61,38 @@
                 <select id="model-select"></select>
             </div>
 
+            <div id="custom-1d-bif-row" class="control-group" style="display: none;">
+                <label for="custom-1d-bif-param" data-i18n="custom.bifParam">Parâmetro de Bifurcação:</label>
+                <select id="custom-1d-bif-param"></select>
+            </div>
+
+            <!-- Painel de Equação Personalizada 1D -->
+            <div id="custom-1d-panel" style="display: none; padding: 10px; border: 1px solid var(--accent); border-radius: 6px; background: rgba(15, 23, 42, 0.75);">
+                <label for="custom-1d-expr" data-i18n="custom.expr1dLabel" style="font-size: 0.85rem; color: var(--accent);">Equação xₙ₊₁ = f(x):</label>
+                <input type="text" id="custom-1d-expr" value="r * sin(pi * x)" placeholder="r * sin(pi * x)"
+                       style="width: 100%; padding: 6px 8px; margin-bottom: 8px; background: var(--bg-dark); color: var(--text-main); border: 1px solid var(--border); border-radius: 4px; font-family: monospace;">
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px;">
+                    <div>
+                        <label style="font-size: 0.78rem; margin-bottom: 2px;" data-i18n="custom.domainMin">x mín</label>
+                        <input type="number" id="custom-1d-xmin" value="0" step="any">
+                    </div>
+                    <div>
+                        <label style="font-size: 0.78rem; margin-bottom: 2px;" data-i18n="custom-domainMax">x máx</label>
+                        <input type="number" id="custom-1d-xmax" value="1" step="any">
+                    </div>
+                </div>
+
+                <button type="button" id="apply-custom-1d-btn" data-i18n="custom.applyBtn"
+                        style="width: 100%; padding: 7px; background: var(--accent); color: #082f49; font-weight: 700; border: none; border-radius: 4px; cursor: pointer;">
+                    Aplicar Modelo
+                </button>
+                <div id="custom-1d-error" style="display: none; margin-top: 6px; font-size: 0.8rem; color: #f87171;"></div>
+                <p data-i18n="custom.syntaxHint" style="margin-top: 6px; font-size: 0.75rem; color: var(--text-muted); line-height: 1.35;">
+                    Funções: sin, cos, tan, exp, log, sqrt, abs, mod(a,b), pi, e. Use ^ para potência.
+                </p>
+            </div>
+
             <div class="control-group">
                 <label data-i18n="label.initial_condition">Condição Inicial (x₀)</label>
                 <div class="input-row">
@@ -51,15 +101,15 @@
                 </div>
             </div>
 
-           <div id="sliders-container" class="sliders-container">
-             <!-- Sliders injetados pelo app.js entrarão aqui -->
-         </div>
+            <div id="sliders-container" class="sliders-container">
+                <!-- Sliders injetados pelo app.js entrarão aqui -->
+            </div>
 
-         <div id="model-info" class="model-info" style="margin-top: 12px; padding: 10px; border: 1px solid var(--border); border-radius: 6px; background: rgba(15, 23, 42, 0.5); font-size: 0.85rem; line-height: 1.4;">
-             <div id="model-formula" style="font-family: monospace; color: var(--accent); margin-bottom: 6px; word-break: break-word;"></div>
-             <p id="model-desc" style="margin: 0; color: var(--text-muted);"></p>
-         </div
-            
+            <div id="model-info" class="model-info" style="margin-top: 12px; padding: 10px; border: 1px solid var(--border); border-radius: 6px; background: rgba(15, 23, 42, 0.5); font-size: 0.85rem; line-height: 1.4;">
+                <div id="model-formula" style="font-family: monospace; color: var(--accent); margin-bottom: 6px; word-break: break-word;"></div>
+                <p id="model-desc" style="margin: 0; color: var(--text-muted);"></p>
+            </div>
+
             <div class="instructions">
                 <p><strong data-i18n="tips.title">Dicas:</strong></p>
                 <ul>
@@ -73,21 +123,45 @@
         <!-- Área dos Gráficos -->
         <section class="plots-area">
             <div class="plot-card">
-                <h2 data-i18n="plot.cobweb">Diagrama de Teia (Cobweb)</h2>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 1rem;">
+                    <h2 data-i18n="plot.cobweb" style="margin: 0;">Diagrama de Teia (Cobweb)</h2>
+                    <div class="export-btn-group">
+                        <button type="button" id="export-cobweb-png" class="export-btn">PNG</button>
+                        <button type="button" id="export-cobweb-svg" class="export-btn">SVG</button>
+                    </div>
+                </div>
                 <canvas id="cobweb-canvas"></canvas>
             </div>
             <div class="plot-card">
-                <h2 data-i18n="plot.timeseries">Série Temporal (Órbita Dupla)</h2>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 1rem;">
+                    <h2 data-i18n="plot.timeseries" style="margin: 0;">Série Temporal (Órbita Dupla)</h2>
+                    <div class="export-btn-group">
+                        <button type="button" id="export-ts1d-png" class="export-btn">PNG</button>
+                        <button type="button" id="export-ts1d-svg" class="export-btn">SVG</button>
+                    </div>
+                </div>
                 <canvas id="timeseries-canvas"></canvas>
             </div>
             <div class="plot-card full-width">
-                <h2 data-i18n="plot.bifurcation">Diagrama de Bifurcação 1D</h2>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 1rem; flex-wrap: wrap;">
+                    <h2 data-i18n="plot.bifurcation" style="margin: 0;">Diagrama de Bifurcação 1D</h2>
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <span data-i18n="bif.zoomHint" style="font-size: 0.78rem; color: var(--text-muted);">Shift + arrastar (ou botão direito) para zoom local</span>
+                        <button type="button" id="reset-bif-zoom-btn" data-i18n="bif.resetZoom"
+                                style="padding: 4px 10px; font-size: 0.8rem; background: rgba(56, 189, 248, 0.12); color: var(--accent); border: 1px solid var(--accent); border-radius: 4px; cursor: pointer;">
+                            Resetar Zoom
+                        </button>
+                        <div class="export-btn-group">
+                            <button type="button" id="export-bif-png" class="export-btn">PNG</button>
+                            <button type="button" id="export-bif-svg" class="export-btn">SVG</button>
+                        </div>
+                    </div>
+                </div>
                 <canvas id="bifurcation-canvas"></canvas>
             </div>
         </section>
     </main>
 
-<!-- Carrega o aplicativo como módulo ES6 -->
-    <script type="module" src="js/app.js?v=2"></script>
+    <script type="module" src="js/app.js?v=2.0"></script>
 </body>
 </html>

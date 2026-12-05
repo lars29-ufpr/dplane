@@ -1,112 +1,178 @@
 // js/phase-plane.js
+import { getPlotTheme } from './theme.js';
+
+const MULTI_ORBIT_PALETTES = [
+    ['rgba(203, 213, 225, 0.5)', 'rgba(59, 130, 246, 0.6)', 'rgba(34, 211, 238, 0.5)', 'rgba(125, 211, 252, 0.26)'],
+    ['rgba(254, 202, 202, 0.5)', 'rgba(239, 68, 68, 0.6)', 'rgba(249, 115, 22, 0.5)', 'rgba(251, 146, 60, 0.28)'],
+    ['rgba(167, 243, 208, 0.5)', 'rgba(16, 185, 129, 0.6)', 'rgba(52, 211, 153, 0.5)', 'rgba(110, 231, 183, 0.28)'],
+    ['rgba(233, 213, 255, 0.5)', 'rgba(168, 85, 247, 0.6)', 'rgba(217, 70, 239, 0.5)', 'rgba(232, 121, 249, 0.28)'],
+    ['rgba(254, 240, 138, 0.5)', 'rgba(234, 179, 8, 0.6)', 'rgba(245, 158, 11, 0.5)', 'rgba(252, 211, 77, 0.28)']
+];
 
 export class PhasePlanePlot {
     constructor(canvas, viewport) {
         this.canvas = canvas;
         this.viewport = viewport;
         this.ctx = viewport.ctx;
-        this.animationId = null; 
+        this.animationId = null;
+        this.fixedPoints = [];
     }
 
-    render(stepFunc, params, x0, y0, iterations = 50000) {
+    setFixedPoints(points) {
+        this.fixedPoints = points || [];
+    }
+
+    drawFixedPointsOverlay() {
+        if (!this.fixedPoints || this.fixedPoints.length === 0) return;
+        const ctx = this.ctx;
+        const vp = this.viewport;
+        const theme = getPlotTheme();
+
+        ctx.save();
+        this.fixedPoints.forEach((pt) => {
+            const sx = vp.toScreenX(pt.x);
+            const sy = vp.toScreenY(pt.y);
+            if (sx < 0 || sx > vp.width || sy < 0 || sy > vp.height) return;
+
+            ctx.beginPath();
+            ctx.arc(sx, sy, 5.5, 0, 2 * Math.PI);
+            ctx.fillStyle = pt.color || '#10b981';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = theme.pointStroke;
+            ctx.stroke();
+        });
+        ctx.restore();
+    }
+
+    render(stepFunc, params, orbits, iterations = 50000) {
         if (this.animationId) {
             cancelAnimationFrame(this.animationId);
         }
 
+        const orbitList = Array.isArray(orbits) ? orbits : [{ x0: orbits.x0, y0: orbits.y0 }];
+
         this.viewport.clear();
-        this.viewport.drawAxes('x', 'y'); 
+        this.viewport.drawAxes('x', 'y');
 
         const ctx = this.ctx;
         const vp = this.viewport;
+        const theme = getPlotTheme();
 
-        // --- INÍCIO DA NOVA LÓGICA DE TEXTO (Estilo pplaneX) ---
-        // Descobre onde os eixos (0,0) estão no ecrã. Se estiverem fora, fixa nas bordas.
         const originY = vp.toScreenY(0);
         const xAxisY = (originY >= 20 && originY <= vp.height - 20) ? originY : (originY < 20 ? 20 : vp.height - 20);
-        
+
         const originX = vp.toScreenX(0);
         const yAxisX = (originX >= 40 && originX <= vp.width - 40) ? originX : (originX < 40 ? 10 : vp.width - 40);
 
-        ctx.fillStyle = '#94a3b8';
+        ctx.fillStyle = theme.axisText;
         ctx.font = '12px sans-serif';
-        
-        // Rótulos do Eixo X (Esquerda e Direita)
+
         ctx.textAlign = 'left';
         ctx.textBaseline = (xAxisY > vp.height / 2) ? 'bottom' : 'top';
         const yOffset = (xAxisY > vp.height / 2) ? -8 : 8;
-        
+
         ctx.fillText(vp.xMin.toFixed(2), 10, xAxisY + yOffset);
         ctx.textAlign = 'right';
         ctx.fillText(vp.xMax.toFixed(2), vp.width - 10, xAxisY + yOffset);
 
-        // Rótulos do Eixo Y (Topo e Fundo)
         ctx.textAlign = (yAxisX > vp.width / 2) ? 'right' : 'left';
         ctx.textBaseline = 'top';
         const xOffset = (yAxisX > vp.width / 2) ? -8 : 8;
-        
+
         ctx.fillText(vp.yMax.toFixed(2), yAxisX + xOffset, 10);
         ctx.textBaseline = 'bottom';
         ctx.fillText(vp.yMin.toFixed(2), yAxisX + xOffset, vp.height - 10);
-        // --- FIM DA NOVA LÓGICA DE TEXTO ---
-let x = x0;
-        let y = y0;
-        let currentIter = 0;
 
-        ctx.beginPath();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';  
-        ctx.lineWidth = 1;
-        ctx.moveTo(vp.toScreenX(x), vp.toScreenY(y));
+        // Prepara estados de todas as órbitas ativas
+        const states = orbitList.map((orb, idx) => {
+            let x = orb.x0;
+            let y = orb.y0;
+            let iter = 0;
 
-        // NOVA LÓGICA: O transiente respeita o slider, com limite máximo de 100
-        const transientSteps = Math.min(100, iterations);
-        for (let i = 0; i < transientSteps; i++) {
-            const next = stepFunc(x, y, params);
-            x = next.x;  
-            y = next.y;
-            if (!isFinite(x) || !isFinite(y)) break;
-            ctx.lineTo(vp.toScreenX(x), vp.toScreenY(y));
-            currentIter++;
-        }
-        ctx.stroke();
-const getBandStyle = (iter) => {
-            if (iter <= 100) return 'rgba(203, 213, 225, 0.45)';
-            if (iter <= 1000) return 'rgba(59, 130, 246, 0.55)';
-            if (iter <= 5000) return 'rgba(34, 211, 238, 0.45)';
-            return 'rgba(125, 211, 252, 0.22)';
-        };
-        const drawBatch = () => {
-            const batchSize = 1200;
-            const buckets = new Map();
+            // Marca condição inicial com pequeno anel
+            const sx0 = vp.toScreenX(x);
+            const sy0 = vp.toScreenY(y);
+            if (sx0 >= 0 && sx0 <= vp.width && sy0 >= 0 && sy0 <= vp.height) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(sx0, sy0, 3.5, 0, 2 * Math.PI);
+                ctx.strokeStyle = idx === 0 ? theme.primaryCurve : MULTI_ORBIT_PALETTES[idx % MULTI_ORBIT_PALETTES.length][1];
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.restore();
+            }
 
-            for (let i = 0; i < batchSize && currentIter < iterations; i++) {
+            ctx.beginPath();
+            ctx.strokeStyle = theme.transientStroke;
+            ctx.lineWidth = 1;
+            ctx.moveTo(sx0, sy0);
+
+            const transientSteps = Math.min(80, iterations);
+            for (let i = 0; i < transientSteps; i++) {
                 const next = stepFunc(x, y, params);
                 x = next.x;
                 y = next.y;
-                currentIter++;
+                if (!isFinite(x) || !isFinite(y)) break;
+                ctx.lineTo(vp.toScreenX(x), vp.toScreenY(y));
+                iter++;
+            }
+            ctx.stroke();
 
-                if (!isFinite(x) || !isFinite(y) || Math.abs(x) > 1e6 || Math.abs(y) > 1e6) {
-                    currentIter = iterations;
-                    break;
+            const palette = idx === 0 ? theme.phaseBands : MULTI_ORBIT_PALETTES[idx % MULTI_ORBIT_PALETTES.length];
+            return { x, y, iter, palette, done: false };
+        });
+
+        this.drawFixedPointsOverlay();
+
+        const perOrbitBudget = Math.max(200, Math.floor(iterations / Math.max(1, states.length)));
+
+        const drawBatch = () => {
+            const batchSize = Math.max(300, Math.floor(1400 / Math.max(1, states.length)));
+            const buckets = new Map();
+            let anyActive = false;
+
+            for (const st of states) {
+                if (st.done || st.iter >= perOrbitBudget) {
+                    st.done = true;
+                    continue;
                 }
+                anyActive = true;
 
-                const sx = vp.toScreenX(x);
-                const sy = vp.toScreenY(y);
+                for (let i = 0; i < batchSize && st.iter < perOrbitBudget; i++) {
+                    const next = stepFunc(st.x, st.y, params);
+                    st.x = next.x;
+                    st.y = next.y;
+                    st.iter++;
 
-                if (sx >= 0 && sx <= vp.width && sy >= 0 && sy <= vp.height) {
-                    const style = getBandStyle(currentIter);
-                    if (!buckets.has(style)) buckets.set(style, []);
-                    buckets.get(style).push(sx, sy);
+                    if (!isFinite(st.x) || !isFinite(st.y) || Math.abs(st.x) > 1e6 || Math.abs(st.y) > 1e6) {
+                        st.done = true;
+                        break;
+                    }
+
+                    const sx = vp.toScreenX(st.x);
+                    const sy = vp.toScreenY(st.y);
+
+                    if (sx >= 0 && sx <= vp.width && sy >= 0 && sy <= vp.height) {
+                        const style = st.iter <= 100 ? st.palette[0]
+                            : (st.iter <= 1000 ? st.palette[1]
+                            : (st.iter <= 5000 ? st.palette[2] : st.palette[3]));
+                        if (!buckets.has(style)) buckets.set(style, []);
+                        buckets.get(style).push(sx, sy);
+                    }
                 }
             }
 
             for (const [style, coords] of buckets.entries()) {
                 ctx.fillStyle = style;
                 for (let j = 0; j < coords.length; j += 2) {
-                    ctx.fillRect(coords[j], coords[j + 1], 1, 1);
+                    ctx.fillRect(coords[j], coords[j + 1], 1.1, 1.1);
                 }
             }
 
-            if (currentIter < iterations) {
+            this.drawFixedPointsOverlay();
+
+            if (anyActive) {
                 this.animationId = requestAnimationFrame(drawBatch);
             }
         };

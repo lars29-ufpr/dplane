@@ -1,4 +1,5 @@
 // js/time-series-2d.js
+import { getPlotTheme } from './theme.js';
 
 export class TimeSeries2DPlot {
     constructor(canvas) {
@@ -8,6 +9,7 @@ export class TimeSeries2DPlot {
 
     render(stepFunc, params, x0, y0, iterations = 150, mode = 'both') {
         const ctx = this.ctx;
+        const theme = getPlotTheme();
         const rect = this.canvas.getBoundingClientRect();
         this.canvas.width = rect.width;
         this.canvas.height = rect.height;
@@ -19,24 +21,22 @@ export class TimeSeries2DPlot {
         const bottomPadding = 35;
         const leftPadding = 50;
 
-        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = theme.bg;
+        ctx.fillRect(0, 0, width, height);
 
         const showX = mode === 'both' || mode === 'x';
         const showY = mode === 'both' || mode === 'y';
 
-
         let x = x0;
         let y = y0;
-        let dataX = [x];
-        let dataY = [y];
+        const dataX = [x];
+        const dataY = [y];
 
         for (let i = 0; i < iterations; i++) {
             const next = stepFunc(x, y, params);
             x = next.x;
             y = next.y;
-
             if (!isFinite(x) || !isFinite(y) || Math.abs(x) > 1e6 || Math.abs(y) > 1e6) break;
-
             dataX.push(x);
             dataY.push(y);
         }
@@ -60,7 +60,7 @@ export class TimeSeries2DPlot {
 
         if (minY <= 0 && maxY >= 0) {
             ctx.beginPath();
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+            ctx.strokeStyle = theme.zeroLine;
             ctx.lineWidth = 1;
             ctx.moveTo(leftPadding, toScreenY(0));
             ctx.lineTo(width - padding, toScreenY(0));
@@ -81,7 +81,7 @@ export class TimeSeries2DPlot {
             const legendX = width - padding - 60;
             const legendY = padding + legendOffsetY;
 
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+            ctx.fillStyle = theme.legendBg;
             ctx.fillRect(legendX - 10, legendY - 15, 60, 25);
 
             ctx.fillStyle = color;
@@ -91,9 +91,10 @@ export class TimeSeries2DPlot {
             ctx.fillText(label, legendX, legendY);
         };
 
-        if (showX) drawSeries(dataX, '#3b82f6', 'X', 0);
-        if (showY) drawSeries(dataY, '#10b981', 'Y', showX ? 30 : 0);
-        ctx.fillStyle = '#94a3b8';
+        if (showX) drawSeries(dataX, theme.primaryCurve, 'X', 0);
+        if (showY) drawSeries(dataY, theme.seriesY, 'Y', showX ? 30 : 0);
+
+        ctx.fillStyle = theme.axisText;
         ctx.font = '11px sans-serif';
 
         ctx.textAlign = 'right';

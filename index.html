@@ -357,11 +357,17 @@
 </head>
 <body>
 
-  <!-- Seletor de Idioma Global (PT / EN / ES) -->
+  <!-- Seletor de Idioma Global (9 Idiomas da Suíte) -->
   <select id="home-lang-select" aria-label="Idioma / Language">
     <option value="pt">🇧🇷 PT</option>
     <option value="en">🇺🇸 EN</option>
     <option value="es">🇪🇸 ES</option>
+    <option value="fr">🇫🇷 FR</option>
+    <option value="ru">🇷🇺 RU</option>
+    <option value="bg">🇧🇬 BG</option>
+    <option value="uk">🇺🇦 UK</option>
+    <option value="de">🇩🇪 DE</option>
+    <option value="it">🇮🇹 IT</option>
   </select>
 
   <!-- Etapa 1: Abertura Matrix -->
@@ -373,7 +379,7 @@
     <div class="about-card">
       <canvas id="dplane-icon-canvas" class="about-logo-badge" width="152" height="152"></canvas>
       <h1 class="about-title"><span style="color: var(--cyan-accent);">d</span>plane</h1>
-      <p class="about-version" data-i18n="home.version">Versão 1.0 (2026)</p>
+      <p class="about-version" data-i18n="home.version">Versão 2.0 (2026)</p>
 
       <div class="about-author">
         <span data-i18n="home.authorLabel">Desenvolvido por:</span><br>
@@ -668,21 +674,32 @@
     import { setLanguage } from './js/i18n.js';
 
     const select = document.getElementById('home-lang-select');
-    const urlLang = new URLSearchParams(window.location.search).get('lang');
-    let savedLang = null;
-    try { savedLang = localStorage.getItem('dplane_lang'); } catch (e) {}
-    const navLang = (navigator.language || 'pt').toLowerCase().slice(0, 2);
-    const initialLang = ['pt', 'en', 'es'].includes(urlLang)
-      ? urlLang
-      : (['pt', 'en', 'es'].includes(savedLang)
-          ? savedLang
-          : (['pt', 'en', 'es'].includes(navLang) ? navLang : 'pt'));
+    const supported = ['pt', 'en', 'es', 'fr', 'ru', 'bg', 'uk', 'de', 'it'];
+    function resolveInitialLang(supported) {
+        const urlLang = new URLSearchParams(window.location.search).get('lang');
+        if (urlLang && supported.includes(urlLang)) return urlLang;
+
+        const browserPrefs = (Array.isArray(navigator.languages) && navigator.languages.length > 0)
+            ? navigator.languages
+            : [navigator.language || 'en'];
+
+        for (const pref of browserPrefs) {
+            const code = String(pref || '').toLowerCase().slice(0, 2);
+            if (supported.includes(code)) return code;
+        }
+        return 'en';
+    }
+    const initialLang = resolveInitialLang(supported);
 
     select.value = initialLang;
     setLanguage(initialLang);
 
     select.addEventListener('change', (e) => {
-      setLanguage(e.target.value);
+      const chosen = e.target.value;
+      setLanguage(chosen);
+      const u = new URL(window.location.href);
+      u.searchParams.set('lang', chosen);
+      window.history.replaceState({}, '', u);
     });
 
     window.abrirModulo = (page) => {

@@ -1,4 +1,5 @@
 // js/time-series.js
+import { getPlotTheme } from './theme.js';
 
 export class TimeSeriesPlot {
     constructor(canvas) {
@@ -8,8 +9,8 @@ export class TimeSeriesPlot {
 
     render(f, params, x0, x0_alt, iterations, yMin, yMax) {
         const ctx = this.ctx;
-        
-        // Garante que a resolução interna do canvas acompanha o tamanho real no ecrã
+        const theme = getPlotTheme();
+
         const rect = this.canvas.getBoundingClientRect();
         this.canvas.width = rect.width;
         this.canvas.height = rect.height;
@@ -17,10 +18,9 @@ export class TimeSeriesPlot {
         const width = this.canvas.width;
         const height = this.canvas.height;
 
-        // Limpa o quadro para o novo desenho
-        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = theme.bg;
+        ctx.fillRect(0, 0, width, height);
 
-        // Margens internas (padding)
         const padding = 20;
         const plotWidth = width - 2 * padding;
         const plotHeight = height - 2 * padding;
@@ -28,10 +28,9 @@ export class TimeSeriesPlot {
         const toScreenX = (n) => padding + (n / iterations) * plotWidth;
         const toScreenY = (y) => height - padding - ((y - yMin) / (yMax - yMin)) * plotHeight;
 
-        // Desenha o eixo y = 0 se estiver visível
         if (yMin <= 0 && yMax >= 0) {
             ctx.beginPath();
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+            ctx.strokeStyle = theme.zeroLine;
             ctx.lineWidth = 1;
             ctx.moveTo(padding, toScreenY(0));
             ctx.lineTo(width - padding, toScreenY(0));
@@ -41,67 +40,55 @@ export class TimeSeriesPlot {
         const drawOrbit = (initialValue, color, isDashed = false) => {
             ctx.beginPath();
             ctx.strokeStyle = color;
-            ctx.lineWidth = 1.5;
-            
-            if (isDashed) {
-                ctx.setLineDash([4, 4]);
-            } else {
-                ctx.setLineDash([]);
-            }
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash(isDashed ? [4, 4] : []);
 
             let x = initialValue;
             ctx.moveTo(toScreenX(0), toScreenY(x));
 
             for (let i = 1; i <= iterations; i++) {
                 x = f(x, params);
-                if (!isFinite(x) || Math.abs(x) > 1e6) break; 
+                if (!isFinite(x) || Math.abs(x) > 1e6) break;
                 ctx.lineTo(toScreenX(i), toScreenY(x));
             }
             ctx.stroke();
-            ctx.setLineDash([]); 
+            ctx.setLineDash([]);
         };
 
-        // 1. Desenha a órbita base a azul
-        drawOrbit(x0, '#3b82f6', false);
+        drawOrbit(x0, theme.primaryCurve, false);
+        drawOrbit(x0_alt, theme.secondaryCurve, true);
 
-        // 2. Desenha a órbita perturbada a vermelho
-        drawOrbit(x0_alt, '#ef4444', true);
-
-        // 3. DESENHA A LEGENDA NO CANTO SUPERIOR DIREITO
         const legendW = 110;
         const legendH = 50;
         const legendX = width - padding - legendW;
         const legendY = padding;
 
-        // Fundo da Legenda
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.75)'; // Fundo escuro transparente
+        ctx.fillStyle = theme.legendBg;
         ctx.fillRect(legendX, legendY, legendW, legendH);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)'; // Borda sutil
+        ctx.strokeStyle = theme.legendBorder;
         ctx.strokeRect(legendX, legendY, legendW, legendH);
 
         ctx.font = '12px sans-serif';
         ctx.textBaseline = 'middle';
 
-        // Item 1: Linha Azul (Condição Inicial)
         ctx.beginPath();
-        ctx.strokeStyle = '#3b82f6';
+        ctx.strokeStyle = theme.primaryCurve;
         ctx.lineWidth = 2;
         ctx.moveTo(legendX + 12, legendY + 15);
         ctx.lineTo(legendX + 32, legendY + 15);
         ctx.stroke();
-        ctx.fillStyle = '#f8fafc';
+        ctx.fillStyle = theme.legendText;
         ctx.fillText('x₀', legendX + 42, legendY + 16);
 
-        // Item 2: Linha Vermelha Tracejada (Perturbação)
         ctx.beginPath();
-        ctx.strokeStyle = '#ef4444';
+        ctx.strokeStyle = theme.secondaryCurve;
         ctx.lineWidth = 2;
         ctx.setLineDash([4, 4]);
         ctx.moveTo(legendX + 12, legendY + 35);
         ctx.lineTo(legendX + 32, legendY + 35);
         ctx.stroke();
-        ctx.setLineDash([]); // Limpa o tracejado
-        ctx.fillStyle = '#f8fafc';
+        ctx.setLineDash([]);
+        ctx.fillStyle = theme.legendText;
         ctx.fillText('x₀ + 10⁻⁵', legendX + 42, legendY + 36);
     }
 }
