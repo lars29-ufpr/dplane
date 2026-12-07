@@ -434,7 +434,7 @@
     </div>
 
     <footer>
-      <div><strong>dplane</strong> • <span data-i18n="home.footerDept">Departamento de Matemática (DMAT) • Universidade Federal do Paraná (UFPR)</span></div>
+      <div><strong>dplane</strong> • <span data-i18n="home.footerDept">Departamento de Matemática (DMAT) • Universidade Federal do Paraná (UFPR)</span><span id="gc-visitors-wrap" style="display:none;"> • <span data-i18n="home.visitors">Visitantes:</span> <strong id="gc-visitors-count"></strong></span></div>
       <div class="footer-links">
         <button type="button" onclick="reabrirSobre()" data-i18n="home.aboutBtn">Sobre o dplane</button>
         <a href="https://lars29-ufpr.github.io/suite-edo/" target="_blank" rel="noopener noreferrer" data-i18n="home.suiteFooter">Suíte de EDOs (dfieldX &amp; pplaneX) ↗</a>
@@ -706,5 +706,25 @@
       window.location.href = `${page}?lang=${select.value}`;
     };
   </script>
+    <script data-goatcounter="https://suite-edo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+    <script>
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                fetch('https://suite-edo.goatcounter.com/counter/TOTAL.json')
+                    .then(r => r.ok ? r.json() : null)
+                    .then(data => {
+                        if (data && data.count) {
+                            const el = document.getElementById('gc-visitors-count');
+                            const wrap = document.getElementById('gc-visitors-wrap');
+                            if (el && wrap) {
+                                el.textContent = data.count;
+                                wrap.style.display = '';
+                            }
+                        }
+                    })
+                    .catch(() => {});
+            }, 600);
+        });
+    </script>
 </body>
 </html>

@@ -151,7 +151,8 @@ export const translations = {
         "home.mod2dDesc": "Sistemas planares acoplados, retratos de fase com zoom/pan, séries temporais e exploração paramétrica.",
         "home.footerDept": "Departamento de Matemática (DMAT) • Universidade Federal do Paraná (UFPR)",
         "home.aboutBtn": "Sobre o dplane",
-        "home.suiteFooter": "Suíte de EDOs (dfieldX & pplaneX) ↗"
+        "home.suiteFooter": "Suíte de EDOs (dfieldX & pplaneX) ↗",
+        "home.visitors": "Visitantes:"
     },
 
     en: {
@@ -304,7 +305,8 @@ export const translations = {
         "home.mod2dDesc": "Coupled planar systems, phase portraits with zoom/pan, time series, and parameter exploration.",
         "home.footerDept": "Department of Mathematics (DMAT) • Federal University of Paraná (UFPR)",
         "home.aboutBtn": "About dplane",
-        "home.suiteFooter": "ODE Suite (dfieldX & pplaneX) ↗"
+        "home.suiteFooter": "ODE Suite (dfieldX & pplaneX) ↗",
+        "home.visitors": "Visitors:"
     },
 
     es: {
@@ -457,7 +459,8 @@ export const translations = {
         "home.mod2dDesc": "Sistemas planos acoplados, retratos de fase con zoom/pan, series temporales y exploración paramétrica.",
         "home.footerDept": "Departamento de Matemática (DMAT) • Universidad Federal de Paraná (UFPR)",
         "home.aboutBtn": "Acerca de dplane",
-        "home.suiteFooter": "Suite de EDO (dfieldX & pplaneX) ↗"
+        "home.suiteFooter": "Suite de EDO (dfieldX & pplaneX) ↗",
+        "home.visitors": "Visitantes:"
     },
 
     fr: {
@@ -610,7 +613,8 @@ export const translations = {
         "home.mod2dDesc": "Systèmes planaires couplés, portraits de phase avec zoom/pan, séries temporelles et exploration paramétrique.",
         "home.footerDept": "Département de Mathématiques (DMAT) • Université Fédérale du Paraná (UFPR)",
         "home.aboutBtn": "À propos de dplane",
-        "home.suiteFooter": "Suite d'EDO (dfieldX & pplaneX) ↗"
+        "home.suiteFooter": "Suite d'EDO (dfieldX & pplaneX) ↗",
+        "home.visitors": "Visiteurs :"
     },
 
     ru: {
@@ -763,7 +767,8 @@ export const translations = {
         "home.mod2dDesc": "Связанные плоские системы, фазовые портреты с масштабированием, временные ряды и параметрический анализ.",
         "home.footerDept": "Кафедра математики (DMAT) • Федеральный университет Параны (UFPR)",
         "home.aboutBtn": "О программе dplane",
-        "home.suiteFooter": "Комплекс ОДУ (dfieldX & pplaneX) ↗"
+        "home.suiteFooter": "Комплекс ОДУ (dfieldX & pplaneX) ↗",
+        "home.visitors": "Посетители:"
     },
 
     bg: {
@@ -916,7 +921,8 @@ export const translations = {
         "home.mod2dDesc": "Свързани равнинни системи, фазови портрети с мащабиране, времеви редове и параметрично изследване.",
         "home.footerDept": "Департамент по математика (DMAT) • Федерален университет на Парана (UFPR)",
         "home.aboutBtn": "Относно dplane",
-        "home.suiteFooter": "Пакет ОДУ (dfieldX & pplaneX) ↗"
+        "home.suiteFooter": "Пакет ОДУ (dfieldX & pplaneX) ↗",
+        "home.visitors": "Посетители:"
     },
 
     uk: {
@@ -1069,7 +1075,8 @@ export const translations = {
         "home.mod2dDesc": "Зв'язані плоскі системи, фазові портрети з масштабуванням, часові ряди та параметричний аналіз.",
         "home.footerDept": "Кафедра математики (DMAT) • Федеральний університет Парани (UFPR)",
         "home.aboutBtn": "Про програму dplane",
-        "home.suiteFooter": "Комплекс ЗДР (dfieldX & pplaneX) ↗"
+        "home.suiteFooter": "Комплекс ЗДР (dfieldX & pplaneX) ↗",
+        "home.visitors": "Відвідувачі:"
     },
 
     de: {
@@ -1222,7 +1229,8 @@ export const translations = {
         "home.mod2dDesc": "Gekoppelte planare Systeme, Phasenporträts mit Zoom/Pan, Zeitreihen und Parameterexploration.",
         "home.footerDept": "Institut für Mathematik (DMAT) • Bundesuniversität von Paraná (UFPR)",
         "home.aboutBtn": "Über dplane",
-        "home.suiteFooter": "DGL-Suite (dfieldX & pplaneX) ↗"
+        "home.suiteFooter": "DGL-Suite (dfieldX & pplaneX) ↗",
+        "home.visitors": "Besucher:"
     },
 
     it: {
@@ -1375,7 +1383,8 @@ export const translations = {
         "home.mod2dDesc": "Sistemi planari accoppiati, ritratti di fase con zoom/pan, serie temporali ed esplorazione parametrica.",
         "home.footerDept": "Dipartimento di Matematica (DMAT) • Università Federale del Paraná (UFPR)",
         "home.aboutBtn": "Informazioni su dplane",
-        "home.suiteFooter": "Suite EDO (dfieldX & pplaneX) ↗"
+        "home.suiteFooter": "Suite EDO (dfieldX & pplaneX) ↗",
+        "home.visitors": "Visitatori:"
     }
 };
 
