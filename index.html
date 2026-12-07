@@ -368,6 +368,8 @@
     <option value="uk">🇺🇦 UK</option>
     <option value="de">🇩🇪 DE</option>
     <option value="it">🇮🇹 IT</option>
+    <option value="ja">🇯🇵 JA</option>
+    <option value="zh">🇨🇳 ZH</option>
   </select>
 
   <!-- Etapa 1: Abertura Matrix -->
@@ -674,7 +676,7 @@
     import { setLanguage } from './js/i18n.js';
 
     const select = document.getElementById('home-lang-select');
-    const supported = ['pt', 'en', 'es', 'fr', 'ru', 'bg', 'uk', 'de', 'it'];
+    const supported = ['pt', 'en', 'es', 'fr', 'ru', 'bg', 'uk', 'de', 'it', 'ja', 'zh'];
     function resolveInitialLang(supported) {
         const urlLang = new URLSearchParams(window.location.search).get('lang');
         if (urlLang && supported.includes(urlLang)) return urlLang;
