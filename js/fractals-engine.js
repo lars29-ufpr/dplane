@@ -115,13 +115,29 @@ export const FRACTAL_MODELS = [
     }
 ];
 
-const BASIN_BASE_RGB = [
-    [16, 185, 129],  // Esmeralda
-    [56, 189, 248],  // Ciano
-    [245, 158, 11],  // Âmbar
-    [168, 85, 247],  // Violeta
-    [244, 63, 94]    // Coral
-];
+const BASIN_PALETTES = {
+    spectral: [
+        [16, 185, 129],  // Esmeralda
+        [56, 189, 248],  // Ciano
+        [245, 158, 11],  // Âmbar
+        [168, 85, 247],  // Violeta
+        [244, 63, 94]    // Coral
+    ],
+    ocean: [
+        [14, 165, 233],  // Azul Celeste
+        [45, 212, 191],  // Turquesa
+        [99, 102, 241],  // Índigo
+        [56, 189, 248],  // Ciano Claro
+        [129, 140, 248]  // Lavanda Oceânica
+    ],
+    fire: [
+        [249, 115, 22],  // Laranja Solar
+        [239, 68, 68],   // Vermelho Rubi
+        [250, 204, 21],  // Ouro Intenso
+        [217, 70, 239],  // Magenta Quente
+        [251, 146, 60]   // Âmbar Vivo
+    ]
+};
 
 function buildRootsOfUnity(n) {
     const arr = new Float64Array(n * 2);
@@ -377,8 +393,9 @@ export function renderFractalToImageData(ctx, width, height, modelId, bounds, pa
                             rootIdx = found;
                         }
                     }
-                    const base = BASIN_BASE_RGB[rootIdx % BASIN_BASE_RGB.length];
-                    const shade = Math.max(0.22, 1.0 - convergedIter * invScaleIter);
+                    const basinSet = BASIN_PALETTES[paletteId] || BASIN_PALETTES.spectral;
+                    const base = basinSet[rootIdx % basinSet.length];
+                    const shade = Math.max(0.20, Math.pow(0.86, convergedIter));
                     buf32[idx] = packRGBA(
                         (base[0] * shade) | 0,
                         (base[1] * shade) | 0,
