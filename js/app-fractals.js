@@ -7,6 +7,7 @@ class DPlaneFractalsApp {
     constructor() {
         this.currentModel = FRACTAL_MODELS[0];
         this.bounds = { ...this.currentModel.bounds };
+        this.juliaBounds = { xMin: -1.75, xMax: 1.75, yMin: -1.35, yMax: 1.35 };
         this.paramC = { ...this.currentModel.defaultC };
         this.maxIter = 120;
         this.paletteId = 'spectral';
@@ -127,6 +128,10 @@ class DPlaneFractalsApp {
         this.resetZoomBtn.addEventListener('click', () => {
             const rect = this.canvas.getBoundingClientRect();
             this.bounds = this.fitBoundsToAspect(this.currentModel.bounds, rect.width, rect.height);
+         if (this.juliaCanvas) {
+             const jRect = this.juliaCanvas.getBoundingClientRect();
+             this.juliaBounds = this.fitBoundsToAspect({ xMin: -1.75, xMax: 1.75, yMin: -1.35, yMax: 1.35 }, jRect.width || 600, jRect.height || 500);
+         }
             this.renderAll(1.0);
         });
 
@@ -212,6 +217,10 @@ class DPlaneFractalsApp {
 
         const rect = this.canvas.getBoundingClientRect();
         this.bounds = this.fitBoundsToAspect(found.bounds, rect.width || 800, rect.height || 600);
+     if (this.juliaCanvas) {
+         const jRect = this.juliaCanvas.getBoundingClientRect();
+         this.juliaBounds = this.fitBoundsToAspect({ xMin: -1.75, xMax: 1.75, yMin: -1.35, yMax: 1.35 }, jRect.width || 600, jRect.height || 500);
+     }
 
         this.orbitPoints = traceComplexOrbit(
             found.id,
@@ -341,7 +350,116 @@ class DPlaneFractalsApp {
             };
             this.renderProgressive();
         }, { passive: false });
-    }
+
+     // Interações independentes (Zoom, Box-Zoom e Pan) no Conjunto de Julia Acoplado K(c)
+     if (this.juliaCanvas) {
+         let jPanning = false;
+         let jBoxZoom = false;
+         let jDownX = 0, jDownY = 0;
+         let jCurrX = 0, jCurrY = 0;
+         let jRefineTimer = null;
+
+         const toJuliaWorld = (px, py, width, height) => {
+             const { xMin, xMax, yMin, yMax } = this.juliaBounds;
+             return {
+                 x: xMin + (px / Math.max(1, width)) * (xMax - xMin),
+                 y: yMax - (py / Math.max(1, height)) * (yMax - yMin)
+             };
+         };
+
+         const renderJuliaProgressive = () => {
+             this.renderJuliaPreview(0.45);
+             clearTimeout(jRefineTimer);
+             jRefineTimer = setTimeout(() => this.renderJuliaPreview(1.0), 110);
+         };
+
+         this.juliaCanvas.addEventListener('mousemove', (e) => {
+             const rect = this.juliaCanvas.getBoundingClientRect();
+             const px = e.clientX - rect.left;
+             const py = e.clientY - rect.top;
+             const w = toJuliaWorld(px, py, rect.width, rect.height);
+             const sign = w.y >= 0 ? '+' : '−';
+             this.cursorCoords.textContent = `z = ${w.x.toFixed(4)} ${sign} ${Math.abs(w.y).toFixed(4)}i`;
+
+             if (jBoxZoom) {
+                 jCurrX = px;
+                 jCurrY = py;
+                 const jctx = this.juliaCanvas.getContext('2d');
+                 jctx.imageSmoothingEnabled = false;
+                 jctx.drawImage(this.juliaOffscreen, 0, 0, this.juliaCanvas.width, this.juliaCanvas.height);
+                 jctx.save();
+                 jctx.strokeStyle = '#38bdf8';
+                 jctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+                 jctx.lineWidth = 1.5;
+                 jctx.setLineDash([4, 3]);
+                 jctx.fillRect(jDownX, jDownY, jCurrX - jDownX, jCurrY - jDownY);
+                 jctx.strokeRect(jDownX, jDownY, jCurrX - jDownX, jCurrY - jDownY);
+                 jctx.restore();
+             } else if (jPanning) {
+                 const dx = ((px - jCurrX) / Math.max(1, rect.width)) * (this.juliaBounds.xMax - this.juliaBounds.xMin);
+                 const dy = ((py - jCurrY) / Math.max(1, rect.height)) * (this.juliaBounds.yMax - this.juliaBounds.yMin);
+                 this.juliaBounds.xMin -= dx;
+                 this.juliaBounds.xMax -= dx;
+                 this.juliaBounds.yMin += dy;
+                 this.juliaBounds.yMax += dy;
+                 jCurrX = px;
+                 jCurrY = py;
+                 renderJuliaProgressive();
+             }
+         });
+
+         this.juliaCanvas.addEventListener('mousedown', (e) => {
+             const rect = this.juliaCanvas.getBoundingClientRect();
+             jDownX = jCurrX = e.clientX - rect.left;
+             jDownY = jCurrY = e.clientY - rect.top;
+             if (e.shiftKey || e.button === 2) {
+                 jBoxZoom = true;
+             } else {
+                 jPanning = true;
+             }
+         });
+
+         window.addEventListener('mouseup', (e) => {
+             if (!jPanning && !jBoxZoom) return;
+             const rect = this.juliaCanvas.getBoundingClientRect();
+             const upX = e.clientX - rect.left;
+             const upY = e.clientY - rect.top;
+
+             if (jBoxZoom && Math.hypot(upX - jDownX, upY - jDownY) > 10) {
+                 const p1 = toJuliaWorld(Math.min(jDownX, upX), Math.max(jDownY, upY), rect.width, rect.height);
+                 const p2 = toJuliaWorld(Math.max(jDownX, upX), Math.min(jDownY, upY), rect.width, rect.height);
+                 this.juliaBounds = this.fitBoundsToAspect({ xMin: p1.x, xMax: p2.x, yMin: p1.y, yMax: p2.y }, rect.width, rect.height);
+                 this.renderJuliaPreview(1.0);
+             }
+             jPanning = false;
+             jBoxZoom = false;
+         });
+
+         this.juliaCanvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+         this.juliaCanvas.addEventListener('wheel', (e) => {
+             e.preventDefault();
+             const rect = this.juliaCanvas.getBoundingClientRect();
+             const px = e.clientX - rect.left;
+             const py = e.clientY - rect.top;
+             const center = toJuliaWorld(px, py, rect.width, rect.height);
+             const factor = e.deltaY > 0 ? 1.25 : 0.80;
+
+             const rx = (this.juliaBounds.xMax - this.juliaBounds.xMin) * factor;
+             const ry = (this.juliaBounds.yMax - this.juliaBounds.yMin) * factor;
+             const ratioX = (center.x - this.juliaBounds.xMin) / (this.juliaBounds.xMax - this.juliaBounds.xMin);
+             const ratioY = (center.y - this.juliaBounds.yMin) / (this.juliaBounds.yMax - this.juliaBounds.yMin);
+
+             this.juliaBounds = {
+                 xMin: center.x - rx * ratioX,
+                 xMax: center.x + rx * (1 - ratioX),
+                 yMin: center.y - ry * ratioY,
+                 yMax: center.y + ry * (1 - ratioY)
+             };
+             renderJuliaProgressive();
+         }, { passive: false });
+     }
+ }
 
     renderJuliaPreview(scale = 1.0) {
         if (!this.juliaCanvas || this.juliaBox.style.display === 'none') return;
@@ -357,12 +475,13 @@ class DPlaneFractalsApp {
         this.juliaOffscreen.width = rw;
         this.juliaOffscreen.height = rh;
 
-        const jBounds = this.fitBoundsToAspect({ xMin: -1.75, xMax: 1.75, yMin: -1.35, yMax: 1.35 }, fullW, fullH);
-        renderFractalToImageData(
-            this.juliaOffscreenCtx,
-            rw,
-            rh,
-            'julia',
+        const jBounds = this.fitBoundsToAspect(this.juliaBounds, fullW, fullH);
+     const coupledJuliaId = (this.currentModel.id === 'multibrot3') ? 'julia3' : 'julia';
+     renderFractalToImageData(
+         this.juliaOffscreenCtx,
+         rw,
+         rh,
+         coupledJuliaId,
             jBounds,
             this.paramC,
             Math.min(110, this.maxIter),
