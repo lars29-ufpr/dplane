@@ -11,7 +11,11 @@ class DPlaneFractalsApp {
         this.maxIter = 120;
         this.paletteId = 'spectral';
         this.orbitPoints = [];
-        this.cachedBaseImage = null;
+        this.refineTimer = null;
+        this.offscreenCanvas = document.createElement('canvas');
+        this.offscreenCtx = this.offscreenCanvas.getContext('2d');
+        this.juliaOffscreen = document.createElement('canvas');
+        this.juliaOffscreenCtx = this.juliaOffscreen.getContext('2d');
 
         this.initDOM();
         this.initLanguage();
@@ -98,12 +102,12 @@ class DPlaneFractalsApp {
         this.iterSlider.addEventListener('input', (e) => {
             this.maxIter = parseInt(e.target.value, 10);
             this.iterVal.textContent = this.maxIter;
-            this.renderAll(true);
+            this.renderProgressive();
         });
 
         this.paletteSelect.addEventListener('change', (e) => {
             this.paletteId = e.target.value;
-            this.renderAll(true);
+            this.renderAll(1.0);
         });
 
         const updateCFromSliders = () => {
@@ -114,34 +118,36 @@ class DPlaneFractalsApp {
                 const start = this.orbitPoints[0];
                 this.orbitPoints = traceComplexOrbit(this.currentModel.id, start.x, start.y, this.paramC.cx, this.paramC.cy, 60);
             }
-            this.renderAll(true);
+            this.renderProgressive();
         };
 
         this.cxSlider.addEventListener('input', updateCFromSliders);
         this.cySlider.addEventListener('input', updateCFromSliders);
 
         this.resetZoomBtn.addEventListener('click', () => {
-            this.bounds = { ...this.currentModel.bounds };
-            this.renderAll(true);
+            const rect = this.canvas.getBoundingClientRect();
+            this.bounds = this.fitBoundsToAspect(this.currentModel.bounds, rect.width, rect.height);
+            this.renderAll(1.0);
         });
 
         this.clearOrbitBtn.addEventListener('click', () => {
             this.orbitPoints = [];
-            this.renderAll(false);
+            this.redrawFromBuffer();
         });
 
         document.getElementById('export-frac-png').addEventListener('click', () => {
             exportCanvasPNG(this.canvas, `dplane-fractal-${this.currentModel.id}`);
         });
+
         const expJulia = document.getElementById('export-julia-png');
         if (expJulia) {
             expJulia.addEventListener('click', () => {
-                exportCanvasPNG(this.juliaCanvas, `dplane-julia-coupled`);
+                exportCanvasPNG(this.juliaCanvas, 'dplane-julia-coupled');
             });
         }
 
         this.setupCanvasInteractions();
-        window.addEventListener('resize', () => this.renderAll(true));
+        window.addEventListener('resize', () => this.renderProgressive());
     }
 
     populateModels() {
@@ -168,16 +174,33 @@ class DPlaneFractalsApp {
 
     updateModelTexts() {
         const dict = translations[currentLang] || translations.pt;
-        const title = dict[this.currentModel.nameKey] || this.currentModel.id;
-        this.plotTitle.textContent = title;
+        this.plotTitle.textContent = dict[this.currentModel.nameKey] || this.currentModel.id;
         this.formulaBox.textContent = this.currentModel.formulaText;
         this.descBox.textContent = dict[this.currentModel.descKey] || '';
+    }
+
+    fitBoundsToAspect(bounds, width, height) {
+        const targetRatio = Math.max(1, width) / Math.max(1, height);
+        const cx = 0.5 * (bounds.xMin + bounds.xMax);
+        const cy = 0.5 * (bounds.yMin + bounds.yMax);
+        let rx = bounds.xMax - bounds.xMin;
+        let ry = bounds.yMax - bounds.yMin;
+        if (rx / ry < targetRatio) {
+            rx = ry * targetRatio;
+        } else {
+            ry = rx / targetRatio;
+        }
+        return {
+            xMin: cx - 0.5 * rx,
+            xMax: cx + 0.5 * rx,
+            yMin: cy - 0.5 * ry,
+            yMax: cy + 0.5 * ry
+        };
     }
 
     loadModel(modelId) {
         const found = FRACTAL_MODELS.find(m => m.id === modelId) || FRACTAL_MODELS[0];
         this.currentModel = found;
-        this.bounds = { ...found.bounds };
         this.paramC = { ...found.defaultC };
         this.syncCDisplay();
 
@@ -186,6 +209,9 @@ class DPlaneFractalsApp {
         if (this.stage) {
             this.stage.style.gridTemplateColumns = isParamSpace ? '1fr 1fr' : '1fr';
         }
+
+        const rect = this.canvas.getBoundingClientRect();
+        this.bounds = this.fitBoundsToAspect(found.bounds, rect.width || 800, rect.height || 600);
 
         this.orbitPoints = traceComplexOrbit(
             found.id,
@@ -196,7 +222,7 @@ class DPlaneFractalsApp {
             60
         );
         this.updateModelTexts();
-        this.renderAll(true);
+        this.renderAll(1.0);
     }
 
     toWorld(px, py, width, height) {
@@ -232,7 +258,7 @@ class DPlaneFractalsApp {
             if (isBoxZoom) {
                 currX = px;
                 currY = py;
-                this.renderAll(false);
+                this.redrawFromBuffer();
                 this.ctx.save();
                 this.ctx.strokeStyle = '#38bdf8';
                 this.ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
@@ -250,7 +276,7 @@ class DPlaneFractalsApp {
                 this.bounds.yMax += dy;
                 currX = px;
                 currY = py;
-                this.renderAll(true);
+                this.renderProgressive();
             }
         });
 
@@ -274,18 +300,18 @@ class DPlaneFractalsApp {
             if (isBoxZoom && Math.hypot(upX - downX, upY - downY) > 10) {
                 const p1 = this.toWorld(Math.min(downX, upX), Math.max(downY, upY), rect.width, rect.height);
                 const p2 = this.toWorld(Math.max(downX, upX), Math.min(downY, upY), rect.width, rect.height);
-                this.bounds = { xMin: p1.x, xMax: p2.x, yMin: p1.y, yMax: p2.y };
-                this.renderAll(true);
+                this.bounds = this.fitBoundsToAspect({ xMin: p1.x, xMax: p2.x, yMin: p1.y, yMax: p2.y }, rect.width, rect.height);
+                this.renderAll(1.0);
             } else if (Math.hypot(upX - downX, upY - downY) <= 4) {
                 const w = this.toWorld(upX, upY, rect.width, rect.height);
                 const isParamSpace = (this.currentModel.id === 'mandelbrot' || this.currentModel.id === 'burning_ship' || this.currentModel.id === 'tricorn');
                 if (isParamSpace) {
                     this.paramC = { cx: w.x, cy: w.y };
                     this.syncCDisplay();
-                    this.renderJuliaPreview();
+                    this.renderJuliaPreview(1.0);
                 }
                 this.orbitPoints = traceComplexOrbit(this.currentModel.id, w.x, w.y, this.paramC.cx, this.paramC.cy, 60);
-                this.renderAll(false);
+                this.redrawFromBuffer();
             }
 
             isPanning = false;
@@ -300,7 +326,7 @@ class DPlaneFractalsApp {
             const px = e.clientX - rect.left;
             const py = e.clientY - rect.top;
             const center = this.toWorld(px, py, rect.width, rect.height);
-            const factor = e.deltaY > 0 ? 1.22 : 0.82;
+            const factor = e.deltaY > 0 ? 1.25 : 0.80;
 
             const rx = (this.bounds.xMax - this.bounds.xMin) * factor;
             const ry = (this.bounds.yMax - this.bounds.yMin) * factor;
@@ -313,50 +339,38 @@ class DPlaneFractalsApp {
                 yMin: center.y - ry * ratioY,
                 yMax: center.y + ry * (1 - ratioY)
             };
-            this.renderAll(true);
+            this.renderProgressive();
         }, { passive: false });
     }
 
-    fitBoundsToAspect(bounds, width, height) {
-        const targetRatio = width / Math.max(1, height);
-        const cx = 0.5 * (bounds.xMin + bounds.xMax);
-        const cy = 0.5 * (bounds.yMin + bounds.yMax);
-        let rx = bounds.xMax - bounds.xMin;
-        let ry = bounds.yMax - bounds.yMin;
-        if (rx / ry < targetRatio) {
-            rx = ry * targetRatio;
-        } else {
-            ry = rx / targetRatio;
-        }
-        return {
-            xMin: cx - 0.5 * rx,
-            xMax: cx + 0.5 * rx,
-            yMin: cy - 0.5 * ry,
-            yMax: cy + 0.5 * ry
-        };
-    }
-
-    renderJuliaPreview() {
+    renderJuliaPreview(scale = 1.0) {
         if (!this.juliaCanvas || this.juliaBox.style.display === 'none') return;
         const jRect = this.juliaCanvas.getBoundingClientRect();
-        const jw = Math.max(260, Math.floor(jRect.width));
-        const jh = Math.max(200, Math.floor(jRect.height));
-        if (this.juliaCanvas.width !== jw || this.juliaCanvas.height !== jh) {
-            this.juliaCanvas.width = jw;
-            this.juliaCanvas.height = jh;
+        const fullW = Math.max(260, Math.floor(jRect.width));
+        const fullH = Math.max(200, Math.floor(jRect.height));
+        if (this.juliaCanvas.width !== fullW || this.juliaCanvas.height !== fullH) {
+            this.juliaCanvas.width = fullW;
+            this.juliaCanvas.height = fullH;
         }
-        const jBounds = this.fitBoundsToAspect({ xMin: -1.75, xMax: 1.75, yMin: -1.35, yMax: 1.35 }, jw, jh);
-        const jctx = this.juliaCanvas.getContext('2d');
+        const rw = Math.max(120, Math.floor(fullW * scale));
+        const rh = Math.max(90, Math.floor(fullH * scale));
+        this.juliaOffscreen.width = rw;
+        this.juliaOffscreen.height = rh;
+
+        const jBounds = this.fitBoundsToAspect({ xMin: -1.75, xMax: 1.75, yMin: -1.35, yMax: 1.35 }, fullW, fullH);
         renderFractalToImageData(
-            jctx,
-            jw,
-            jh,
+            this.juliaOffscreenCtx,
+            rw,
+            rh,
             'julia',
             jBounds,
             this.paramC,
             Math.min(110, this.maxIter),
             this.paletteId
         );
+        const jctx = this.juliaCanvas.getContext('2d');
+        jctx.imageSmoothingEnabled = scale < 1.0;
+        jctx.drawImage(this.juliaOffscreen, 0, 0, fullW, fullH);
     }
 
     drawOrbitOverlay(width, height) {
@@ -385,36 +399,54 @@ class DPlaneFractalsApp {
         ctx.restore();
     }
 
-    renderAll(recomputeFractal = true) {
+    redrawFromBuffer() {
+        const width = this.canvas.width;
+        const height = this.canvas.height;
+        if (width > 0 && height > 0 && this.offscreenCanvas.width > 0) {
+            this.ctx.drawImage(this.offscreenCanvas, 0, 0, width, height);
+            this.drawOrbitOverlay(width, height);
+        }
+    }
+
+    renderProgressive() {
+        this.renderAll(0.32);
+        clearTimeout(this.refineTimer);
+        this.refineTimer = setTimeout(() => {
+            this.renderAll(1.0);
+        }, 75);
+    }
+
+    renderAll(scale = 1.0) {
         const rect = this.canvas.getBoundingClientRect();
-        const width = Math.max(300, Math.floor(rect.width));
-        const height = Math.max(240, Math.floor(rect.height));
+        const fullW = Math.max(300, Math.floor(rect.width));
+        const fullH = Math.max(240, Math.floor(rect.height));
 
-        if (this.canvas.width !== width || this.canvas.height !== height) {
-            this.canvas.width = width;
-            this.canvas.height = height;
-            this.bounds = this.fitBoundsToAspect(this.bounds, width, height);
-            recomputeFractal = true;
+        if (this.canvas.width !== fullW || this.canvas.height !== fullH) {
+            this.canvas.width = fullW;
+            this.canvas.height = fullH;
+            this.bounds = this.fitBoundsToAspect(this.bounds, fullW, fullH);
         }
 
-        if (recomputeFractal || !this.cachedBaseImage) {
-            renderFractalToImageData(
-                this.ctx,
-                width,
-                height,
-                this.currentModel.id,
-                this.bounds,
-                this.paramC,
-                this.maxIter,
-                this.paletteId
-            );
-            this.cachedBaseImage = this.ctx.getImageData(0, 0, width, height);
-            this.renderJuliaPreview();
-        } else {
-            this.ctx.putImageData(this.cachedBaseImage, 0, 0);
-        }
+        const rw = Math.max(140, Math.floor(fullW * scale));
+        const rh = Math.max(110, Math.floor(fullH * scale));
+        this.offscreenCanvas.width = rw;
+        this.offscreenCanvas.height = rh;
 
-        this.drawOrbitOverlay(width, height);
+        renderFractalToImageData(
+            this.offscreenCtx,
+            rw,
+            rh,
+            this.currentModel.id,
+            this.bounds,
+            this.paramC,
+            this.maxIter,
+            this.paletteId
+        );
+
+        this.ctx.imageSmoothingEnabled = scale < 1.0;
+        this.ctx.drawImage(this.offscreenCanvas, 0, 0, fullW, fullH);
+        this.renderJuliaPreview(scale);
+        this.drawOrbitOverlay(fullW, fullH);
     }
 }
 

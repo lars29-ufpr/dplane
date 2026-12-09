@@ -1,5 +1,5 @@
 // js/fractals-engine.js
-// Motor de Dinâmica Complexa & Bacias de Atração Fractais (dplane v2.2)
+// Motor Otimizado de Dinâmica Complexa & Bacias de Atração Fractais (dplane v2.2)
 // Em homenagem à Profa. Dra. Elizabeth Wegner Karas (DMAT — UFPR)
 
 export const FRACTAL_MODELS = [
@@ -123,257 +123,339 @@ const BASIN_BASE_RGB = [
     [244, 63, 94]    // Coral
 ];
 
-function cDiv(ar, ai, br, bi) {
-    const denom = br * br + bi * bi;
-    if (denom < 1e-24) return { x: NaN, y: NaN };
-    return {
-        x: (ar * br + ai * bi) / denom,
-        y: (ai * br - ar * bi) / denom
-    };
+function buildRootsOfUnity(n) {
+    const arr = new Float64Array(n * 2);
+    for (let k = 0; k < n; k++) {
+        const ang = (2 * Math.PI * k) / n;
+        arr[k * 2] = Math.cos(ang);
+        arr[k * 2 + 1] = Math.sin(ang);
+    }
+    return arr;
 }
 
-export function stepComplexMap(modelId, zx, zy, cx, cy) {
-    if (modelId === 'newton_z3') {
-        // z - (z^3 - 1)/(3z^2) = (2z^3 + 1)/(3z^2)
-        const z2x = zx * zx - zy * zy;
-        const z2y = 2 * zx * zy;
-        const z3x = z2x * zx - z2y * zy;
-        const z3y = z2x * zy + z2y * zx;
-        const q = cDiv(2 * z3x + 1, 2 * z3y, 3 * z2x, 3 * z2y);
-        return q;
-    }
-    if (modelId === 'newton_z4') {
-        // (3z^4 + 1)/(4z^3)
-        const z2x = zx * zx - zy * zy;
-        const z2y = 2 * zx * zy;
-        const z3x = z2x * zx - z2y * zy;
-        const z3y = z2x * zy + z2y * zx;
-        const z4x = z2x * z2x - z2y * z2y;
-        const z4y = 2 * z2x * z2y;
-        return cDiv(3 * z4x + 1, 3 * z4y, 4 * z3x, 4 * z3y);
-    }
-    if (modelId === 'newton_z5') {
-        // (4z^5 + 1)/(5z^4)
-        const z2x = zx * zx - zy * zy;
-        const z2y = 2 * zx * zy;
-        const z4x = z2x * z2x - z2y * z2y;
-        const z4y = 2 * z2x * z2y;
-        const z5x = z4x * zx - z4y * zy;
-        const z5y = z4x * zy + z4y * zx;
-        return cDiv(4 * z5x + 1, 4 * z5y, 5 * z4x, 5 * z4y);
-    }
-    if (modelId === 'newton_cayley') {
-        // P(z) = z^3 + (c - 1)z - c, P'(z) = 3z^2 + c - 1
-        const z2x = zx * zx - zy * zy;
-        const z2y = 2 * zx * zy;
-        const z3x = z2x * zx - z2y * zy;
-        const z3y = z2x * zy + z2y * zx;
-        const cm1x = cx - 1;
-        const cm1y = cy;
-        const px = z3x + (cm1x * zx - cm1y * zy) - cx;
-        const py = z3y + (cm1x * zy + cm1y * zx) - cy;
-        const dpx = 3 * z2x + cm1x;
-        const dpy = 3 * z2y + cm1y;
-        const step = cDiv(px, py, dpx, dpy);
-        return { x: zx - step.x, y: zy - step.y };
-    }
-    if (modelId === 'halley_z3') {
-        // P(z) = z^3 - 1 => z_{n+1} = z * (z^3 + 2) / (2z^3 + 1)
-        const z2x = zx * zx - zy * zy;
-        const z2y = 2 * zx * zy;
-        const z3x = z2x * zx - z2y * zy;
-        const z3y = z2x * zy + z2y * zx;
-        const q = cDiv(z3x + 2, z3y, 2 * z3x + 1, 2 * z3y);
-        return {
-            x: zx * q.x - zy * q.y,
-            y: zx * q.y + zy * q.x
-        };
-    }
-    if (modelId === 'mandelbrot' || modelId === 'julia') {
-        return {
-            x: zx * zx - zy * zy + cx,
-            y: 2 * zx * zy + cy
-        };
-    }
-    if (modelId === 'burning_ship') {
-        return {
-            x: zx * zx - zy * zy + cx,
-            y: 2 * Math.abs(zx * zy) + cy
-        };
-    }
-    if (modelId === 'tricorn') {
-        return {
-            x: zx * zx - zy * zy + cx,
-            y: -2 * zx * zy + cy
-        };
-    }
-    if (modelId === 'exponential') {
-        const ex = Math.exp(Math.min(50, zx));
-        const er = ex * Math.cos(zy);
-        const ei = ex * Math.sin(zy);
-        return {
-            x: cx * er - cy * ei,
-            y: cx * ei + cy * er
-        };
-    }
-    return { x: NaN, y: NaN };
+const ROOTS_3 = buildRootsOfUnity(3);
+const ROOTS_4 = buildRootsOfUnity(4);
+const ROOTS_5 = buildRootsOfUnity(5);
+
+function packRGBA(r, g, b) {
+    return (255 << 24) | (b << 16) | (g << 8) | r;
 }
 
+// Lookup table de paleta (512 entradas) para evitar Math.cos/Math.pow por pixel
+const LUT_SIZE = 512;
+const PALETTE_LUTS = {
+    spectral: new Uint32Array(LUT_SIZE),
+    ocean: new Uint32Array(LUT_SIZE),
+    fire: new Uint32Array(LUT_SIZE)
+};
+
+(function initPaletteLUTs() {
+    for (let i = 0; i < LUT_SIZE; i++) {
+        const t = i / (LUT_SIZE - 1);
+
+        // Spectral
+        const angle = 2 * Math.PI * (3.2 * Math.pow(t, 0.65) + 0.12);
+        PALETTE_LUTS.spectral[i] = packRGBA(
+            Math.round(127.5 + 127.5 * Math.cos(angle)),
+            Math.round(127.5 + 127.5 * Math.cos(angle - 2.094395)),
+            Math.round(127.5 + 127.5 * Math.cos(angle - 4.18879))
+        );
+
+        // Ocean
+        const or = Math.min(255, Math.round(9 * (1 - t) * t * t * t * 255));
+        const og = Math.min(255, Math.round(15 * (1 - t) * (1 - t) * t * t * 255));
+        const ob = Math.min(255, Math.round(8.5 * (1 - t) * (1 - t) * (1 - t) * t * 255 + 40 * Math.sqrt(t)));
+        PALETTE_LUTS.ocean[i] = packRGBA(or, og, ob);
+
+        // Fire
+        const u = Math.pow(t, 0.55);
+        PALETTE_LUTS.fire[i] = packRGBA(
+            Math.min(255, Math.round(255 * Math.min(1, u * 1.9))),
+            Math.min(255, Math.round(255 * Math.max(0, Math.min(1, (u - 0.32) * 1.8)))),
+            Math.min(255, Math.round(255 * Math.max(0, (u - 0.72) * 3.5)))
+        );
+    }
+})();
+
+// Usado apenas para traçar a órbita discreta de 60 passos ao clicar
 export function traceComplexOrbit(modelId, z0x, z0y, cx, cy, maxSteps = 60) {
     const pts = [{ x: z0x, y: z0y }];
-    let zx = z0x;
-    let zy = z0y;
     const isPlaneParam = (modelId === 'mandelbrot' || modelId === 'burning_ship' || modelId === 'tricorn');
     const effCx = isPlaneParam ? z0x : cx;
     const effCy = isPlaneParam ? z0y : cy;
-    if (isPlaneParam) {
-        zx = 0;
-        zy = 0;
-        pts[0] = { x: 0, y: 0 };
-    }
+    let zx = isPlaneParam ? 0 : z0x;
+    let zy = isPlaneParam ? 0 : z0y;
+    if (isPlaneParam) pts[0] = { x: 0, y: 0 };
 
     for (let i = 0; i < maxSteps; i++) {
-        const next = stepComplexMap(modelId, zx, zy, effCx, effCy);
-        if (!isFinite(next.x) || !isFinite(next.y) || Math.hypot(next.x, next.y) > 1e4) break;
-        pts.push(next);
-        if (Math.hypot(next.x - zx, next.y - zy) < 1e-7) break;
-        zx = next.x;
-        zy = next.y;
+        let nx = NaN, ny = NaN;
+        if (modelId === 'newton_z3') {
+            const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+            const z3x = z2x * zx - z2y * zy, z3y = z2x * zy + z2y * zx;
+            const ar = 2 * z3x + 1, ai = 2 * z3y, br = 3 * z2x, bi = 3 * z2y;
+            const d = br * br + bi * bi;
+            if (d > 1e-24) { nx = (ar * br + ai * bi) / d; ny = (ai * br - ar * bi) / d; }
+        } else if (modelId === 'newton_z4') {
+            const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+            const z3x = z2x * zx - z2y * zy, z3y = z2x * zy + z2y * zx;
+            const z4x = z2x * z2x - z2y * z2y, z4y = 2 * z2x * z2y;
+            const ar = 3 * z4x + 1, ai = 3 * z4y, br = 4 * z3x, bi = 4 * z3y;
+            const d = br * br + bi * bi;
+            if (d > 1e-24) { nx = (ar * br + ai * bi) / d; ny = (ai * br - ar * bi) / d; }
+        } else if (modelId === 'newton_z5') {
+            const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+            const z4x = z2x * z2x - z2y * z2y, z4y = 2 * z2x * z2y;
+            const z5x = z4x * zx - z4y * zy, z5y = z4x * zy + z4y * zx;
+            const ar = 4 * z5x + 1, ai = 4 * z5y, br = 5 * z4x, bi = 5 * z4y;
+            const d = br * br + bi * bi;
+            if (d > 1e-24) { nx = (ar * br + ai * bi) / d; ny = (ai * br - ar * bi) / d; }
+        } else if (modelId === 'newton_cayley') {
+            const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+            const z3x = z2x * zx - z2y * zy, z3y = z2x * zy + z2y * zx;
+            const cm1x = effCx - 1, cm1y = effCy;
+            const px = z3x + (cm1x * zx - cm1y * zy) - effCx;
+            const py = z3y + (cm1x * zy + cm1y * zx) - effCy;
+            const dpx = 3 * z2x + cm1x, dpy = 3 * z2y + cm1y;
+            const d = dpx * dpx + dpy * dpy;
+            if (d > 1e-24) { nx = zx - (px * dpx + py * dpy) / d; ny = zy - (py * dpx - px * dpy) / d; }
+        } else if (modelId === 'halley_z3') {
+            const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+            const z3x = z2x * zx - z2y * zy, z3y = z2x * zy + z2y * zx;
+            const ar = z3x + 2, ai = z3y, br = 2 * z3x + 1, bi = 2 * z3y;
+            const d = br * br + bi * bi;
+            if (d > 1e-24) {
+                const qx = (ar * br + ai * bi) / d, qy = (ai * br - ar * bi) / d;
+                nx = zx * qx - zy * qy; ny = zx * qy + zy * qx;
+            }
+        } else if (modelId === 'mandelbrot' || modelId === 'julia') {
+            nx = zx * zx - zy * zy + effCx;
+            ny = 2 * zx * zy + effCy;
+        } else if (modelId === 'burning_ship') {
+            nx = zx * zx - zy * zy + effCx;
+            ny = 2 * Math.abs(zx * zy) + effCy;
+        } else if (modelId === 'tricorn') {
+            nx = zx * zx - zy * zy + effCx;
+            ny = -2 * zx * zy + effCy;
+        } else if (modelId === 'exponential') {
+            const ex = Math.exp(Math.min(50, zx));
+            const er = ex * Math.cos(zy), ei = ex * Math.sin(zy);
+            nx = effCx * er - effCy * ei;
+            ny = effCx * ei + effCy * er;
+        }
+
+        if (!isFinite(nx) || !isFinite(ny) || (nx * nx + ny * ny) > 1e8) break;
+        pts.push({ x: nx, y: ny });
+        const dx = nx - zx, dy = ny - zy;
+        if (dx * dx + dy * dy < 1e-14) break;
+        zx = nx;
+        zy = ny;
     }
     return pts;
 }
 
-function escapePalette(smoothIter, maxIter, paletteId) {
-    const t = smoothIter / maxIter;
-    if (paletteId === 'ocean') {
-        const r = Math.round(9 * (1 - t) * t * t * t * 255);
-        const g = Math.round(15 * (1 - t) * (1 - t) * t * t * 255);
-        const b = Math.round(8.5 * (1 - t) * (1 - t) * (1 - t) * t * 255 + 40 * Math.sqrt(t));
-        return [Math.min(255, r), Math.min(255, g), Math.min(255, b)];
-    }
-    if (paletteId === 'fire') {
-        const u = Math.pow(t, 0.55);
-        return [
-            Math.min(255, Math.round(255 * Math.min(1, u * 1.9))),
-            Math.min(255, Math.round(255 * Math.max(0, Math.min(1, (u - 0.32) * 1.8)))),
-            Math.min(255, Math.round(255 * Math.max(0, (u - 0.72) * 3.5)))
-        ];
-    }
-    // Paleta espectral suave (Ultra-Fractal / Gold-Cyan-Indigo)
-    const angle = 2 * Math.PI * (3.2 * Math.pow(t, 0.65) + 0.12);
-    return [
-        Math.round(127.5 + 127.5 * Math.cos(angle)),
-        Math.round(127.5 + 127.5 * Math.cos(angle - 2.094)),
-        Math.round(127.5 + 127.5 * Math.cos(angle - 4.188))
-    ];
-}
-
 export function renderFractalToImageData(ctx, width, height, modelId, bounds, paramC, maxIter = 120, paletteId = 'spectral') {
     const imgData = ctx.createImageData(width, height);
-    const data = imgData.data;
+    const buf32 = new Uint32Array(imgData.data.buffer);
     const { xMin, xMax, yMin, yMax } = bounds;
     const dx = (xMax - xMin) / Math.max(1, width);
     const dy = (yMax - yMin) / Math.max(1, height);
+    const lut = PALETTE_LUTS[paletteId] || PALETTE_LUTS.spectral;
+    const invMaxIter = 1.0 / Math.max(1, maxIter);
+    const invLog2 = 1.0 / Math.LN2;
+    const darkInterior = packRGBA(12, 18, 34);
 
-    const isBasin = modelId.startsWith('newton_') || modelId.startsWith('halley_');
-    const knownRoots = [];
+    const pcx = paramC.cx;
+    const pcy = paramC.cy;
 
-    const classifyRoot = (rx, ry) => {
-        for (let k = 0; k < knownRoots.length; k++) {
-            if (Math.hypot(knownRoots[k].x - rx, knownRoots[k].y - ry) < 1e-3) {
-                return k;
-            }
-        }
-        knownRoots.push({ x: rx, y: ry });
-        return knownRoots.length - 1;
-    };
+    if (modelId === 'newton_z3' || modelId === 'halley_z3' || modelId === 'newton_z4' || modelId === 'newton_z5' || modelId === 'newton_cayley') {
+        const fixedRoots = modelId === 'newton_z3' || modelId === 'halley_z3' ? ROOTS_3
+            : (modelId === 'newton_z4' ? ROOTS_4 : (modelId === 'newton_z5' ? ROOTS_5 : null));
+        const numFixed = fixedRoots ? (fixedRoots.length >> 1) : 0;
+        const dynRootsX = [];
+        const dynRootsY = [];
+        const cm1x = pcx - 1;
+        const cm1y = pcy;
+        const invScaleIter = 0.72 / Math.max(1, maxIter * 0.65);
 
-    for (let py = 0; py < height; py++) {
-        const wy = yMax - (py + 0.5) * dy;
-        for (let px = 0; px < width; px++) {
-            const wx = xMin + (px + 0.5) * dx;
-            const offset = (py * width + px) * 4;
-
-            if (isBasin) {
-                let zx = wx;
+        let idx = 0;
+        for (let py = 0; py < height; py++) {
+            const wy = yMax - (py + 0.5) * dy;
+            for (let px = 0; px < width; px++, idx++) {
+                let zx = xMin + (px + 0.5) * dx;
                 let zy = wy;
                 let convergedIter = -1;
 
                 for (let iter = 0; iter < maxIter; iter++) {
-                    const next = stepComplexMap(modelId, zx, zy, paramC.cx, paramC.cy);
-                    if (!isFinite(next.x) || !isFinite(next.y)) break;
-                    if (Math.hypot(next.x - zx, next.y - zy) < 1e-6) {
-                        zx = next.x;
-                        zy = next.y;
+                    let nx, ny;
+                    if (modelId === 'newton_z3') {
+                        const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+                        const z3x = z2x * zx - z2y * zy, z3y = z2x * zy + z2y * zx;
+                        const ar = 2 * z3x + 1, ai = 2 * z3y, br = 3 * z2x, bi = 3 * z2y;
+                        const d = br * br + bi * bi;
+                        if (d < 1e-24) break;
+                        nx = (ar * br + ai * bi) / d;
+                        ny = (ai * br - ar * bi) / d;
+                    } else if (modelId === 'halley_z3') {
+                        const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+                        const z3x = z2x * zx - z2y * zy, z3y = z2x * zy + z2y * zx;
+                        const ar = z3x + 2, ai = z3y, br = 2 * z3x + 1, bi = 2 * z3y;
+                        const d = br * br + bi * bi;
+                        if (d < 1e-24) break;
+                        const qx = (ar * br + ai * bi) / d, qy = (ai * br - ar * bi) / d;
+                        nx = zx * qx - zy * qy;
+                        ny = zx * qy + zy * qx;
+                    } else if (modelId === 'newton_z4') {
+                        const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+                        const z3x = z2x * zx - z2y * zy, z3y = z2x * zy + z2y * zx;
+                        const z4x = z2x * z2x - z2y * z2y, z4y = 2 * z2x * z2y;
+                        const ar = 3 * z4x + 1, ai = 3 * z4y, br = 4 * z3x, bi = 4 * z3y;
+                        const d = br * br + bi * bi;
+                        if (d < 1e-24) break;
+                        nx = (ar * br + ai * bi) / d;
+                        ny = (ai * br - ar * bi) / d;
+                    } else if (modelId === 'newton_z5') {
+                        const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+                        const z4x = z2x * z2x - z2y * z2y, z4y = 2 * z2x * z2y;
+                        const z5x = z4x * zx - z4y * zy, z5y = z4x * zy + z4y * zx;
+                        const ar = 4 * z5x + 1, ai = 4 * z5y, br = 5 * z4x, bi = 5 * z4y;
+                        const d = br * br + bi * bi;
+                        if (d < 1e-24) break;
+                        nx = (ar * br + ai * bi) / d;
+                        ny = (ai * br - ar * bi) / d;
+                    } else {
+                        const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+                        const z3x = z2x * zx - z2y * zy, z3y = z2x * zy + z2y * zx;
+                        const fpx = z3x + (cm1x * zx - cm1y * zy) - pcx;
+                        const fpy = z3y + (cm1x * zy + cm1y * zx) - pcy;
+                        const dpx = 3 * z2x + cm1x, dpy = 3 * z2y + cm1y;
+                        const d = dpx * dpx + dpy * dpy;
+                        if (d < 1e-24) break;
+                        nx = zx - (fpx * dpx + fpy * dpy) / d;
+                        ny = zy - (fpy * dpx - fpx * dpy) / d;
+                    }
+
+                    const ddx = nx - zx;
+                    const ddy = ny - zy;
+                    zx = nx;
+                    zy = ny;
+                    if (ddx * ddx + ddy * ddy < 1e-11) {
                         convergedIter = iter;
                         break;
                     }
-                    zx = next.x;
-                    zy = next.y;
                 }
 
-                if (convergedIter < 0) {
-                    // Região não-convergente / ciclo superatrator
-                    data[offset] = 15;
-                    data[offset + 1] = 23;
-                    data[offset + 2] = 42;
-                    data[offset + 3] = 255;
+                if (convergedIter < 0 || !isFinite(zx) || !isFinite(zy)) {
+                    buf32[idx] = darkInterior;
                 } else {
-                    const rootIdx = classifyRoot(zx, zy);
-                    const base = BASIN_BASE_RGB[rootIdx % BASIN_BASE_RGB.length];
-                    const shade = Math.max(0.22, 1.0 - (convergedIter / (maxIter * 0.65)) * 0.72);
-                    data[offset] = Math.round(base[0] * shade);
-                    data[offset + 1] = Math.round(base[1] * shade);
-                    data[offset + 2] = Math.round(base[2] * shade);
-                    data[offset + 3] = 255;
-                }
-            } else {
-                let zx, zy, cx, cy;
-                if (modelId === 'mandelbrot' || modelId === 'burning_ship' || modelId === 'tricorn') {
-                    zx = 0;
-                    zy = 0;
-                    cx = wx;
-                    cy = wy;
-                } else {
-                    zx = wx;
-                    zy = wy;
-                    cx = paramC.cx;
-                    cy = paramC.cy;
-                }
-
-                const bailoutSq = modelId === 'exponential' ? 2500 : 16;
-                let iter = 0;
-                let escaped = false;
-
-                while (iter < maxIter) {
-                    const next = stepComplexMap(modelId, zx, zy, cx, cy);
-                    zx = next.x;
-                    zy = next.y;
-                    iter++;
-                    if (!isFinite(zx) || !isFinite(zy) || (zx * zx + zy * zy) > bailoutSq) {
-                        escaped = true;
-                        break;
+                    let rootIdx = 0;
+                    if (fixedRoots) {
+                        let bestD2 = 1e9;
+                        for (let k = 0; k < numFixed; k++) {
+                            const rx = zx - fixedRoots[k * 2];
+                            const ry = zy - fixedRoots[k * 2 + 1];
+                            const d2 = rx * rx + ry * ry;
+                            if (d2 < bestD2) {
+                                bestD2 = d2;
+                                rootIdx = k;
+                            }
+                        }
+                    } else {
+                        let found = -1;
+                        for (let k = 0; k < dynRootsX.length; k++) {
+                            const rx = zx - dynRootsX[k];
+                            const ry = zy - dynRootsY[k];
+                            if (rx * rx + ry * ry < 1e-5) {
+                                found = k;
+                                break;
+                            }
+                        }
+                        if (found < 0) {
+                            dynRootsX.push(zx);
+                            dynRootsY.push(zy);
+                            rootIdx = dynRootsX.length - 1;
+                        } else {
+                            rootIdx = found;
+                        }
                     }
+                    const base = BASIN_BASE_RGB[rootIdx % BASIN_BASE_RGB.length];
+                    const shade = Math.max(0.22, 1.0 - convergedIter * invScaleIter);
+                    buf32[idx] = packRGBA(
+                        (base[0] * shade) | 0,
+                        (base[1] * shade) | 0,
+                        (base[2] * shade) | 0
+                    );
+                }
+            }
+        }
+        ctx.putImageData(imgData, 0, 0);
+        return;
+    }
+
+    // Mapas de tempo de escape (Mandelbrot, Julia, Burning Ship, Tricorn, Exponential)
+    const isParamSpace = (modelId === 'mandelbrot' || modelId === 'burning_ship' || modelId === 'tricorn');
+    const bailoutSq = modelId === 'exponential' ? 2500.0 : 16.0;
+
+    let idx = 0;
+    for (let py = 0; py < height; py++) {
+        const wy = yMax - (py + 0.5) * dy;
+        for (let px = 0; px < width; px++, idx++) {
+            const wx = xMin + (px + 0.5) * dx;
+            let zx = isParamSpace ? 0.0 : wx;
+            let zy = isParamSpace ? 0.0 : wy;
+            const cx = isParamSpace ? wx : pcx;
+            const cy = isParamSpace ? wy : pcy;
+
+            // Cardióide principal e bulbo de período-2 do Mandelbrot (pula 90% dos pixels internos instantaneamente!)
+            if (modelId === 'mandelbrot') {
+                const q = (cx - 0.25) * (cx - 0.25) + cy * cy;
+                if (q * (q + (cx - 0.25)) <= 0.25 * cy * cy || ((cx + 1.0) * (cx + 1.0) + cy * cy) <= 0.0625) {
+                    buf32[idx] = darkInterior;
+                    continue;
+                }
+            }
+
+            let iter = 0;
+            let escaped = false;
+            let zx2 = zx * zx;
+            let zy2 = zy * zy;
+
+            while (iter < maxIter) {
+                if (modelId === 'mandelbrot' || modelId === 'julia') {
+                    zy = 2.0 * zx * zy + cy;
+                    zx = zx2 - zy2 + cx;
+                } else if (modelId === 'burning_ship') {
+                    zy = 2.0 * Math.abs(zx * zy) + cy;
+                    zx = zx2 - zy2 + cx;
+                } else if (modelId === 'tricorn') {
+                    zy = -2.0 * zx * zy + cy;
+                    zx = zx2 - zy2 + cx;
+                } else {
+                    const ex = Math.exp(zx > 50 ? 50 : zx);
+                    const er = ex * Math.cos(zy);
+                    const ei = ex * Math.sin(zy);
+                    zx = cx * er - cy * ei;
+                    zy = cx * ei + cy * er;
                 }
 
-                if (!escaped) {
-                    data[offset] = 10;
-                    data[offset + 1] = 15;
-                    data[offset + 2] = 28;
-                    data[offset + 3] = 255;
-                } else {
-                    const mod = Math.hypot(zx, zy);
-                    const smooth = mod > 1 ? Math.max(0, iter + 1 - Math.log(Math.log(mod)) / Math.LN2) : iter;
-                    const [r, g, b] = escapePalette(smooth, maxIter, paletteId);
-                    data[offset] = r;
-                    data[offset + 1] = g;
-                    data[offset + 2] = b;
-                    data[offset + 3] = 255;
+                iter++;
+                zx2 = zx * zx;
+                zy2 = zy * zy;
+                if (zx2 + zy2 > bailoutSq || !isFinite(zx2)) {
+                    escaped = true;
+                    break;
                 }
+            }
+
+            if (!escaped) {
+                buf32[idx] = darkInterior;
+            } else {
+                const modSq = zx2 + zy2;
+                const smooth = modSq > 1.0 ? Math.max(0.0, iter + 1.0 - Math.log(0.5 * Math.log(modSq)) * invLog2) : iter;
+                const lutIdx = Math.min(LUT_SIZE - 1, Math.max(0, ((smooth * invMaxIter) * (LUT_SIZE - 1)) | 0));
+                buf32[idx] = lut[lutIdx];
             }
         }
     }
 
     ctx.putImageData(imgData, 0, 0);
-    return { roots: knownRoots };
 }
