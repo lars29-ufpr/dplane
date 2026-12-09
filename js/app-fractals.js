@@ -1,0 +1,382 @@
+// js/app-fractals.js
+import { setLanguage, currentLang, translations } from './i18n.js';
+import { FRACTAL_MODELS, renderFractalToImageData, traceComplexOrbit } from './fractals-engine.js';
+import { exportCanvasPNG } from './export.js';
+
+class DPlaneFractalsApp {
+    constructor() {
+        this.currentModel = FRACTAL_MODELS[0];
+        this.bounds = { ...this.currentModel.bounds };
+        this.paramC = { ...this.currentModel.defaultC };
+        this.maxIter = 120;
+        this.paletteId = 'spectral';
+        this.orbitPoints = [];
+        this.cachedBaseImage = null;
+
+        this.initDOM();
+        this.initLanguage();
+        this.populateModels();
+        this.loadModel(FRACTAL_MODELS[0].id);
+
+        if (this.langSelect) {
+            setLanguage(this.langSelect.value);
+        }
+    }
+
+    initLanguage() {
+        const supported = Object.keys(translations);
+        const urlLang = new URLSearchParams(window.location.search).get('lang');
+        let initial = (urlLang && supported.includes(urlLang)) ? urlLang : null;
+
+        if (!initial) {
+            const prefs = Array.isArray(navigator.languages) && navigator.languages.length
+                ? navigator.languages
+                : [navigator.language || 'en'];
+            for (const pref of prefs) {
+                const code = String(pref || '').toLowerCase().slice(0, 2);
+                if (supported.includes(code)) {
+                    initial = code;
+                    break;
+                }
+            }
+        }
+        if (!initial) initial = 'en';
+        if (this.langSelect) this.langSelect.value = initial;
+        this.syncNavLinks(initial);
+    }
+
+    syncNavLinks(lang) {
+        ['home-brand-link', 'nav-1d', 'nav-2d', 'nav-fractals'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                const base = el.getAttribute('href').split('?')[0];
+                el.setAttribute('href', `${base}?lang=${lang}`);
+            }
+        });
+    }
+
+    initDOM() {
+        this.langSelect = document.getElementById('lang-select');
+        this.modelSelect = document.getElementById('fractal-model-select');
+        this.iterSlider = document.getElementById('frac-iter-slider');
+        this.iterVal = document.getElementById('frac-iter-val');
+        this.paletteSelect = document.getElementById('frac-palette-select');
+        this.cxSlider = document.getElementById('frac-cx-slider');
+        this.cySlider = document.getElementById('frac-cy-slider');
+        this.cxVal = document.getElementById('frac-cx-val');
+        this.cyVal = document.getElementById('frac-cy-val');
+        this.cDisplay = document.getElementById('frac-c-display');
+        this.juliaBox = document.getElementById('julia-companion-box');
+        this.juliaCanvas = document.getElementById('julia-preview-canvas');
+        this.resetZoomBtn = document.getElementById('frac-reset-zoom-btn');
+        this.clearOrbitBtn = document.getElementById('frac-clear-orbit-btn');
+        this.formulaBox = document.getElementById('frac-model-formula');
+        this.descBox = document.getElementById('frac-model-desc');
+        this.plotTitle = document.getElementById('frac-plot-title');
+        this.cursorCoords = document.getElementById('fractal-cursor-coords');
+        this.canvas = document.getElementById('fractal-main-canvas');
+        this.ctx = this.canvas.getContext('2d');
+
+        if (this.langSelect) {
+            this.langSelect.addEventListener('change', (e) => {
+                setLanguage(e.target.value);
+                this.syncNavLinks(e.target.value);
+            });
+        }
+
+        window.addEventListener('languageChanged', () => {
+            const prevId = this.currentModel.id;
+            this.populateModels();
+            this.modelSelect.value = prevId;
+            this.updateModelTexts();
+        });
+
+        this.modelSelect.addEventListener('change', (e) => this.loadModel(e.target.value));
+
+        this.iterSlider.addEventListener('input', (e) => {
+            this.maxIter = parseInt(e.target.value, 10);
+            this.iterVal.textContent = this.maxIter;
+            this.renderAll(true);
+        });
+
+        this.paletteSelect.addEventListener('change', (e) => {
+            this.paletteId = e.target.value;
+            this.renderAll(true);
+        });
+
+        const updateCFromSliders = () => {
+            this.paramC.cx = parseFloat(this.cxSlider.value);
+            this.paramC.cy = parseFloat(this.cySlider.value);
+            this.syncCDisplay();
+            if (this.orbitPoints.length > 0) {
+                const start = this.orbitPoints[0];
+                this.orbitPoints = traceComplexOrbit(this.currentModel.id, start.x, start.y, this.paramC.cx, this.paramC.cy, 60);
+            }
+            this.renderAll(true);
+        };
+
+        this.cxSlider.addEventListener('input', updateCFromSliders);
+        this.cySlider.addEventListener('input', updateCFromSliders);
+
+        this.resetZoomBtn.addEventListener('click', () => {
+            this.bounds = { ...this.currentModel.bounds };
+            this.renderAll(true);
+        });
+
+        this.clearOrbitBtn.addEventListener('click', () => {
+            this.orbitPoints = [];
+            this.renderAll(false);
+        });
+
+        document.getElementById('export-frac-png').addEventListener('click', () => {
+            exportCanvasPNG(this.canvas, `dplane-fractal-${this.currentModel.id}`);
+        });
+
+        this.setupCanvasInteractions();
+        window.addEventListener('resize', () => this.renderAll(true));
+    }
+
+    populateModels() {
+        const dict = translations[currentLang] || translations.pt;
+        this.modelSelect.innerHTML = '';
+        FRACTAL_MODELS.forEach(m => {
+            const opt = document.createElement('option');
+            opt.value = m.id;
+            opt.textContent = dict[m.nameKey] || m.id;
+            this.modelSelect.appendChild(opt);
+        });
+    }
+
+    syncCDisplay() {
+        const sign = this.paramC.cy >= 0 ? '+' : '−';
+        this.cDisplay.textContent = `${this.paramC.cx.toFixed(3)} ${sign} ${Math.abs(this.paramC.cy).toFixed(3)}i`;
+        this.cxVal.textContent = this.paramC.cx.toFixed(3);
+        this.cyVal.textContent = this.paramC.cy.toFixed(3);
+        this.cxSlider.value = this.paramC.cx;
+        this.cySlider.value = this.paramC.cy;
+    }
+
+    updateModelTexts() {
+        const dict = translations[currentLang] || translations.pt;
+        const title = dict[this.currentModel.nameKey] || this.currentModel.id;
+        this.plotTitle.textContent = title;
+        this.formulaBox.textContent = this.currentModel.formulaText;
+        this.descBox.textContent = dict[this.currentModel.descKey] || '';
+    }
+
+    loadModel(modelId) {
+        const found = FRACTAL_MODELS.find(m => m.id === modelId) || FRACTAL_MODELS[0];
+        this.currentModel = found;
+        this.bounds = { ...found.bounds };
+        this.paramC = { ...found.defaultC };
+        this.syncCDisplay();
+
+        const isParamSpace = (found.id === 'mandelbrot' || found.id === 'burning_ship' || found.id === 'tricorn');
+        this.juliaBox.style.display = isParamSpace ? 'block' : 'none';
+
+        this.orbitPoints = traceComplexOrbit(
+            found.id,
+            found.defaultZ0.x,
+            found.defaultZ0.y,
+            this.paramC.cx,
+            this.paramC.cy,
+            60
+        );
+        this.updateModelTexts();
+        this.renderAll(true);
+    }
+
+    toWorld(px, py, width, height) {
+        const { xMin, xMax, yMin, yMax } = this.bounds;
+        return {
+            x: xMin + (px / width) * (xMax - xMin),
+            y: yMax - (py / height) * (yMax - yMin)
+        };
+    }
+
+    toScreen(wx, wy, width, height) {
+        const { xMin, xMax, yMin, yMax } = this.bounds;
+        return {
+            x: ((wx - xMin) / (xMax - xMin)) * width,
+            y: ((yMax - wy) / (yMax - yMin)) * height
+        };
+    }
+
+    setupCanvasInteractions() {
+        let isPanning = false;
+        let isBoxZoom = false;
+        let downX = 0, downY = 0;
+        let currX = 0, currY = 0;
+
+        this.canvas.addEventListener('mousemove', (e) => {
+            const rect = this.canvas.getBoundingClientRect();
+            const px = e.clientX - rect.left;
+            const py = e.clientY - rect.top;
+            const w = this.toWorld(px, py, rect.width, rect.height);
+            const sign = w.y >= 0 ? '+' : '−';
+            this.cursorCoords.textContent = `z = ${w.x.toFixed(4)} ${sign} ${Math.abs(w.y).toFixed(4)}i`;
+
+            if (isBoxZoom) {
+                currX = px;
+                currY = py;
+                this.renderAll(false);
+                this.ctx.save();
+                this.ctx.strokeStyle = '#38bdf8';
+                this.ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+                this.ctx.lineWidth = 1.5;
+                this.ctx.setLineDash([4, 3]);
+                this.ctx.fillRect(downX, downY, currX - downX, currY - downY);
+                this.ctx.strokeRect(downX, downY, currX - downX, currY - downY);
+                this.ctx.restore();
+            } else if (isPanning) {
+                const dx = ((px - currX) / rect.width) * (this.bounds.xMax - this.bounds.xMin);
+                const dy = ((py - currY) / rect.height) * (this.bounds.yMax - this.bounds.yMin);
+                this.bounds.xMin -= dx;
+                this.bounds.xMax -= dx;
+                this.bounds.yMin += dy;
+                this.bounds.yMax += dy;
+                currX = px;
+                currY = py;
+                this.renderAll(true);
+            }
+        });
+
+        this.canvas.addEventListener('mousedown', (e) => {
+            const rect = this.canvas.getBoundingClientRect();
+            downX = currX = e.clientX - rect.left;
+            downY = currY = e.clientY - rect.top;
+            if (e.shiftKey || e.button === 2) {
+                isBoxZoom = true;
+            } else {
+                isPanning = true;
+            }
+        });
+
+        window.addEventListener('mouseup', (e) => {
+            if (!isPanning && !isBoxZoom) return;
+            const rect = this.canvas.getBoundingClientRect();
+            const upX = e.clientX - rect.left;
+            const upY = e.clientY - rect.top;
+
+            if (isBoxZoom && Math.hypot(upX - downX, upY - downY) > 10) {
+                const p1 = this.toWorld(Math.min(downX, upX), Math.max(downY, upY), rect.width, rect.height);
+                const p2 = this.toWorld(Math.max(downX, upX), Math.min(downY, upY), rect.width, rect.height);
+                this.bounds = { xMin: p1.x, xMax: p2.x, yMin: p1.y, yMax: p2.y };
+                this.renderAll(true);
+            } else if (Math.hypot(upX - downX, upY - downY) <= 4) {
+                const w = this.toWorld(upX, upY, rect.width, rect.height);
+                const isParamSpace = (this.currentModel.id === 'mandelbrot' || this.currentModel.id === 'burning_ship' || this.currentModel.id === 'tricorn');
+                if (isParamSpace) {
+                    this.paramC = { cx: w.x, cy: w.y };
+                    this.syncCDisplay();
+                    this.renderJuliaPreview();
+                }
+                this.orbitPoints = traceComplexOrbit(this.currentModel.id, w.x, w.y, this.paramC.cx, this.paramC.cy, 60);
+                this.renderAll(false);
+            }
+
+            isPanning = false;
+            isBoxZoom = false;
+        });
+
+        this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        this.canvas.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const rect = this.canvas.getBoundingClientRect();
+            const px = e.clientX - rect.left;
+            const py = e.clientY - rect.top;
+            const center = this.toWorld(px, py, rect.width, rect.height);
+            const factor = e.deltaY > 0 ? 1.22 : 0.82;
+
+            const rx = (this.bounds.xMax - this.bounds.xMin) * factor;
+            const ry = (this.bounds.yMax - this.bounds.yMin) * factor;
+            const ratioX = (center.x - this.bounds.xMin) / (this.bounds.xMax - this.bounds.xMin);
+            const ratioY = (center.y - this.bounds.yMin) / (this.bounds.yMax - this.bounds.yMin);
+
+            this.bounds = {
+                xMin: center.x - rx * ratioX,
+                xMax: center.x + rx * (1 - ratioX),
+                yMin: center.y - ry * ratioY,
+                yMax: center.y + ry * (1 - ratioY)
+            };
+            this.renderAll(true);
+        }, { passive: false });
+    }
+
+    renderJuliaPreview() {
+        if (!this.juliaCanvas || this.juliaBox.style.display === 'none') return;
+        const jctx = this.juliaCanvas.getContext('2d');
+        renderFractalToImageData(
+            jctx,
+            this.juliaCanvas.width,
+            this.juliaCanvas.height,
+            'julia',
+            { xMin: -1.7, xMax: 1.7, yMin: -1.25, yMax: 1.25 },
+            this.paramC,
+            Math.min(90, this.maxIter),
+            this.paletteId
+        );
+    }
+
+    drawOrbitOverlay(width, height) {
+        if (!this.orbitPoints || this.orbitPoints.length < 2) return;
+        const ctx = this.ctx;
+        ctx.save();
+
+        ctx.beginPath();
+        this.orbitPoints.forEach((pt, idx) => {
+            const s = this.toScreen(pt.x, pt.y, width, height);
+            if (idx === 0) ctx.moveTo(s.x, s.y);
+            else ctx.lineTo(s.x, s.y);
+        });
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        this.orbitPoints.forEach((pt, idx) => {
+            const s = this.toScreen(pt.x, pt.y, width, height);
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, idx === 0 ? 4.5 : (idx === this.orbitPoints.length - 1 ? 4 : 2.2), 0, 2 * Math.PI);
+            ctx.fillStyle = idx === 0 ? '#facc15' : (idx === this.orbitPoints.length - 1 ? '#10b981' : '#ffffff');
+            ctx.fill();
+        });
+
+        ctx.restore();
+    }
+
+    renderAll(recomputeFractal = true) {
+        const rect = this.canvas.getBoundingClientRect();
+        const width = Math.max(300, Math.floor(rect.width));
+        const height = Math.max(240, Math.floor(rect.height));
+
+        if (this.canvas.width !== width || this.canvas.height !== height) {
+            this.canvas.width = width;
+            this.canvas.height = height;
+            recomputeFractal = true;
+        }
+
+        if (recomputeFractal || !this.cachedBaseImage) {
+            renderFractalToImageData(
+                this.ctx,
+                width,
+                height,
+                this.currentModel.id,
+                this.bounds,
+                this.paramC,
+                this.maxIter,
+                this.paletteId
+            );
+            this.cachedBaseImage = this.ctx.getImageData(0, 0, width, height);
+            this.renderJuliaPreview();
+        } else {
+            this.ctx.putImageData(this.cachedBaseImage, 0, 0);
+        }
+
+        this.drawOrbitOverlay(width, height);
+    }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    window.dplaneFractalsApp = new DPlaneFractalsApp();
+});

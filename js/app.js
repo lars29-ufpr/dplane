@@ -55,7 +55,7 @@ class DPlaneApp {
     }
 
     syncNavLinks(lang) {
-        const links = ['home-brand-link', 'nav-1d', 'nav-2d'];
+        const links = ['home-brand-link', 'nav-1d', 'nav-2d', 'nav-fractals'];
         links.forEach(id => {
             const el = document.getElementById(id);
             if (el) {

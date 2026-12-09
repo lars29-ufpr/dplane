@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>dplane | Fractais & Bacias de Atração</title>
+    <link rel="icon" type="image/jpeg" href="assets/dplane.jpeg">
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+    <header class="top-bar">
+        <h1>
+            <a href="index.html" id="home-brand-link" style="color: inherit; text-decoration: none;">
+                <span data-i18n="title.main">dplane</span>
+            </a>
+            <span class="subtitle" data-i18n="title.moduleFractals">Fractais & Bacias</span>
+        </h1>
+
+        <nav class="module-nav" style="margin-left: 1rem; display: flex; gap: 10px;">
+            <a href="1d.html" id="nav-1d" class="nav-btn" style="color: var(--text-muted); text-decoration: none; padding: 5px 10px; border: 1px solid var(--border); border-radius: 4px;">1D</a>
+            <a href="2d.html" id="nav-2d" class="nav-btn" style="color: var(--text-muted); text-decoration: none; padding: 5px 10px; border: 1px solid var(--border); border-radius: 4px;">2D</a>
+            <a href="fractals.html" id="nav-fractals" class="nav-btn active" data-i18n="nav.fractals" style="color: var(--accent); text-decoration: none; padding: 5px 10px; border: 1px solid var(--accent); border-radius: 4px; background: rgba(56, 189, 248, 0.1);">Fractais</a>
+        </nav>
+
+        <div class="lang-selector" style="margin-left: auto; margin-right: 15px;">
+            <select id="lang-select" aria-label="Idioma / Language">
+                <option value="pt">🇧🇷 Português</option>
+                <option value="en">🇺🇸 English</option>
+                <option value="es">🇪🇸 Español</option>
+                <option value="fr">🇫🇷 Français</option>
+                <option value="ru">🇷🇺 Русский</option>
+                <option value="bg">🇧🇬 Български</option>
+                <option value="uk">🇺🇦 Українська</option>
+                <option value="de">🇩🇪 Deutsch</option>
+                <option value="it">🇮🇹 Italiano</option>
+                <option value="ja">🇯🇵 日本語</option>
+                <option value="zh">🇨🇳 中文</option>
+            </select>
+        </div>
+
+        <div class="diagnostic-badge" style="font-size: 0.8rem;">
+            <span id="fractal-cursor-coords">z = 0.000 + 0.000i</span>
+        </div>
+    </header>
+
+    <main class="dashboard">
+        <aside class="control-panel">
+            <div style="padding: 9px 11px; border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.08); font-size: 0.78rem; line-height: 1.45; color: var(--text-main);">
+                <span data-i18n="frac.dedication">Módulo dedicado à Profa. Dra. Elizabeth Wegner Karas (DMAT — UFPR), autora de referência em Métodos Numéricos e Fractais.</span>
+            </div>
+
+            <div class="control-group">
+                <label for="fractal-model-select" data-i18n="frac.modelLabel">Sistema Complexo / Bacia</label>
+                <select id="fractal-model-select"></select>
+            </div>
+
+            <div class="control-group">
+                <label><span data-i18n="frac.maxIter">Iterações Máximas:</span> <span id="frac-iter-val">120</span></label>
+                <input type="range" id="frac-iter-slider" min="30" max="400" step="10" value="120">
+            </div>
+
+            <div class="control-group">
+                <label for="frac-palette-select" data-i18n="frac.paletteLabel">Paleta de Cores (Escape)</label>
+                <select id="frac-palette-select">
+                    <option value="spectral" data-i18n="frac.palSpectral">Espectral Suave</option>
+                    <option value="ocean" data-i18n="frac.palOcean">Oceano Profundo</option>
+                    <option value="fire" data-i18n="frac.palFire">Fogo / Solar</option>
+                </select>
+            </div>
+
+            <div id="frac-param-c-box" class="control-group" style="padding: 9px; border: 1px solid var(--border); border-radius: 6px; background: rgba(15, 23, 42, 0.4);">
+                <label style="font-size: 0.82rem; margin-bottom: 4px;"><span data-i18n="frac.paramC">Parâmetro c = cₓ + i cᵧ:</span> <strong id="frac-c-display">-0.745 + 0.186i</strong></label>
+                <label style="font-size: 0.76rem; opacity: 0.85;">Re(c) = cₓ: <span id="frac-cx-val">-0.745</span></label>
+                <input type="range" id="frac-cx-slider" min="-2.0" max="2.0" step="0.005" value="-0.745">
+                <label style="font-size: 0.76rem; opacity: 0.85; margin-top: 4px;">Im(c) = cᵧ: <span id="frac-cy-val">0.186</span></label>
+                <input type="range" id="frac-cy-slider" min="-2.0" max="2.0" step="0.005" value="0.186">
+            </div>
+
+            <div id="julia-companion-box" class="control-group" style="display: none; padding: 8px; border: 1px solid var(--border); border-radius: 6px; background: rgba(15, 23, 42, 0.5);">
+                <div style="font-size: 0.78rem; font-weight: 600; color: var(--accent); margin-bottom: 6px;" data-i18n="frac.juliaPreview">Conjunto de Julia Acoplado K(c)</div>
+                <canvas id="julia-preview-canvas" width="240" height="170" style="width: 100%; height: 150px; border-radius: 4px; border: 1px solid var(--border); display: block;"></canvas>
+            </div>
+
+            <div style="display: flex; gap: 6px;">
+                <button type="button" id="frac-reset-zoom-btn" data-i18n="bif.resetZoom"
+                        style="flex: 1; padding: 6px 8px; font-size: 0.78rem; background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid var(--accent); border-radius: 4px; cursor: pointer; font-weight: 600;">
+                    Resetar Zoom
+                </button>
+                <button type="button" id="frac-clear-orbit-btn" data-i18n="tools2d.clearOrbits"
+                        style="flex: 1; padding: 6px 8px; font-size: 0.78rem; background: rgba(148, 163, 184, 0.12); color: var(--text-main); border: 1px solid var(--border); border-radius: 4px; cursor: pointer;">
+                    Limpar Órbita
+                </button>
+            </div>
+
+            <div class="control-group" style="margin-top: 4px;">
+                <pre id="frac-model-formula" class="model-formula" style="font-size: 0.82rem; line-height: 1.4; white-space: pre-wrap; margin: 0 0 6px 0;"></pre>
+                <p id="frac-model-desc" class="model-desc" style="font-size: 0.82rem; line-height: 1.45; color: var(--text-muted); margin: 0;"></p>
+            </div>
+        </aside>
+
+        <section class="visualization-grid" style="grid-template-rows: 1fr;">
+            <div class="plot-card" style="grid-column: 1 / -1; height: 100%;">
+                <div class="plot-header">
+                    <h2 id="frac-plot-title">Newton-Raphson: z³ − 1 = 0</h2>
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <span class="plot-hint" data-i18n="frac.hint">Clique para traçar órbita zₙ • Scroll para zoom • Shift+arrastar para caixa</span>
+                        <button type="button" id="export-frac-png" class="export-btn" title="Exportar PNG">PNG</button>
+                    </div>
+                </div>
+                <div class="canvas-wrapper" style="position: relative;">
+                    <canvas id="fractal-main-canvas"></canvas>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="js/app-fractals.js?v=2.2"></script>
+    <script data-goatcounter="https://lars29-ufpr.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
