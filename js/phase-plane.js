@@ -239,10 +239,10 @@ export class PhasePlanePlot {
                 }
             }
 
-            this.drawOverlays();
-
             if (anyActive) {
                 this.animationId = requestAnimationFrame(drawBatch);
+            } else {
+                this.drawOverlays();
             }
         };
 

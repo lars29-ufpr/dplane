@@ -92,14 +92,15 @@ export class Viewport {
         const xZero = this.toScreenX(0);
         const clampedXZero = Math.max(this.padding.left, Math.min(this.width - this.padding.right, xZero));
 
+        ctx.lineCap = 'butt';
         ctx.beginPath();
-        ctx.moveTo(this.padding.left, clampedYZero);
-        ctx.lineTo(this.width - this.padding.right, clampedYZero);
+        ctx.moveTo(this.padding.left, Math.round(clampedYZero) + 0.5);
+        ctx.lineTo(this.width - this.padding.right, Math.round(clampedYZero) + 0.5);
         ctx.stroke();
 
         ctx.beginPath();
-        ctx.moveTo(clampedXZero, this.padding.top);
-        ctx.lineTo(clampedXZero, this.height - this.padding.bottom);
+        ctx.moveTo(Math.round(clampedXZero) + 0.5, this.padding.top);
+        ctx.lineTo(Math.round(clampedXZero) + 0.5, this.height - this.padding.bottom);
         ctx.stroke();
 
         ctx.fillText(xLabel, this.width - this.padding.right + 10, clampedYZero + 4);
