@@ -1,10 +1,20 @@
 // js/math-engine-2d.js
-// Motor numérico 2D: Jacobiana, Espectro de Lyapunov (QR/Benettin) e Pontos Fixos (Newton 2D)
+// Motor numérico 2D (v2.1): Jacobiana adaptativa, Espectro de Lyapunov (QR/Benettin),
+// Pontos Fixos (Newton 2D com autovalores) e Detector de Ciclos Periódicos
 
-export function numericalJacobian2D(stepFunc, x, y, params, eps = 1e-6) {
+const SQRT_EPS = 1.4901161193847656e-8; // sqrt(Number.EPSILON)
+
+export function adaptiveEps(v) {
+    return SQRT_EPS * Math.max(1.0, Math.abs(v));
+}
+
+export function numericalJacobian2D(stepFunc, x, y, params) {
+    const ex = adaptiveEps(x);
+    const ey = adaptiveEps(y);
+
     const f0 = stepFunc(x, y, params);
-    const fx = stepFunc(x + eps, y, params);
-    const fy = stepFunc(x, y + eps, params);
+    const fx = stepFunc(x + ex, y, params);
+    const fy = stepFunc(x, y + ey, params);
 
     if (!isFinite(f0.x) || !isFinite(f0.y) ||
         !isFinite(fx.x) || !isFinite(fx.y) ||
@@ -13,8 +23,8 @@ export function numericalJacobian2D(stepFunc, x, y, params, eps = 1e-6) {
     }
 
     return [
-        [(fx.x - f0.x) / eps, (fy.x - f0.x) / eps],
-        [(fx.y - f0.y) / eps, (fy.y - f0.y) / eps]
+        [(fx.x - f0.x) / ex, (fy.x - f0.x) / ey],
+        [(fx.y - f0.y) / ex, (fy.y - f0.y) / ey]
     ];
 }
 
@@ -34,7 +44,6 @@ export function calculateLyapunov2D(stepFunc, x0, y0, params, transient = 300, s
         }
     }
 
-    // Base ortonormal inicial Q = [q1, q2]
     let q1x = 1, q1y = 0;
     let q2x = 0, q2y = 1;
     let sum1 = 0;
@@ -45,14 +54,12 @@ export function calculateLyapunov2D(stepFunc, x0, y0, params, transient = 300, s
         const J = numericalJacobian2D(stepFunc, x, y, params);
         if (!J) break;
 
-        // Multiplica v1 = J * q1, v2 = J * q2
         const v1x = J[0][0] * q1x + J[0][1] * q1y;
         const v1y = J[1][0] * q1x + J[1][1] * q1y;
 
         let v2x = J[0][0] * q2x + J[0][1] * q2y;
         let v2y = J[1][0] * q2x + J[1][1] * q2y;
 
-        // Gram-Schmidt / QR
         const r11 = Math.hypot(v1x, v1y);
         if (r11 < 1e-15 || !isFinite(r11)) break;
 
@@ -92,23 +99,41 @@ export function calculateLyapunov2D(stepFunc, x0, y0, params, transient = 300, s
 }
 
 /**
- * Calcula os módulos dos autovalores de uma matriz 2x2 e classifica estabilidade discreta
+ * Classifica qualitativamente o regime dinâmico a partir do espectro de Lyapunov (l1, l2)
+ */
+export function classifyLyapunov2D(l1, l2) {
+    if (!isFinite(l1) || !isFinite(l2)) return 'divergent';
+    if (l1 > 0.015 && l2 > 0.015) return 'hyperchaotic';
+    if (l1 > 0.015) return 'chaotic';
+    if (Math.abs(l1) <= 0.015) return 'quasiperiodic';
+    return 'regular';
+}
+
+/**
+ * Calcula autovalores de uma matriz 2x2 e classifica detalhadamente a estabilidade discreta
  */
 export function classify2DFixedPoint(J) {
     const tr = J[0][0] + J[1][1];
     const det = J[0][0] * J[1][1] - J[0][1] * J[1][0];
     const disc = tr * tr - 4 * det;
 
-    let mod1, mod2;
-    if (disc >= 0) {
+    let mod1, mod2, eigenvalues;
+    const isComplex = disc < 0;
+
+    if (!isComplex) {
         const sq = Math.sqrt(disc);
-        mod1 = Math.abs((tr + sq) / 2);
-        mod2 = Math.abs((tr - sq) / 2);
+        const l1 = (tr + sq) / 2;
+        const l2 = (tr - sq) / 2;
+        mod1 = Math.abs(l1);
+        mod2 = Math.abs(l2);
+        eigenvalues = { isComplex: false, l1, l2 };
     } else {
-        // Autovalores complexos conjugados têm mesmo módulo sqrt(det)
-        const mod = Math.sqrt(Math.max(0, det));
+        const re = tr / 2;
+        const im = Math.sqrt(-disc) / 2;
+        const mod = Math.hypot(re, im);
         mod1 = mod;
         mod2 = mod;
+        eigenvalues = { isComplex: true, re, im };
     }
 
     const maxMod = Math.max(mod1, mod2);
@@ -116,18 +141,30 @@ export function classify2DFixedPoint(J) {
     const eps = 1e-2;
 
     if (Math.abs(maxMod - 1) < eps && Math.abs(minMod - 1) < eps) {
-        return { type: 'center', color: '#22d3ee', mod1, mod2 };
+        return { type: 'center', color: '#22d3ee', mod1, mod2, eigenvalues };
     }
     if (maxMod < 1 - eps) {
-        return { type: 'sink', color: '#10b981', mod1, mod2 };
+        return {
+            type: isComplex ? 'spiral_sink' : 'sink',
+            color: '#10b981',
+            mod1,
+            mod2,
+            eigenvalues
+        };
     }
     if (minMod > 1 + eps) {
-        return { type: 'source', color: '#ef4444', mod1, mod2 };
+        return {
+            type: isComplex ? 'spiral_source' : 'source',
+            color: '#ef4444',
+            mod1,
+            mod2,
+            eigenvalues
+        };
     }
     if (minMod < 1 && maxMod > 1) {
-        return { type: 'saddle', color: '#f59e0b', mod1, mod2 };
+        return { type: 'saddle', color: '#f59e0b', mod1, mod2, eigenvalues };
     }
-    return { type: 'neutral', color: '#a855f7', mod1, mod2 };
+    return { type: 'neutral', color: '#a855f7', mod1, mod2, eigenvalues };
 }
 
 /**
@@ -135,7 +172,7 @@ export function classify2DFixedPoint(J) {
  */
 export function findFixedPoints2D(stepFunc, params, xMin, xMax, yMin, yMax) {
     const found = [];
-    const gridN = 7;
+    const gridN = 8;
 
     for (let i = 0; i <= gridN; i++) {
         for (let j = 0; j <= gridN; j++) {
@@ -143,13 +180,13 @@ export function findFixedPoints2D(stepFunc, params, xMin, xMax, yMin, yMax) {
             let y = yMin + (j / gridN) * (yMax - yMin);
 
             let converged = false;
-            for (let iter = 0; iter < 35; iter++) {
+            for (let iter = 0; iter < 40; iter++) {
                 const next = stepFunc(x, y, params);
                 if (!isFinite(next.x) || !isFinite(next.y)) break;
 
                 const gx = next.x - x;
                 const gy = next.y - y;
-                if (Math.hypot(gx, gy) < 1e-9) {
+                if (Math.hypot(gx, gy) < 1e-10) {
                     converged = true;
                     break;
                 }
@@ -157,13 +194,12 @@ export function findFixedPoints2D(stepFunc, params, xMin, xMax, yMin, yMax) {
                 const J = numericalJacobian2D(stepFunc, x, y, params);
                 if (!J) break;
 
-                // Jacobiana de G(x,y) = F(x,y) - (x,y) é J - I
                 const a = J[0][0] - 1;
                 const b = J[0][1];
                 const c = J[1][0];
                 const d = J[1][1] - 1;
                 const det = a * d - b * c;
-                if (Math.abs(det) < 1e-12) break;
+                if (Math.abs(det) < 1e-13) break;
 
                 const dx = (d * gx - b * gy) / det;
                 const dy = (-c * gx + a * gy) / det;
@@ -175,17 +211,14 @@ export function findFixedPoints2D(stepFunc, params, xMin, xMax, yMin, yMax) {
 
             if (!converged) continue;
 
-            // Verifica resíduo real (descarta saltos de módulo/descontinuidade)
             const check = stepFunc(x, y, params);
             if (!isFinite(check.x) || !isFinite(check.y)) continue;
             if (Math.hypot(check.x - x, check.y - y) > 1e-6) continue;
 
-            // Filtra dentro de uma margem razoável da janela
             const padX = 0.25 * (xMax - xMin);
             const padY = 0.25 * (yMax - yMin);
             if (x < xMin - padX || x > xMax + padX || y < yMin - padY || y > yMax + padY) continue;
 
-            // Deduplica pontos já encontrados
             const isDup = found.some(pt => Math.hypot(pt.x - x, pt.y - y) < 1e-4);
             if (isDup) continue;
 
@@ -202,4 +235,61 @@ export function findFixedPoints2D(stepFunc, params, xMin, xMax, yMin, yMax) {
     }
 
     return found;
+}
+
+/**
+ * Detecta ciclos periódicos de período mínimo p (1 <= p <= maxPeriod) a partir de (x0, y0)
+ */
+export function detectPeriodicCycle2D(stepFunc, x0, y0, params, maxPeriod = 32, transient = 1500) {
+    let x = x0;
+    let y = y0;
+
+    for (let i = 0; i < transient; i++) {
+        const next = stepFunc(x, y, params);
+        x = next.x;
+        y = next.y;
+        if (!isFinite(x) || !isFinite(y) || Math.abs(x) > 1e6 || Math.abs(y) > 1e6) {
+            return { isPeriodic: false, period: null, points: [], divergent: true };
+        }
+    }
+
+    // Guarda uma janela final de maxPeriod + 1 pontos da órbita
+    const tail = [{ x, y }];
+    for (let i = 0; i < maxPeriod; i++) {
+        const next = stepFunc(x, y, params);
+        x = next.x;
+        y = next.y;
+        if (!isFinite(x) || !isFinite(y) || Math.abs(x) > 1e6 || Math.abs(y) > 1e6) {
+            return { isPeriodic: false, period: null, points: [], divergent: true };
+        }
+        tail.push({ x, y });
+    }
+
+    const base = tail[0];
+    const scale = Math.max(1.0, Math.hypot(base.x, base.y));
+    const tol = 1e-5 * scale;
+
+    for (let p = 1; p <= maxPeriod; p++) {
+        const cand = tail[p];
+        if (Math.hypot(cand.x - base.x, cand.y - base.y) < tol) {
+            // Verifica que os pontos intermediários do ciclo são distintos entre si (período mínimo)
+            let minimal = true;
+            for (let k = 1; k < p; k++) {
+                if (Math.hypot(tail[k].x - base.x, tail[k].y - base.y) < tol * 0.5) {
+                    minimal = false;
+                    break;
+                }
+            }
+            if (minimal) {
+                return {
+                    isPeriodic: true,
+                    period: p,
+                    points: tail.slice(0, p),
+                    divergent: false
+                };
+            }
+        }
+    }
+
+    return { isPeriodic: false, period: null, points: [], divergent: false };
 }

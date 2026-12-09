@@ -1,5 +1,5 @@
 // js/phase-plane.js
-import { getPlotTheme } from './theme.js';
+import { getPlotTheme, currentPlotThemeId } from './theme.js';
 
 const MULTI_ORBIT_PALETTES = [
     ['rgba(203, 213, 225, 0.5)', 'rgba(59, 130, 246, 0.6)', 'rgba(34, 211, 238, 0.5)', 'rgba(125, 211, 252, 0.26)'],
@@ -16,33 +16,94 @@ export class PhasePlanePlot {
         this.ctx = viewport.ctx;
         this.animationId = null;
         this.fixedPoints = [];
+        this.cyclePoints = [];
+        this.temporalGradient = true;
     }
 
     setFixedPoints(points) {
         this.fixedPoints = points || [];
     }
 
-    drawFixedPointsOverlay() {
-        if (!this.fixedPoints || this.fixedPoints.length === 0) return;
+    setCyclePoints(points) {
+        this.cyclePoints = points || [];
+    }
+
+    setTemporalGradient(enabled) {
+        this.temporalGradient = Boolean(enabled);
+    }
+
+    getTemporalColors() {
+        const isLight = currentPlotThemeId === 'white' || currentPlotThemeId === 'neutral';
+        if (isLight) {
+            return [
+                'rgba(100, 116, 139, 0.55)', // Transiente: cinza ardósia
+                'rgba(37, 99, 235, 0.62)',   // Intermediário: azul royal
+                'rgba(8, 145, 178, 0.62)',   // Avançado: ciano profundo
+                'rgba(30, 27, 75, 0.88)'     // Final: índigo intenso
+            ];
+        }
+        return [
+            'rgba(148, 163, 184, 0.55)', // Transiente: cinza
+            'rgba(59, 130, 246, 0.65)',  // Intermediário: azul
+            'rgba(34, 211, 238, 0.68)',  // Avançado: ciano
+            'rgba(248, 250, 252, 0.90)'  // Final: branco luminoso
+        ];
+    }
+
+    drawOverlays() {
         const ctx = this.ctx;
         const vp = this.viewport;
         const theme = getPlotTheme();
 
-        ctx.save();
-        this.fixedPoints.forEach((pt) => {
-            const sx = vp.toScreenX(pt.x);
-            const sy = vp.toScreenY(pt.y);
-            if (sx < 0 || sx > vp.width || sy < 0 || sy > vp.height) return;
+        // 1. Pontos de ciclo periódico detectado (diamantes dourados)
+        if (this.cyclePoints && this.cyclePoints.length > 0 && this.cyclePoints.length <= 16) {
+            ctx.save();
+            this.cyclePoints.forEach((pt, idx) => {
+                const sx = vp.toScreenX(pt.x);
+                const sy = vp.toScreenY(pt.y);
+                if (sx < 0 || sx > vp.width || sy < 0 || sy > vp.height) return;
 
-            ctx.beginPath();
-            ctx.arc(sx, sy, 5.5, 0, 2 * Math.PI);
-            ctx.fillStyle = pt.color || '#10b981';
-            ctx.fill();
-            ctx.lineWidth = 2;
-            ctx.strokeStyle = theme.pointStroke;
-            ctx.stroke();
-        });
-        ctx.restore();
+                ctx.beginPath();
+                ctx.moveTo(sx, sy - 6.5);
+                ctx.lineTo(sx + 6.5, sy);
+                ctx.lineTo(sx, sy + 6.5);
+                ctx.lineTo(sx - 6.5, sy);
+                ctx.closePath();
+                ctx.fillStyle = '#facc15';
+                ctx.fill();
+                ctx.lineWidth = 1.6;
+                ctx.strokeStyle = theme.pointStroke;
+                ctx.stroke();
+
+                if (this.cyclePoints.length <= 8) {
+                    ctx.font = 'bold 10px monospace';
+                    ctx.fillStyle = theme.axisText;
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'bottom';
+                    ctx.fillText(`P${idx + 1}`, sx + 7, sy - 4);
+                }
+            });
+            ctx.restore();
+        }
+
+        // 2. Pontos fixos encontrados (círculos coloridos por estabilidade)
+        if (this.fixedPoints && this.fixedPoints.length > 0) {
+            ctx.save();
+            this.fixedPoints.forEach((pt) => {
+                const sx = vp.toScreenX(pt.x);
+                const sy = vp.toScreenY(pt.y);
+                if (sx < 0 || sx > vp.width || sy < 0 || sy > vp.height) return;
+
+                ctx.beginPath();
+                ctx.arc(sx, sy, 5.5, 0, 2 * Math.PI);
+                ctx.fillStyle = pt.color || '#10b981';
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = theme.pointStroke;
+                ctx.stroke();
+            });
+            ctx.restore();
+        }
     }
 
     render(stepFunc, params, orbits, iterations = 50000) {
@@ -84,13 +145,13 @@ export class PhasePlanePlot {
         ctx.textBaseline = 'bottom';
         ctx.fillText(vp.yMin.toFixed(2), yAxisX + xOffset, vp.height - 10);
 
-        // Prepara estados de todas as órbitas ativas
+        const perOrbitBudget = Math.max(200, Math.floor(iterations / Math.max(1, orbitList.length)));
+
         const states = orbitList.map((orb, idx) => {
             let x = orb.x0;
             let y = orb.y0;
             let iter = 0;
 
-            // Marca condição inicial com pequeno anel
             const sx0 = vp.toScreenX(x);
             const sy0 = vp.toScreenY(y);
             if (sx0 >= 0 && sx0 <= vp.width && sy0 >= 0 && sy0 <= vp.height) {
@@ -104,7 +165,7 @@ export class PhasePlanePlot {
             }
 
             ctx.beginPath();
-            ctx.strokeStyle = theme.transientStroke;
+            ctx.strokeStyle = this.temporalGradient ? this.getTemporalColors()[0] : theme.transientStroke;
             ctx.lineWidth = 1;
             ctx.moveTo(sx0, sy0);
 
@@ -119,13 +180,13 @@ export class PhasePlanePlot {
             }
             ctx.stroke();
 
-            const palette = idx === 0 ? theme.phaseBands : MULTI_ORBIT_PALETTES[idx % MULTI_ORBIT_PALETTES.length];
-            return { x, y, iter, palette, done: false };
+            const palette = (idx === 0)
+                ? (this.temporalGradient ? this.getTemporalColors() : theme.phaseBands)
+                : MULTI_ORBIT_PALETTES[idx % MULTI_ORBIT_PALETTES.length];
+            return { x, y, iter, palette, useTemporal: (idx === 0 && this.temporalGradient), done: false };
         });
 
-        this.drawFixedPointsOverlay();
-
-        const perOrbitBudget = Math.max(200, Math.floor(iterations / Math.max(1, states.length)));
+        this.drawOverlays();
 
         const drawBatch = () => {
             const batchSize = Math.max(300, Math.floor(1400 / Math.max(1, states.length)));
@@ -154,9 +215,17 @@ export class PhasePlanePlot {
                     const sy = vp.toScreenY(st.y);
 
                     if (sx >= 0 && sx <= vp.width && sy >= 0 && sy <= vp.height) {
-                        const style = st.iter <= 100 ? st.palette[0]
-                            : (st.iter <= 1000 ? st.palette[1]
-                            : (st.iter <= 5000 ? st.palette[2] : st.palette[3]));
+                        let style;
+                        if (st.useTemporal) {
+                            const frac = st.iter / perOrbitBudget;
+                            style = frac <= 0.04 ? st.palette[0]
+                                : (frac <= 0.35 ? st.palette[1]
+                                : (frac <= 0.85 ? st.palette[2] : st.palette[3]));
+                        } else {
+                            style = st.iter <= 100 ? st.palette[0]
+                                : (st.iter <= 1000 ? st.palette[1]
+                                : (st.iter <= 5000 ? st.palette[2] : st.palette[3]));
+                        }
                         if (!buckets.has(style)) buckets.set(style, []);
                         buckets.get(style).push(sx, sy);
                     }
@@ -166,11 +235,11 @@ export class PhasePlanePlot {
             for (const [style, coords] of buckets.entries()) {
                 ctx.fillStyle = style;
                 for (let j = 0; j < coords.length; j += 2) {
-                    ctx.fillRect(coords[j], coords[j + 1], 1.1, 1.1);
+                    ctx.fillRect(coords[j], coords[j + 1], 1.15, 1.15);
                 }
             }
 
-            this.drawFixedPointsOverlay();
+            this.drawOverlays();
 
             if (anyActive) {
                 this.animationId = requestAnimationFrame(drawBatch);

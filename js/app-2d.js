@@ -4,7 +4,7 @@ import { setLanguage, currentLang, translations } from './i18n.js';
 import { setPlotTheme, currentPlotThemeId } from './theme.js';
 import { MODELS_2D } from './models-2d.js';
 import { compileCustom2D } from './custom-parser.js';
-import { calculateLyapunov2D, findFixedPoints2D } from './math-engine-2d.js';
+import { calculateLyapunov2D, classifyLyapunov2D, findFixedPoints2D, detectPeriodicCycle2D } from './math-engine-2d.js';
 import { exportCanvasPNG, exportTimeSeries2DSVG, exportDenseCanvasSVG } from './export.js';
 import { Viewport, setupInteractions } from './viewports.js';
 import { PhasePlanePlot } from './phase-plane.js';
@@ -128,10 +128,21 @@ class DPlane2DApp {
         }
 
         // Controles Multi-Órbita e Pontos Fixos
+        this.temporalGradToggle = document.getElementById('temporal-gradient-toggle');
         this.multiOrbitToggle = document.getElementById('multi-orbit-toggle');
         this.clearOrbitsBtn = document.getElementById('clear-orbits-btn');
         this.findFPBtn = document.getElementById('find-fp-2d-btn');
+        this.cycleResultsBox = document.getElementById('cycle-2d-results');
         this.fpResultsBox = document.getElementById('fp-2d-results');
+
+        if (this.temporalGradToggle) {
+            this.temporalGradToggle.addEventListener('change', (e) => {
+                if (this.phasePlane) {
+                    this.phasePlane.setTemporalGradient(e.target.checked);
+                }
+                this.updateSimulation();
+            });
+        }
 
         if (this.multiOrbitToggle) {
             this.multiOrbitToggle.addEventListener('change', (e) => {
@@ -293,18 +304,28 @@ class DPlane2DApp {
 
         const typeLabels = {
             sink: dict['tools2d.fpSink'] || 'Atrator',
+            spiral_sink: dict['tools2d.fpSpiralSink'] || 'Foco Atrator',
             saddle: dict['tools2d.fpSaddle'] || 'Sela',
             source: dict['tools2d.fpSource'] || 'Repulsor',
-            center: dict['tools2d.fpCenter'] || 'Centro',
+            spiral_source: dict['tools2d.fpSpiralSource'] || 'Foco Repulsor',
+            center: dict['tools2d.fpCenter'] || 'Neutro (Centro)',
             neutral: dict['tools2d.fpNeutral'] || 'Neutro'
         };
 
         this.fpResultsBox.innerHTML = pts.map((pt) => {
             const label = typeLabels[pt.type] || pt.type;
-            return `<div style="margin-bottom: 3px;">
+            let eigText = `|μ|=${pt.mod1.toFixed(2)}, ${pt.mod2.toFixed(2)}`;
+            if (pt.eigenvalues) {
+                if (pt.eigenvalues.isComplex) {
+                    eigText = `μ=${pt.eigenvalues.re.toFixed(2)}±${pt.eigenvalues.im.toFixed(2)}i`;
+                } else {
+                    eigText = `μ=${pt.eigenvalues.l1.toFixed(2)}, ${pt.eigenvalues.l2.toFixed(2)}`;
+                }
+            }
+            return `<div style="margin-bottom: 4px;">
                 <span style="color:${pt.color}; font-weight:700;">●</span>
-                (${pt.x.toFixed(3)}, ${pt.y.toFixed(3)}) — <span style="color:${pt.color};">${label}</span>
-                <span style="opacity:0.8;">(|μ|=${pt.mod1.toFixed(2)}, ${pt.mod2.toFixed(2)})</span>
+                (${pt.x.toFixed(3)}, ${pt.y.toFixed(3)}) — <span style="color:${pt.color}; font-weight:600;">${label}</span>
+                <div style="opacity:0.82; padding-left: 12px;">${eigText}</div>
             </div>`;
         }).join('');
     }
@@ -545,7 +566,9 @@ class DPlane2DApp {
 
         this.iterBadge.textContent = this.iterations.toLocaleString(currentLang === 'en' ? 'en-US' : 'pt-BR');
 
-        // Atualiza Espectro de Lyapunov 2D (lambda1, lambda2)
+        const dict = translations[currentLang] || translations.pt;
+
+        // 1. Atualiza Espectro de Lyapunov 2D e classificação qualitativa do regime
         if (this.lyapunov2DDisplay) {
             const { l1, l2 } = calculateLyapunov2D(
                 this.currentModel.step,
@@ -553,13 +576,51 @@ class DPlane2DApp {
                 this.currentY0,
                 this.currentParams
             );
+            const regime = classifyLyapunov2D(l1, l2);
+            const regimeLabels = {
+                divergent: dict['regime.divergent'] || 'Divergente',
+                hyperchaotic: dict['regime.hyperchaotic'] || 'Hipercaótico',
+                chaotic: dict['regime.chaotic'] || 'Caótico',
+                quasiperiodic: dict['regime.quasiperiodic'] || 'Quase-periódico / Neutro',
+                regular: dict['regime.regular'] || 'Regular / Atrator'
+            };
+
             if (!isFinite(l1)) {
-                this.lyapunov2DDisplay.textContent = 'λ₁ = Div, λ₂ = Div';
+                this.lyapunov2DDisplay.textContent = `λ₁ = Div, λ₂ = Div (${regimeLabels.divergent})`;
                 this.lyapunov2DDisplay.style.color = '#ef4444';
             } else {
                 const s2 = isFinite(l2) ? l2.toFixed(3) : '-∞';
-                this.lyapunov2DDisplay.textContent = `λ₁ = ${l1.toFixed(3)}, λ₂ = ${s2}`;
-                this.lyapunov2DDisplay.style.color = l1 > 0.01 ? '#ef4444' : (Math.abs(l1) <= 0.01 ? '#38bdf8' : '#10b981');
+                this.lyapunov2DDisplay.textContent = `λ₁ = ${l1.toFixed(3)}, λ₂ = ${s2} • ${regimeLabels[regime]}`;
+                this.lyapunov2DDisplay.style.color = (regime === 'chaotic' || regime === 'hyperchaotic')
+                    ? '#ef4444'
+                    : (regime === 'quasiperiodic' ? '#38bdf8' : '#10b981');
+            }
+        }
+
+        // 2. Detecta automaticamente ciclos periódicos e lista pontos da órbita
+        const cycleInfo = detectPeriodicCycle2D(
+            this.currentModel.step,
+            this.currentX0,
+            this.currentY0,
+            this.currentParams,
+            32,
+            1200
+        );
+        this.phasePlane.setCyclePoints(cycleInfo.isPeriodic ? cycleInfo.points : []);
+
+        if (this.cycleResultsBox) {
+            const regTitle = dict['tools2d.regimeLabel'] || 'Regime';
+            if (cycleInfo.divergent) {
+                this.cycleResultsBox.innerHTML = `<strong>${regTitle}:</strong> <span style="color:#ef4444;">${dict['regime.divergent'] || 'Divergente'}</span>`;
+            } else if (cycleInfo.isPeriodic) {
+                const perLabel = (dict['tools2d.periodN'] || 'Período {n}').replace('{n}', cycleInfo.period);
+                const previewPts = cycleInfo.points.slice(0, 8).map(
+                    (p, i) => `<div>P${i + 1}: (${p.x.toFixed(3)}, ${p.y.toFixed(3)})</div>`
+                ).join('');
+                const moreTag = cycleInfo.points.length > 8 ? `<div>… (+${cycleInfo.points.length - 8})</div>` : '';
+                this.cycleResultsBox.innerHTML = `<strong>${regTitle}:</strong> <span style="color:#facc15; font-weight:700;">${perLabel}</span>${previewPts}${moreTag}`;
+            } else {
+                this.cycleResultsBox.innerHTML = `<strong>${regTitle}:</strong> <span style="color:#38bdf8;">${dict['tools2d.aperiodic'] || 'Aperiódico / Caótico (>32)'}</span>`;
             }
         }
 

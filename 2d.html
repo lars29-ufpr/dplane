@@ -129,6 +129,11 @@
             <!-- Ferramentas Interativas 2D: Multi-órbita e Pontos Fixos -->
             <div class="control-group" style="padding: 10px; border: 1px solid var(--border); border-radius: 6px; background: rgba(15, 23, 42, 0.45); display: flex; flex-direction: column; gap: 8px;">
                 <label style="display: flex; align-items: center; gap: 8px; margin: 0; font-size: 0.84rem; color: var(--text-main); cursor: pointer;">
+                    <input type="checkbox" id="temporal-gradient-toggle" checked style="width: auto; cursor: pointer;">
+                    <span data-i18n="tools2d.temporalGrad">Gradiente Temporal (Cinza → Azul → Ciano → Branco)</span>
+                </label>
+
+                <label style="display: flex; align-items: center; gap: 8px; margin: 0; font-size: 0.84rem; color: var(--text-main); cursor: pointer;">
                     <input type="checkbox" id="multi-orbit-toggle" style="width: auto; cursor: pointer;">
                     <span data-i18n="tools2d.multiOrbit">Manter Órbitas (Multi-órbita)</span>
                 </label>
@@ -144,6 +149,7 @@
                     </button>
                 </div>
 
+                <div id="cycle-2d-results" style="font-size: 0.77rem; font-family: monospace; color: var(--text-muted); line-height: 1.45; border-top: 1px solid var(--border); padding-top: 6px;"></div>
                 <div id="fp-2d-results" style="display: none; font-size: 0.77rem; font-family: monospace; color: var(--text-muted); line-height: 1.45; border-top: 1px solid var(--border); padding-top: 6px;"></div>
             </div>
 
@@ -192,7 +198,7 @@
         </section>
     </main>
 
-    <script type="module" src="js/app-2d.js?v=2.0"></script>
+    <script type="module" src="js/app-2d.js?v=2.1"></script>
     <script data-goatcounter="https://suite-edo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
