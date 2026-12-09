@@ -178,7 +178,17 @@
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
     }
 
-    .institutional-logos img {
+    .institutional-logos a {
+   display: inline-flex;
+   align-items: center;
+   text-decoration: none;
+   transition: transform 0.2s ease, opacity 0.2s ease;
+ }
+ .institutional-logos a:hover {
+   transform: translateY(-2px) scale(1.03);
+   opacity: 0.92;
+ }
+ .institutional-logos img {
       height: 44px;
       width: auto;
       object-fit: contain;
@@ -408,8 +418,12 @@
       </div>
 
       <div class="institutional-logos">
-        <img src="assets/ufpr.jpg" alt="Logo UFPR">
-        <img src="assets/DMAT.png" alt="Brasão DMAT - UFPR">
+        <a href="https://ufpr.br/" target="_blank" rel="noopener noreferrer" title="Universidade Federal do Paraná (UFPR)">
+          <img src="assets/ufpr.jpg" alt="Logo UFPR">
+        </a>
+        <a href="http://www.mat.ufpr.br/departamento/index.html" target="_blank" rel="noopener noreferrer" title="Departamento de Matemática (DMAT - UFPR)">
+          <img src="assets/DMAT.png" alt="Brasão DMAT - UFPR">
+        </a>
       </div>
 
       <button class="primary-btn" onclick="irParaLobby()" data-i18n="home.continue">Continuar para os Módulos →</button>
