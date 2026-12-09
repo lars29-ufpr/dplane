@@ -245,13 +245,13 @@
 
     .modules-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 28px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
       width: 100%;
-      max-width: 960px;
+      max-width: 1120px;
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 860px) {
       .modules-grid {
         grid-template-columns: 1fr;
       }
@@ -433,6 +433,11 @@
         <h2 data-i18n="home.mod2dTitle">Módulo 2D</h2>
         <p data-i18n="home.mod2dDesc">Sistemas planares acoplados, retratos de fase com zoom/pan, séries temporais e exploração paramétrica.</p>
       </div>
+
+      <div class="module-card" onclick="abrirModulo('fractals.html')">
+        <h2 data-i18n="home.mod3Title">Fractais & Bacias</h2>
+        <p data-i18n="home.mod3Desc">Bacias de Newton-Raphson, Halley, Mandelbrot, Julia, Burning Ship e Tricorn (Homenagem à Profa. Elizabeth Wegner Karas).</p>
+      </div>
     </div>
 
     <footer>
@@ -441,11 +446,6 @@
         <button type="button" onclick="reabrirSobre()" data-i18n="home.aboutBtn">Sobre o dplane</button>
         <a href="https://lars29-ufpr.github.io/suite-edo/" target="_blank" rel="noopener noreferrer" data-i18n="home.suiteFooter">Suíte de EDOs (dfieldX &amp; pplaneX) ↗</a>
 
-        <a href="fractals.html" class="module-card" id="card-fractals">
-          <div class="module-icon">🌀</div>
-          <h3 data-i18n="home.mod3Title">Fractais & Bacias</h3>
-          <p data-i18n="home.mod3Desc">Bacias de Newton-Raphson, Halley, Mandelbrot, Julia, Burning Ship e Tricorn (Homenagem à Profa. Elizabeth Wegner Karas).</p>
-        </a>
       </div>
     </footer>
   </main>
