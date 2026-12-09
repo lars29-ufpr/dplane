@@ -410,7 +410,7 @@ export function renderFractalToImageData(ctx, width, height, modelId, bounds, pa
 
     // Mapas de tempo de escape (Mandelbrot, Julia, Burning Ship, Tricorn, Exponential)
     const isParamSpace = (modelId === 'mandelbrot' || modelId === 'burning_ship' || modelId === 'tricorn');
-    const bailoutSq = modelId === 'exponential' ? 2500.0 : 16.0;
+    const bailoutSq = modelId === 'exponential' ? 144.0 : 16.0;
 
     let idx = 0;
     for (let py = 0; py < height; py++) {
@@ -447,7 +447,14 @@ export function renderFractalToImageData(ctx, width, height, modelId, bounds, pa
                     zy = -2.0 * zx * zy + cy;
                     zx = zx2 - zy2 + cx;
                 } else {
-                    const ex = Math.exp(zx > 50 ? 50 : zx);
+                    if (zx > 12.0) {
+                        zx2 = 256.0;
+                        zy2 = 0.0;
+                        iter++;
+                        escaped = true;
+                        break;
+                    }
+                    const ex = Math.exp(zx);
                     const er = ex * Math.cos(zy);
                     const ei = ex * Math.sin(zy);
                     zx = cx * er - cy * ei;

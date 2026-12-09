@@ -222,7 +222,7 @@ class DPlaneFractalsApp {
             60
         );
         this.updateModelTexts();
-        this.renderAll(1.0);
+        this.renderProgressive();
     }
 
     toWorld(px, py, width, height) {
