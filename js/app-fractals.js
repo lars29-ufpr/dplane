@@ -204,7 +204,7 @@ class DPlaneFractalsApp {
         this.paramC = { ...found.defaultC };
         this.syncCDisplay();
 
-        const isParamSpace = (found.id === 'mandelbrot' || found.id === 'burning_ship' || found.id === 'tricorn');
+        const isParamSpace = (found.id === 'mandelbrot' || found.id === 'burning_ship' || found.id === 'tricorn' || found.id === 'multibrot3' || found.id === 'celtic');
         this.juliaBox.style.display = isParamSpace ? 'flex' : 'none';
         if (this.stage) {
             this.stage.style.gridTemplateColumns = isParamSpace ? '1fr 1fr' : '1fr';
@@ -304,7 +304,7 @@ class DPlaneFractalsApp {
                 this.renderAll(1.0);
             } else if (Math.hypot(upX - downX, upY - downY) <= 4) {
                 const w = this.toWorld(upX, upY, rect.width, rect.height);
-                const isParamSpace = (this.currentModel.id === 'mandelbrot' || this.currentModel.id === 'burning_ship' || this.currentModel.id === 'tricorn');
+                const isParamSpace = (this.currentModel.id === 'mandelbrot' || this.currentModel.id === 'burning_ship' || this.currentModel.id === 'tricorn' || this.currentModel.id === 'multibrot3' || this.currentModel.id === 'celtic');
                 if (isParamSpace) {
                     this.paramC = { cx: w.x, cy: w.y };
                     this.syncCDisplay();

@@ -103,16 +103,38 @@ export const FRACTAL_MODELS = [
         defaultZ0: { x: 0.0, y: 0.0 }
     },
     {
-        id: 'exponential',
-        category: 'escape',
-        nameKey: 'frac.model.exp.name',
-        descKey: 'frac.model.exp.desc',
-        formulaText: 'zₙ₊₁ = c · exp(zₙ)   (Cabelos de Cantor)',
-        bounds: { xMin: -2.5, xMax: 3.5, yMin: -2.5, yMax: 2.5 },
-        hasParamC: true,
-        defaultC: { cx: 0.36, cy: 0.0 },
-        defaultZ0: { x: 0.0, y: 0.5 }
-    }
+     id: 'multibrot3',
+     category: 'escape',
+     nameKey: 'frac.model.multibrot3.name',
+     descKey: 'frac.model.multibrot3.desc',
+     formulaText: 'zₙ₊₁ = zₙ³ + c,   z₀ = 0',
+     bounds: { xMin: -1.65, xMax: 1.65, yMin: -1.35, yMax: 1.35 },
+     hasParamC: false,
+     defaultC: { cx: 0.42, cy: 0.52 },
+     defaultZ0: { x: 0.0, y: 0.0 }
+ },
+ {
+     id: 'julia3',
+     category: 'escape',
+     nameKey: 'frac.model.julia3.name',
+     descKey: 'frac.model.julia3.desc',
+     formulaText: 'zₙ₊₁ = zₙ³ + c   (c ∈ ℂ fixo)',
+     bounds: { xMin: -1.55, xMax: 1.55, yMin: -1.25, yMax: 1.25 },
+     hasParamC: true,
+     defaultC: { cx: 0.42, cy: 0.52 },
+     defaultZ0: { x: 0.12, y: 0.18 }
+ },
+ {
+     id: 'celtic',
+     category: 'escape',
+     nameKey: 'frac.model.celtic.name',
+     descKey: 'frac.model.celtic.desc',
+     formulaText: 'xₙ₊₁ = |xₙ² − yₙ²| + cₓ,   yₙ₊₁ = 2xₙyₙ + cᵧ',
+     bounds: { xMin: -2.1, xMax: 1.35, yMin: -1.35, yMax: 1.35 },
+     hasParamC: false,
+     defaultC: { cx: -0.82, cy: 0.22 },
+     defaultZ0: { x: 0.0, y: 0.0 }
+ }
 ];
 
 const BASIN_PALETTES = {
@@ -252,12 +274,14 @@ export function traceComplexOrbit(modelId, z0x, z0y, cx, cy, maxSteps = 60) {
         } else if (modelId === 'tricorn') {
             nx = zx * zx - zy * zy + effCx;
             ny = -2 * zx * zy + effCy;
-        } else if (modelId === 'exponential') {
-            const ex = Math.exp(Math.min(50, zx));
-            const er = ex * Math.cos(zy), ei = ex * Math.sin(zy);
-            nx = effCx * er - effCy * ei;
-            ny = effCx * ei + effCy * er;
-        }
+        } else if (modelId === 'multibrot3' || modelId === 'julia3') {
+         const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+         nx = (z2x * zx - z2y * zy) + effCx;
+         ny = (z2x * zy + z2y * zx) + effCy;
+     } else if (modelId === 'celtic') {
+         nx = Math.abs(zx * zx - zy * zy) + effCx;
+         ny = 2 * zx * zy + effCy;
+     }
 
         if (!isFinite(nx) || !isFinite(ny) || (nx * nx + ny * ny) > 1e8) break;
         pts.push({ x: nx, y: ny });
@@ -408,9 +432,17 @@ export function renderFractalToImageData(ctx, width, height, modelId, bounds, pa
         return;
     }
 
-    // Mapas de tempo de escape (Mandelbrot, Julia, Burning Ship, Tricorn, Exponential)
-    const isParamSpace = (modelId === 'mandelbrot' || modelId === 'burning_ship' || modelId === 'tricorn');
-    const bailoutSq = modelId === 'exponential' ? 144.0 : 16.0;
+    // Mapas de tempo de escape (Mandelbrot, Julia, Burning Ship, Tricorn, Multibrot3, Julia3, Celtic)
+ const isParamSpace = (
+     modelId === 'mandelbrot' ||
+     modelId === 'burning_ship' ||
+     modelId === 'tricorn' ||
+     modelId === 'multibrot3' ||
+     modelId === 'celtic'
+ );
+ const bailoutSq = 16.0;
+ const effMaxIter = maxIter;
+ const effInvMaxIter = invMaxIter;
 
     let idx = 0;
     for (let py = 0; py < height; py++) {
@@ -436,7 +468,7 @@ export function renderFractalToImageData(ctx, width, height, modelId, bounds, pa
             let zx2 = zx * zx;
             let zy2 = zy * zy;
 
-            while (iter < maxIter) {
+            while (iter < effMaxIter) {
                 if (modelId === 'mandelbrot' || modelId === 'julia') {
                     zy = 2.0 * zx * zy + cy;
                     zx = zx2 - zy2 + cx;
@@ -446,20 +478,14 @@ export function renderFractalToImageData(ctx, width, height, modelId, bounds, pa
                 } else if (modelId === 'tricorn') {
                     zy = -2.0 * zx * zy + cy;
                     zx = zx2 - zy2 + cx;
-                } else {
-                    if (zx > 12.0) {
-                        zx2 = 256.0;
-                        zy2 = 0.0;
-                        iter++;
-                        escaped = true;
-                        break;
-                    }
-                    const ex = Math.exp(zx);
-                    const er = ex * Math.cos(zy);
-                    const ei = ex * Math.sin(zy);
-                    zx = cx * er - cy * ei;
-                    zy = cx * ei + cy * er;
-                }
+                } else if (modelId === 'multibrot3' || modelId === 'julia3') {
+                 const nextZx = zx * (zx2 - 3.0 * zy2) + cx;
+                 zy = zy * (3.0 * zx2 - zy2) + cy;
+                 zx = nextZx;
+             } else if (modelId === 'celtic') {
+                 zy = 2.0 * zx * zy + cy;
+                 zx = Math.abs(zx2 - zy2) + cx;
+             }
 
                 iter++;
                 zx2 = zx * zx;
@@ -475,7 +501,7 @@ export function renderFractalToImageData(ctx, width, height, modelId, bounds, pa
             } else {
                 const modSq = zx2 + zy2;
                 const smooth = modSq > 1.0 ? Math.max(0.0, iter + 1.0 - Math.log(0.5 * Math.log(modSq)) * invLog2) : iter;
-                const lutIdx = Math.min(LUT_SIZE - 1, Math.max(0, ((smooth * invMaxIter) * (LUT_SIZE - 1)) | 0));
+                const lutIdx = Math.min(LUT_SIZE - 1, Math.max(0, ((smooth * effInvMaxIter) * (LUT_SIZE - 1)) | 0));
                 buf32[idx] = lut[lutIdx];
             }
         }
