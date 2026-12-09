@@ -76,10 +76,7 @@
                 <input type="range" id="frac-cy-slider" min="-2.0" max="2.0" step="0.005" value="0.186">
             </div>
 
-            <div id="julia-companion-box" class="control-group" style="display: none; padding: 8px; border: 1px solid var(--border); border-radius: 6px; background: rgba(15, 23, 42, 0.5);">
-                <div style="font-size: 0.78rem; font-weight: 600; color: var(--accent); margin-bottom: 6px;" data-i18n="frac.juliaPreview">Conjunto de Julia Acoplado K(c)</div>
-                <canvas id="julia-preview-canvas" width="240" height="170" style="width: 100%; height: 150px; border-radius: 4px; border: 1px solid var(--border); display: block;"></canvas>
-            </div>
+
 
             <div style="display: flex; gap: 6px;">
                 <button type="button" id="frac-reset-zoom-btn" data-i18n="bif.resetZoom"
@@ -98,8 +95,8 @@
             </div>
         </aside>
 
-        <section class="visualization-grid" style="grid-template-rows: 1fr;">
-            <div class="plot-card" style="grid-column: 1 / -1; height: 100%;">
+        <section id="fractals-stage" style="flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr; gap: 14px; padding: 14px; height: calc(100vh - 58px); box-sizing: border-box;">
+            <div class="plot-card" style="display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100%;">
                 <div class="plot-header">
                     <h2 id="frac-plot-title">Newton-Raphson: z³ − 1 = 0</h2>
                     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
@@ -107,8 +104,21 @@
                         <button type="button" id="export-frac-png" class="export-btn" title="Exportar PNG">PNG</button>
                     </div>
                 </div>
-                <div class="canvas-wrapper" style="position: relative;">
-                    <canvas id="fractal-main-canvas"></canvas>
+                <div class="canvas-wrapper" style="position: relative; flex: 1; min-height: 0;">
+                    <canvas id="fractal-main-canvas" style="width: 100%; height: 100%; display: block;"></canvas>
+                </div>
+            </div>
+
+            <div id="julia-companion-box" class="plot-card" style="display: none; flex-direction: column; min-width: 0; min-height: 0; height: 100%;">
+                <div class="plot-header">
+                    <h2 data-i18n="frac.juliaPreview">Conjunto de Julia Acoplado K(c)</h2>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span id="julia-c-badge" style="font-family: monospace; font-size: 0.8rem; color: var(--accent);">c = -0.745 + 0.186i</span>
+                        <button type="button" id="export-julia-png" class="export-btn" title="Exportar PNG">PNG</button>
+                    </div>
+                </div>
+                <div class="canvas-wrapper" style="position: relative; flex: 1; min-height: 0;">
+                    <canvas id="julia-preview-canvas" style="width: 100%; height: 100%; display: block;"></canvas>
                 </div>
             </div>
         </section>

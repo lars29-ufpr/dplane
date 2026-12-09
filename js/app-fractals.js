@@ -66,7 +66,9 @@ class DPlaneFractalsApp {
         this.cxVal = document.getElementById('frac-cx-val');
         this.cyVal = document.getElementById('frac-cy-val');
         this.cDisplay = document.getElementById('frac-c-display');
+        this.stage = document.getElementById('fractals-stage');
         this.juliaBox = document.getElementById('julia-companion-box');
+        this.juliaCBadge = document.getElementById('julia-c-badge');
         this.juliaCanvas = document.getElementById('julia-preview-canvas');
         this.resetZoomBtn = document.getElementById('frac-reset-zoom-btn');
         this.clearOrbitBtn = document.getElementById('frac-clear-orbit-btn');
@@ -131,6 +133,12 @@ class DPlaneFractalsApp {
         document.getElementById('export-frac-png').addEventListener('click', () => {
             exportCanvasPNG(this.canvas, `dplane-fractal-${this.currentModel.id}`);
         });
+        const expJulia = document.getElementById('export-julia-png');
+        if (expJulia) {
+            expJulia.addEventListener('click', () => {
+                exportCanvasPNG(this.juliaCanvas, `dplane-julia-coupled`);
+            });
+        }
 
         this.setupCanvasInteractions();
         window.addEventListener('resize', () => this.renderAll(true));
@@ -149,7 +157,9 @@ class DPlaneFractalsApp {
 
     syncCDisplay() {
         const sign = this.paramC.cy >= 0 ? '+' : '−';
-        this.cDisplay.textContent = `${this.paramC.cx.toFixed(3)} ${sign} ${Math.abs(this.paramC.cy).toFixed(3)}i`;
+        const cStr = `${this.paramC.cx.toFixed(3)} ${sign} ${Math.abs(this.paramC.cy).toFixed(3)}i`;
+        this.cDisplay.textContent = cStr;
+        if (this.juliaCBadge) this.juliaCBadge.textContent = `c = ${cStr}`;
         this.cxVal.textContent = this.paramC.cx.toFixed(3);
         this.cyVal.textContent = this.paramC.cy.toFixed(3);
         this.cxSlider.value = this.paramC.cx;
@@ -172,7 +182,10 @@ class DPlaneFractalsApp {
         this.syncCDisplay();
 
         const isParamSpace = (found.id === 'mandelbrot' || found.id === 'burning_ship' || found.id === 'tricorn');
-        this.juliaBox.style.display = isParamSpace ? 'block' : 'none';
+        this.juliaBox.style.display = isParamSpace ? 'flex' : 'none';
+        if (this.stage) {
+            this.stage.style.gridTemplateColumns = isParamSpace ? '1fr 1fr' : '1fr';
+        }
 
         this.orbitPoints = traceComplexOrbit(
             found.id,
@@ -304,17 +317,44 @@ class DPlaneFractalsApp {
         }, { passive: false });
     }
 
+    fitBoundsToAspect(bounds, width, height) {
+        const targetRatio = width / Math.max(1, height);
+        const cx = 0.5 * (bounds.xMin + bounds.xMax);
+        const cy = 0.5 * (bounds.yMin + bounds.yMax);
+        let rx = bounds.xMax - bounds.xMin;
+        let ry = bounds.yMax - bounds.yMin;
+        if (rx / ry < targetRatio) {
+            rx = ry * targetRatio;
+        } else {
+            ry = rx / targetRatio;
+        }
+        return {
+            xMin: cx - 0.5 * rx,
+            xMax: cx + 0.5 * rx,
+            yMin: cy - 0.5 * ry,
+            yMax: cy + 0.5 * ry
+        };
+    }
+
     renderJuliaPreview() {
         if (!this.juliaCanvas || this.juliaBox.style.display === 'none') return;
+        const jRect = this.juliaCanvas.getBoundingClientRect();
+        const jw = Math.max(260, Math.floor(jRect.width));
+        const jh = Math.max(200, Math.floor(jRect.height));
+        if (this.juliaCanvas.width !== jw || this.juliaCanvas.height !== jh) {
+            this.juliaCanvas.width = jw;
+            this.juliaCanvas.height = jh;
+        }
+        const jBounds = this.fitBoundsToAspect({ xMin: -1.75, xMax: 1.75, yMin: -1.35, yMax: 1.35 }, jw, jh);
         const jctx = this.juliaCanvas.getContext('2d');
         renderFractalToImageData(
             jctx,
-            this.juliaCanvas.width,
-            this.juliaCanvas.height,
+            jw,
+            jh,
             'julia',
-            { xMin: -1.7, xMax: 1.7, yMin: -1.25, yMax: 1.25 },
+            jBounds,
             this.paramC,
-            Math.min(90, this.maxIter),
+            Math.min(110, this.maxIter),
             this.paletteId
         );
     }
@@ -353,6 +393,7 @@ class DPlaneFractalsApp {
         if (this.canvas.width !== width || this.canvas.height !== height) {
             this.canvas.width = width;
             this.canvas.height = height;
+            this.bounds = this.fitBoundsToAspect(this.bounds, width, height);
             recomputeFractal = true;
         }
 
