@@ -121,10 +121,10 @@ export class PhasePlanePlot {
         const theme = getPlotTheme();
 
         const originY = vp.toScreenY(0);
-        const xAxisY = (originY >= 20 && originY <= vp.height - 20) ? originY : (originY < 20 ? 20 : vp.height - 20);
+        const xAxisY = Math.max(vp.padding.top, Math.min(vp.height - vp.padding.bottom, originY));
 
         const originX = vp.toScreenX(0);
-        const yAxisX = (originX >= 40 && originX <= vp.width - 40) ? originX : (originX < 40 ? 10 : vp.width - 40);
+        const yAxisX = Math.max(vp.padding.left, Math.min(vp.width - vp.padding.right, originX));
 
         ctx.fillStyle = theme.axisText;
         ctx.font = '12px sans-serif';
@@ -174,7 +174,7 @@ export class PhasePlanePlot {
                 const next = stepFunc(x, y, params);
                 x = next.x;
                 y = next.y;
-                if (!isFinite(x) || !isFinite(y)) break;
+                if (!isFinite(x) || !isFinite(y) || Math.abs(x) > 1e4 || Math.abs(y) > 1e4) break;
                 ctx.lineTo(vp.toScreenX(x), vp.toScreenY(y));
                 iter++;
             }

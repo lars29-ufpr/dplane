@@ -18,6 +18,7 @@ class DPlane2DApp {
         this.currentY0 = 0.5;
         this.orbits = [];
         this.multiOrbitMode = false;
+        this.showFixedPoints = false;
         this.iterations = 50000;
         this.paramSliderMap = {};
 
@@ -277,8 +278,12 @@ class DPlane2DApp {
         this.updateSimulation();
     }
 
-    computeAndShowFixedPoints() {
-        if (!this.currentModel) return;
+    refreshFixedPoints(forceShow = false) {
+        if (forceShow) {
+            this.showFixedPoints = true;
+        }
+        if (!this.showFixedPoints || !this.currentModel) return;
+
         const pts = findFixedPoints2D(
             this.currentModel.step,
             this.currentParams,
@@ -289,6 +294,10 @@ class DPlane2DApp {
         );
         this.phasePlane.setFixedPoints(pts);
         this.renderFixedPointsList(pts);
+    }
+
+    computeAndShowFixedPoints() {
+        this.refreshFixedPoints(true);
         this.updateSimulation();
     }
 
@@ -563,6 +572,9 @@ class DPlane2DApp {
 
     updateSimulation() {
         if (!this.currentModel) return;
+
+        // Mantém pontos fixos e autovalores sincronizados em tempo real ao mover sliders ou dar zoom/pan
+        this.refreshFixedPoints(false);
 
         this.iterBadge.textContent = this.iterations.toLocaleString(currentLang === 'en' ? 'en-US' : 'pt-BR');
 
