@@ -26,6 +26,44 @@ export const MODELS_1D = [
         bifurcationConfig: { paramX: "r", xMin: 1.0, xMax: 4.0, yMin: 0, yMax: 1 }
     },
     {
+        id: "sine",
+        nameKey: "model.sine.name",
+        formula: "p.r * Math.sin(Math.PI * x)",
+        params: [
+            { id: "r", labelKey: "model.sine.param.r", min: 0.0, max: 1.0, step: 0.005, default: 0.88 }
+        ],
+        defaultX0: 0.25,
+        domain: { min: 0, max: 1 },
+        descKey: "model.sine.desc",
+        bifurcationConfig: { paramX: "r", xMin: 0.0, xMax: 1.0, yMin: 0, yMax: 1 }
+    },
+    {
+        id: "gauss",
+        nameKey: "model.gauss.name",
+        formula: "Math.exp(-p.alpha * x * x) + p.beta",
+        params: [
+            { id: "alpha", labelKey: "model.gauss.param.alpha", min: 1.0, max: 12.0, step: 0.1, default: 6.2 },
+            { id: "beta", labelKey: "model.gauss.param.beta", min: -1.0, max: 0.5, step: 0.01, default: -0.55 }
+        ],
+        defaultX0: 0.1,
+        domain: { min: -1.2, max: 1.2 },
+        descKey: "model.gauss.desc",
+        bifurcationConfig: { paramX: "beta", xMin: -1.0, xMax: 0.5, yMin: -1.2, yMax: 1.2 }
+    },
+    {
+        id: "circle",
+        nameKey: "model.circle.name",
+        formula: "(((x + p.omega - (p.K / (2 * Math.PI)) * Math.sin(2 * Math.PI * x)) % 1) + 1) % 1",
+        params: [
+            { id: "omega", labelKey: "model.circle.param.omega", min: 0.0, max: 1.0, step: 0.005, default: 0.38 },
+            { id: "K", labelKey: "model.circle.param.k", min: 0.0, max: 4.0, step: 0.02, default: 1.2 }
+        ],
+        defaultX0: 0.2,
+        domain: { min: 0, max: 1 },
+        descKey: "model.circle.desc",
+        bifurcationConfig: { paramX: "omega", xMin: 0.0, xMax: 1.0, yMin: 0, yMax: 1 }
+    },
+    {
         id: "ricker",
         nameKey: "model.ricker.name",
         formula: "x * Math.exp(p.r * (1 - x / p.K))",

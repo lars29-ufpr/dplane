@@ -1,6 +1,6 @@
-# dplane v2.1 — Discrete Dynamical Systems Laboratory
+# dplane v2.2 — Discrete Dynamical Systems Laboratory
 
-[![Version](https://img.shields.io/badge/version-2.1-0ea5e9.svg)](https://github.com/lars29-ufpr/dplane)
+[![Version](https://img.shields.io/badge/version-2.2-0ea5e9.svg)](https://github.com/lars29-ufpr/dplane)
 [![Languages](https://img.shields.io/badge/languages-11-10b981.svg)](#multilingual-support--suporte-multilíngue)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -11,32 +11,18 @@
 
 ## Overview / Visão Geral
 
-**dplane v2.1** is an open-source, browser-based interactive laboratory for exploring **1D and 2D discrete dynamical systems** (iterated maps), developed by **Prof. Dr. Luiz Antonio Ribeiro de Santana** (Department of Mathematics — DMAT, Federal University of Paraná — UFPR, Brazil) as part of the **suite-edo** educational software ecosystem alongside **dfieldX** and **pplaneX**.
+**dplane v2.2** is an open-source, browser-based interactive laboratory for exploring **1D, 2D, and Complex-Plane discrete dynamical systems**, developed by **Prof. Dr. Luiz Antonio Ribeiro de Santana** (Department of Mathematics — DMAT, Federal University of Paraná — UFPR, Brazil) as part of the **suite-edo** educational software ecosystem alongside **dfieldX** and **pplaneX**.
 
-### What's New in v2.1 / Novidades da v2.1
+### Special Tribute / Homenagem Especial
 
-* **Temporal Color Gradient in 2D Phase Portraits:** Visualizes orbital evolution from initial transient (gray) through intermediate iterations (blue) and attractor convergence (cyan) to the final trajectory tail (white/indigo), adapting automatically to Dark, Neutral, and White themes.
-* **Automatic Periodic Cycle Detector (2D):** Detects minimal periodic orbits $p \in \{1, \dots, 32\}$, lists orbit coordinates $(x_k, y_k)$ in the diagnostic panel, and marks cycle points directly on the phase plane.
-* **Detailed 2D Fixed-Point Eigenvalue Classification & Lyapunov Regime Diagnosis:** Displays explicit Jacobian eigenvalues ($\mu_1, \mu_2$ or $\alpha \pm i\beta$), classifies equilibria (*Sink*, *Spiral Sink*, *Saddle*, *Source*, *Spiral Source*, *Center/Neutral*), and provides qualitative regime labels (*Chaotic*, *Hyperchaotic*, *Quasi-periodic*, *Regular*) alongside the 2D Lyapunov spectrum $(\lambda_1, \lambda_2)$.
-* **Adaptive Numerical Precision & Even-Multiplicity 1D Roots:** Uses scale-adaptive finite differences $\varepsilon = \sqrt{\varepsilon_{\text{mach}}}\max(1, |x|)$ and damped Newton search for tangent/even-multiplicity fixed points in 1D.
-* **Full 11-Language Localization:** Expanded with **Japanese (`ja`)** and **Mandarin Chinese (`zh`)**, alongside Portuguese, English, Spanish, French, Russian, Bulgarian, Ukrainian, German, and Italian.
+* **2D Module:** Conceived from an academic suggestion by **Prof. Dr. José Renato Ramos Barbosa** (DMAT — UFPR).
+* **Fractals & Attraction Basins Module:** Dedicated to **Prof. Dr. Elizabeth Wegner Karas** (DMAT — UFPR), renowned author in Numerical Methods, Optimization, and Fractals.
 
----
+### What's New in v2.2 / Novidades da v2.2
 
-## Multilingual Support / Suporte Multilíngue
-
-**dplane v2.1** is natively localized into **11 languages**:
-
-| Code | Language | Module 1D & 2D Interface |
-| :--- | :--- | :--- |
-| `pt` | 🇧🇷 Português | Laboratório Interativo de Sistemas Dinâmicos Discretos (1D e 2D) |
-| `en` | 🇺🇸 English | Interactive Discrete Dynamical Systems Laboratory (1D & 2D) |
-| `es` | 🇪🇸 Español | Laboratorio Interactivo de Sistemas Dinámicos Discretos (1D y 2D) |
-| `fr` | 🇫🇷 Français | Laboratoire Interactif de Systèmes Dynamiques Discrets (1D et 2D) |
-| `ru` | 🇷🇺 Русский | Интерактивная лаборатория дискретных динамических систем (1D и 2D) |
-| `bg` | 🇧🇬 Български | Интерактивна лаборатория за дискретни динамични системи (1D и 2D) |
-| `uk` | 🇺🇦 Українська | Інтерактивна лабораторія дискретних динамічних систем (1D та 2D) |
-| `de` | 🇩🇪 Deutsch | Interaktives Labor für diskrete dynamische Systeme (1D & 2D) |
-| `it` | 🇮🇹 Italiano | Laboratorio Interattivo di Sistemi Dinamici Discreti (1D e 2D) |
-| `ja` | 🇯🇵 日本語 | 1D・2D離散力学系インタラクティブラボラトリー |
-| `zh` | 🇨🇳 中文 | 1D 与 2D 离散动力系统交互式实验室 |
+* **New Module 3 — Fractals & Attraction Basins (`fractals.html`):**
+  * **Newton-Raphson & Halley Basins:** $z^3 - 1 = 0$, $z^4 - 1 = 0$, $z^5 - 1 = 0$, and Cayley's parameterized polynomial $z^3 + (c - 1)z - c = 0$ (revealing non-convergent superattracting cycles).
+  * **Complex Escape-Time Fractals:** **Mandelbrot Set** (with live coupled **Julia Set** preview upon clicking parameter $c$), **Filled Julia Sets**, **Burning Ship**, **Tricorn / Mandelbar**, and **Complex Exponential Map** ($c \cdot e^z$, Devaney's Cantor bouquets).
+  * **Interactive Orbit Tracing & Box-Zoom:** Click anywhere in $\mathbb{C}$ to overlay the discrete trajectory $z_0 \to z_1 \to \dots \to z_n$, scroll to zoom, and `Shift + drag` for box zoom.
+* **Three New Classic 1D Maps:** **Sine Map** ($x_{n+1} = r\sin(\pi x_n)$, Feigenbaum universality), **Gauss Map** ($x_{n+1} = e^{-\alpha x_n^2} + \beta$, period-bubbling), and **Arnold Circle Map** (mode-locking and transition to chaos).
+* **11-Language Localization:** Native support for Portuguese, English, Spanish, French, Russian, Bulgarian, Ukrainian, German, Italian, Japanese (`ja`), and Mandarin Chinese (`zh`).
