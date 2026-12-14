@@ -2320,8 +2320,12 @@ export function setLanguage(lang) {
     currentLang = lang;
     try { localStorage.setItem('dplane_lang', lang); } catch (e) {}
     document.documentElement.lang = lang;
-    if (document.body && translations[lang]['mobile.rotateMsg']) {
-        document.body.setAttribute('data-rotate-msg', translations[lang]['mobile.rotateMsg']);
+    if (translations[lang]['mobile.rotateMsg']) {
+        const rotMsg = translations[lang]['mobile.rotateMsg'];
+        document.documentElement.setAttribute('data-rotate-msg', rotMsg);
+        if (document.body) {
+            document.body.setAttribute('data-rotate-msg', rotMsg);
+        }
     }
 
     const elements = document.querySelectorAll('[data-i18n]');
