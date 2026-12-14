@@ -1,7 +1,7 @@
 // js/app-fractals.js
-import { setLanguage, currentLang, translations } from './i18n.js?v=2.2.1';
+import { setLanguage, currentLang, translations } from './i18n.js?v=2.2.2';
 import { FRACTAL_MODELS, renderFractalToImageData, traceComplexOrbit } from './fractals-engine.js';
-import { exportCanvasPNG, exportFractalSVG } from './export.js?v=2.2.1';
+import { exportCanvasPNG, exportFractalSVG } from './export.js?v=2.2.2';
 
 class DPlaneFractalsApp {
     constructor() {
@@ -31,7 +31,9 @@ class DPlaneFractalsApp {
     initLanguage() {
         const supported = Object.keys(translations);
         const urlLang = new URLSearchParams(window.location.search).get('lang');
-        let initial = (urlLang && supported.includes(urlLang)) ? urlLang : null;
+        let savedLang = null;
+        try { savedLang = localStorage.getItem('dplane_lang'); } catch (e) {}
+        let initial = (urlLang && supported.includes(urlLang)) ? urlLang : ((savedLang && supported.includes(savedLang)) ? savedLang : null);
 
         if (!initial) {
             const prefs = Array.isArray(navigator.languages) && navigator.languages.length

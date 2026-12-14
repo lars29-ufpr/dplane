@@ -1,5 +1,5 @@
 import { setPlotTheme, currentPlotThemeId } from './theme.js';
-import { exportCanvasPNG, exportCobwebSVG, exportTimeSeries1DSVG, exportDenseCanvasSVG } from './export.js?v=2.2.1';
+import { exportCanvasPNG, exportCobwebSVG, exportTimeSeries1DSVG, exportDenseCanvasSVG } from './export.js?v=2.2.2';
 // js/app.js
 
 import { MODELS_1D } from './models.js';
@@ -9,7 +9,7 @@ import { Viewport, setupInteractions } from './viewports.js';
 import { CobwebPlot } from './cobweb-plot.js';
 import { TimeSeriesPlot } from './time-series.js';
 import { BifurcationPlot } from './bifurcation.js';
-import { setLanguage, currentLang, translations } from './i18n.js?v=2.2.1';
+import { setLanguage, currentLang, translations } from './i18n.js?v=2.2.2';
 
 class DPlaneApp {
     constructor() {
@@ -32,8 +32,13 @@ class DPlaneApp {
         const urlLang = new URLSearchParams(window.location.search).get('lang');
         let initial = null;
 
+        let savedLang = null;
+        try { savedLang = localStorage.getItem('dplane_lang'); } catch (e) {}
+
         if (urlLang && supported.includes(urlLang)) {
             initial = urlLang;
+        } else if (savedLang && supported.includes(savedLang)) {
+            initial = savedLang;
         } else {
             const browserPrefs = (Array.isArray(navigator.languages) && navigator.languages.length > 0)
                 ? navigator.languages
