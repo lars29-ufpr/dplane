@@ -1,5 +1,5 @@
 import { setPlotTheme, currentPlotThemeId } from './theme.js';
-import { exportCanvasPNG, exportCobwebSVG, exportTimeSeries1DSVG, exportDenseCanvasSVG } from './export.js?v=2.2';
+import { exportCanvasPNG, exportCobwebSVG, exportTimeSeries1DSVG, exportDenseCanvasSVG } from './export.js?v=2.2.1';
 // js/app.js
 
 import { MODELS_1D } from './models.js';
@@ -9,7 +9,7 @@ import { Viewport, setupInteractions } from './viewports.js';
 import { CobwebPlot } from './cobweb-plot.js';
 import { TimeSeriesPlot } from './time-series.js';
 import { BifurcationPlot } from './bifurcation.js';
-import { setLanguage, currentLang, translations } from './i18n.js?v=2.2';
+import { setLanguage, currentLang, translations } from './i18n.js?v=2.2.1';
 
 class DPlaneApp {
     constructor() {
