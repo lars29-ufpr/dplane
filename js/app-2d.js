@@ -1,11 +1,11 @@
 // js/app-2d.js
 
-import { setLanguage, currentLang, translations } from './i18n.js';
+import { setLanguage, currentLang, translations } from './i18n.js?v=2.2';
 import { setPlotTheme, currentPlotThemeId } from './theme.js';
 import { MODELS_2D } from './models-2d.js';
 import { compileCustom2D } from './custom-parser.js';
 import { calculateLyapunov2D, classifyLyapunov2D, findFixedPoints2D, detectPeriodicCycle2D } from './math-engine-2d.js';
-import { exportCanvasPNG, exportTimeSeries2DSVG, exportDenseCanvasSVG } from './export.js';
+import { exportCanvasPNG, exportTimeSeries2DSVG, exportDenseCanvasSVG } from './export.js?v=2.2';
 import { Viewport, setupInteractions } from './viewports.js';
 import { PhasePlanePlot } from './phase-plane.js';
 import { TimeSeries2DPlot } from './time-series-2d.js';
