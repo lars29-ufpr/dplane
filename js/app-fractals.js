@@ -1,7 +1,7 @@
 // js/app-fractals.js
 import { setLanguage, currentLang, translations } from './i18n.js';
 import { FRACTAL_MODELS, renderFractalToImageData, traceComplexOrbit } from './fractals-engine.js';
-import { exportCanvasPNG } from './export.js';
+import { exportCanvasPNG, exportFractalSVG } from './export.js';
 
 class DPlaneFractalsApp {
     constructor() {
@@ -144,10 +144,40 @@ class DPlaneFractalsApp {
             exportCanvasPNG(this.canvas, `dplane-fractal-${this.currentModel.id}`);
         });
 
+        const expFracSvg = document.getElementById('export-frac-svg');
+        if (expFracSvg) {
+            expFracSvg.addEventListener('click', () => {
+                const cStr = `${this.paramC.cx.toFixed(3)} ${this.paramC.cy >= 0 ? '+' : '-'} ${Math.abs(this.paramC.cy).toFixed(3)}i`;
+                exportFractalSVG(
+                    this.offscreenCanvas,
+                    this.bounds,
+                    this.orbitPoints,
+                    this.plotTitle ? this.plotTitle.textContent : this.currentModel.id,
+                    `c = ${cStr}`,
+                    `dplane-fractal-${this.currentModel.id}`
+                );
+            });
+        }
+
         const expJulia = document.getElementById('export-julia-png');
         if (expJulia) {
             expJulia.addEventListener('click', () => {
                 exportCanvasPNG(this.juliaCanvas, 'dplane-julia-coupled');
+            });
+        }
+
+        const expJuliaSvg = document.getElementById('export-julia-svg');
+        if (expJuliaSvg) {
+            expJuliaSvg.addEventListener('click', () => {
+                const cStr = `${this.paramC.cx.toFixed(3)} ${this.paramC.cy >= 0 ? '+' : '-'} ${Math.abs(this.paramC.cy).toFixed(3)}i`;
+                exportFractalSVG(
+                    this.juliaOffscreen,
+                    this.juliaBounds,
+                    [],
+                    `Julia K(c) (${this.currentModel.id})`,
+                    `c = ${cStr}`,
+                    `dplane-julia-${this.currentModel.id}`
+                );
             });
         }
 

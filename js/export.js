@@ -15,10 +15,10 @@ function triggerDownload(blob, filename) {
 
 function escapeXml(str) {
     return String(str)
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
 }
 
 export function exportCanvasPNG(canvas, filenameBase = 'dplane-plot') {
@@ -235,6 +235,74 @@ export function exportDenseCanvasSVG(canvas, title = 'dplane', filenameBase = 'd
   <title>${escapeXml(title)}</title>
   <rect width="${w}" height="${h}" fill="${theme.bg}" />
   <image x="0" y="0" width="${w}" height="${h}" href="${dataUrl}" xlink:href="${dataUrl}" />
+</svg>`;
+
+    triggerDownload(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `${filenameBase}-${theme.id}.svg`);
+}
+
+export function exportFractalSVG(rasterSource, bounds, orbitPoints = [], title = 'dplane Fractal', subtitle = '', filenameBase = 'dplane-fractal') {
+    if (!rasterSource) return;
+    const theme = getPlotTheme();
+    const w = Math.max(300, Math.round(rasterSource.width || 800));
+    const h = Math.max(200, Math.round(rasterSource.height || 600));
+    const dataUrl = rasterSource.toDataURL('image/png');
+
+    const { xMin, xMax, yMin, yMax } = bounds;
+    const toX = (wx) => ((wx - xMin) / (xMax - xMin)) * w;
+    const toY = (wy) => ((yMax - wy) / (yMax - yMin)) * h;
+
+    let axesSvg = '';
+    if (xMin <= 0 && xMax >= 0) {
+        const x0 = toX(0).toFixed(2);
+        axesSvg += `<line x1="${x0}" y1="0" x2="${x0}" y2="${h}" stroke="rgba(255,255,255,0.28)" stroke-width="1" stroke-dasharray="4,4" />`;
+    }
+    if (yMin <= 0 && yMax >= 0) {
+        const y0 = toY(0).toFixed(2);
+        axesSvg += `<line x1="0" y1="${y0}" x2="${w}" y2="${y0}" stroke="rgba(255,255,255,0.28)" stroke-width="1" stroke-dasharray="4,4" />`;
+    }
+
+    let orbitSvg = '';
+    if (orbitPoints && orbitPoints.length >= 2) {
+        const pts = orbitPoints
+            .filter(p => Number.isFinite(p.x) && Number.isFinite(p.y))
+            .map(p => `${toX(p.x).toFixed(2)},${toY(p.y).toFixed(2)}`)
+            .join(' ');
+        const circles = orbitPoints
+            .filter(p => Number.isFinite(p.x) && Number.isFinite(p.y))
+            .map((p, idx) => {
+                const sx = toX(p.x).toFixed(2);
+                const sy = toY(p.y).toFixed(2);
+                const r = idx === 0 ? '4.5' : '2.3';
+                const fill = idx === 0 ? '#facc15' : '#38bdf8';
+                return `<circle cx="${sx}" cy="${sy}" r="${r}" fill="${fill}" stroke="#0f172a" stroke-width="1" />`;
+            })
+            .join('\n    ');
+
+        orbitSvg = `\n  <g id="complex-orbit">\n    <polyline fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="1.6" points="${pts}" />\n    ${circles}\n  </g>`;
+    }
+
+    const labelStr = subtitle ? `${title} | ${subtitle}` : title;
+    const rangeStr = `Re ∈ [${xMin.toFixed(3)}, ${xMax.toFixed(3)}], Im ∈ [${yMin.toFixed(3)}, ${yMax.toFixed(3)}]`;
+    const boxW = Math.min(w - 16, rangeStr.length * 6.8 + 14).toFixed(0);
+
+    const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" xmlns:xlink="[http://www.w3.org/1999/xlink](http://www.w3.org/1999/xlink)" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
+  <title>${escapeXml(labelStr)}</title>
+  <defs>
+    <clipPath id="fractal-clip">
+      <rect x="0" y="0" width="${w}" height="${h}" />
+    </clipPath>
+  </defs>
+  <rect width="${w}" height="${h}" fill="${theme.bg}" />
+  <g clip-path="url(#fractal-clip)">
+    <image x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" href="${dataUrl}" xlink:href="${dataUrl}" />
+    ${axesSvg}${orbitSvg}
+  </g>
+  <rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1" />
+  <g font-family="monospace" font-size="11" fill="rgba(255,255,255,0.85)">
+    <rect x="8" y="${h - 24}" width="${boxW}" height="18" rx="4" fill="rgba(15,23,42,0.72)" />
+    <text x="15" y="${h - 11}">${escapeXml(rangeStr)}</text>
+  </g>
 </svg>`;
 
     triggerDownload(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `${filenameBase}-${theme.id}.svg`);

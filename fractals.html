@@ -101,7 +101,10 @@
                     <h2 id="frac-plot-title">Newton-Raphson: z³ − 1 = 0</h2>
                     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                         <span class="plot-hint" data-i18n="frac.hint">Clique para traçar órbita zₙ • Scroll para zoom • Shift+arrastar para caixa</span>
-                        <button type="button" id="export-frac-png" class="export-btn" title="Exportar PNG">PNG</button>
+                        <div class="export-btn-group">
+                            <button type="button" id="export-frac-png" class="export-btn" title="Exportar PNG">PNG</button>
+                            <button type="button" id="export-frac-svg" class="export-btn" title="Exportar SVG">SVG</button>
+                        </div>
                     </div>
                 </div>
                 <div class="canvas-wrapper" style="position: relative; flex: 1; min-height: 0;">
@@ -114,7 +117,10 @@
                     <h2 data-i18n="frac.juliaPreview">Conjunto de Julia Acoplado K(c)</h2>
                     <div style="display: flex; align-items: center; gap: 8px;">
                         <span id="julia-c-badge" style="font-family: monospace; font-size: 0.8rem; color: var(--accent);">c = -0.745 + 0.186i</span>
-                        <button type="button" id="export-julia-png" class="export-btn" title="Exportar PNG">PNG</button>
+                        <div class="export-btn-group">
+                            <button type="button" id="export-julia-png" class="export-btn" title="Exportar PNG">PNG</button>
+                            <button type="button" id="export-julia-svg" class="export-btn" title="Exportar SVG">SVG</button>
+                        </div>
                     </div>
                 </div>
                 <div class="canvas-wrapper" style="position: relative; flex: 1; min-height: 0;">
