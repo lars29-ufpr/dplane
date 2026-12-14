@@ -2322,9 +2322,22 @@ export function setLanguage(lang) {
     document.documentElement.lang = lang;
     if (translations[lang]['mobile.rotateMsg']) {
         const rotMsg = translations[lang]['mobile.rotateMsg'];
-        document.documentElement.setAttribute('data-rotate-msg', rotMsg);
+        const syncOverlay = () => {
+            if (!document.body) return;
+            let overlay = document.getElementById('mobile-rotate-overlay');
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.id = 'mobile-rotate-overlay';
+                overlay.innerHTML = '<div class="rotate-icon">↻</div><div class="rotate-text"></div>';
+                document.body.appendChild(overlay);
+            }
+            const txt = overlay.querySelector('.rotate-text');
+            if (txt) txt.textContent = rotMsg;
+        };
         if (document.body) {
-            document.body.setAttribute('data-rotate-msg', rotMsg);
+            syncOverlay();
+        } else {
+            document.addEventListener('DOMContentLoaded', syncOverlay, { once: true });
         }
     }
 
