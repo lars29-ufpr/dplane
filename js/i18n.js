@@ -208,7 +208,8 @@ export const translations = {
         "home.footerDept": "Departamento de Matemática (DMAT) • Universidade Federal do Paraná (UFPR)",
         "home.aboutBtn": "Sobre o dplane",
         "home.suiteFooter": "Suíte de EDOs (dfieldX & pplaneX) ↗",
-        "home.visitors": "Visitantes:"
+        "home.visitors": "Visitantes:",
+        "mobile.rotateMsg": "Gire o celular para a horizontal (modo paisagem) para visualizar os gráficos do dplane.",
     },
     en: {
         "nav.fractals": "Fractals",
@@ -417,7 +418,8 @@ export const translations = {
         "home.footerDept": "Department of Mathematics (DMAT) • Federal University of Paraná (UFPR)",
         "home.aboutBtn": "About dplane",
         "home.suiteFooter": "ODE Suite (dfieldX & pplaneX) ↗",
-        "home.visitors": "Visitors:"
+        "home.visitors": "Visitors:",
+        "mobile.rotateMsg": "Rotate your phone to landscape mode to view the dplane plots.",
     },
     es: {
         "nav.fractals": "Fractales",
@@ -626,7 +628,8 @@ export const translations = {
         "home.footerDept": "Departamento de Matemática (DMAT) • Universidad Federal de Paraná (UFPR)",
         "home.aboutBtn": "Acerca de dplane",
         "home.suiteFooter": "Suite de EDO (dfieldX & pplaneX) ↗",
-        "home.visitors": "Visitantes:"
+        "home.visitors": "Visitantes:",
+        "mobile.rotateMsg": "Gire el teléfono a modo horizontal (apaisado) para ver los gráficos de dplane.",
     },
     fr: {
         "nav.fractals": "Fractales",
@@ -835,7 +838,8 @@ export const translations = {
         "home.footerDept": "Département de Mathématiques (DMAT) • Université Fédérale du Paraná (UFPR)",
         "home.aboutBtn": "À propos de dplane",
         "home.suiteFooter": "Suite d'EDO (dfieldX & pplaneX) ↗",
-        "home.visitors": "Visiteurs :"
+        "home.visitors": "Visiteurs :",
+        "mobile.rotateMsg": "Tournez votre téléphone en mode paysage pour afficher les graphiques de dplane.",
     },
     ru: {
         "nav.fractals": "Фракталы",
@@ -1044,7 +1048,8 @@ export const translations = {
         "home.footerDept": "Кафедра математики (DMAT) • Федеральный университет Параны (UFPR)",
         "home.aboutBtn": "О программе dplane",
         "home.suiteFooter": "Комплекс ОДУ (dfieldX & pplaneX) ↗",
-        "home.visitors": "Посетители:"
+        "home.visitors": "Посетители:",
+        "mobile.rotateMsg": "Поверните телефон горизонтально (альбомный режим), чтобы просмотреть графики dplane.",
     },
     bg: {
         "nav.fractals": "Фрактали",
@@ -1253,7 +1258,8 @@ export const translations = {
         "home.footerDept": "Департамент по математика (DMAT) • Федерален университет на Парана (UFPR)",
         "home.aboutBtn": "Относно dplane",
         "home.suiteFooter": "Пакет ОДУ (dfieldX & pplaneX) ↗",
-        "home.visitors": "Посетители:"
+        "home.visitors": "Посетители:",
+        "mobile.rotateMsg": "Завъртете телефона хоризонтално (пейзажен режим), за да видите графиките на dplane.",
     },
     uk: {
         "nav.fractals": "Фрактали",
@@ -1462,7 +1468,8 @@ export const translations = {
         "home.footerDept": "Кафедра математики (DMAT) • Федеральний університет Парани (UFPR)",
         "home.aboutBtn": "Про програму dplane",
         "home.suiteFooter": "Комплекс ЗДР (dfieldX & pplaneX) ↗",
-        "home.visitors": "Відвідувачі:"
+        "home.visitors": "Відвідувачі:",
+        "mobile.rotateMsg": "Поверніть телефон горизонтально (альбомний режим), щоб переглянути графіки dplane.",
     },
     de: {
         "nav.fractals": "Fraktale",
@@ -1671,7 +1678,8 @@ export const translations = {
         "home.footerDept": "Institut für Mathematik (DMAT) • Bundesuniversität von Paraná (UFPR)",
         "home.aboutBtn": "Über dplane",
         "home.suiteFooter": "DGL-Suite (dfieldX & pplaneX) ↗",
-        "home.visitors": "Besucher:"
+        "home.visitors": "Besucher:",
+        "mobile.rotateMsg": "Drehen Sie Ihr Smartphone ins Querformat, um die dplane-Diagramme anzuzeigen.",
     },
     it: {
         "nav.fractals": "Frattali",
@@ -1880,7 +1888,8 @@ export const translations = {
         "home.footerDept": "Dipartimento di Matematica (DMAT) • Università Federale del Paraná (UFPR)",
         "home.aboutBtn": "Informazioni su dplane",
         "home.suiteFooter": "Suite EDO (dfieldX & pplaneX) ↗",
-        "home.visitors": "Visitatori:"
+        "home.visitors": "Visitatori:",
+        "mobile.rotateMsg": "Ruota il telefono in orizzontale (modalità paesaggio) per visualizzare i grafici di dplane.",
     },
     ja: {
         "nav.fractals": "フラクタル",
@@ -2079,7 +2088,8 @@ export const translations = {
         "home.footerDept": "パラナ連邦大学 数学科 (DMAT • UFPR)",
         "home.aboutBtn": "dplane について",
         "home.suiteFooter": "ODEスイート (dfieldX & pplaneX) ↗",
-        "home.visitors": "訪問者数:",
+        "home.visitors": "訪問者数:",,
+        "mobile.rotateMsg": "dplaneのグラフを表示するには、スマートフォンを横向き（ランドスケープ）にしてください。",
         "regime.chaotic": "カオス",
         "regime.hyperchaotic": "ハイパーカオス",
         "regime.quasiperiodic": "準周期 / 中立",
@@ -2288,7 +2298,8 @@ export const translations = {
         "home.footerDept": "巴西巴拉那联邦大学数学系 (DMAT • UFPR)",
         "home.aboutBtn": "关于 dplane",
         "home.suiteFooter": "ODE 套件 (dfieldX & pplaneX) ↗",
-        "home.visitors": "访问量：",
+        "home.visitors": "访问量：",,
+        "mobile.rotateMsg": "请将手机横屏放置（横向模式）以查看 dplane 图形。",
         "regime.chaotic": "混沌",
         "regime.hyperchaotic": "超混沌",
         "regime.quasiperiodic": "准周期 / 中性",
@@ -2309,6 +2320,9 @@ export function setLanguage(lang) {
     currentLang = lang;
     try { localStorage.setItem('dplane_lang', lang); } catch (e) {}
     document.documentElement.lang = lang;
+    if (document.body && translations[lang]['mobile.rotateMsg']) {
+        document.body.setAttribute('data-rotate-msg', translations[lang]['mobile.rotateMsg']);
+    }
 
     const elements = document.querySelectorAll('[data-i18n]');
     elements.forEach(el => {

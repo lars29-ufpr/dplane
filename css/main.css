@@ -224,7 +224,7 @@ canvas {
     }
 
     body::after {
-        content: "Gire o celular para a horizontal (modo paisagem) para visualizar os gráficos do dplane.";
+        content: attr(data-rotate-msg);
         position: fixed;
         top: 52%;
         left: 50%;

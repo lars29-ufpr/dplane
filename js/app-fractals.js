@@ -351,6 +351,124 @@ class DPlaneFractalsApp {
             this.renderProgressive();
         }, { passive: false });
 
+     // Suporte a Touch (Pan com 1 dedo, Tap para órbita/c e Pinch-to-Zoom com 2 dedos) no canvas principal
+     this.canvas.style.touchAction = 'none';
+     let touchPanning = false;
+     let touchMoved = false;
+     let touchStartX = 0, touchStartY = 0;
+     let touchLastX = 0, touchLastY = 0;
+     let lastPinchDist = null;
+     let lastPinchMidX = 0, lastPinchMidY = 0;
+
+     this.canvas.addEventListener('touchstart', (e) => {
+         e.preventDefault();
+         if (e.touches.length === 1) {
+             touchPanning = true;
+             touchMoved = false;
+             lastPinchDist = null;
+             touchStartX = touchLastX = e.touches[0].clientX;
+             touchStartY = touchLastY = e.touches[0].clientY;
+         } else if (e.touches.length === 2) {
+             touchPanning = false;
+             touchMoved = true;
+             lastPinchDist = Math.hypot(
+                 e.touches[1].clientX - e.touches[0].clientX,
+                 e.touches[1].clientY - e.touches[0].clientY
+             );
+             lastPinchMidX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+             lastPinchMidY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+         }
+     }, { passive: false });
+
+     this.canvas.addEventListener('touchmove', (e) => {
+         e.preventDefault();
+         const rect = this.canvas.getBoundingClientRect();
+         if (rect.width <= 0 || rect.height <= 0) return;
+
+         if (e.touches.length === 1 && touchPanning) {
+             const cx = e.touches[0].clientX;
+             const cy = e.touches[0].clientY;
+             if (Math.hypot(cx - touchStartX, cy - touchStartY) > 6) {
+                 touchMoved = true;
+             }
+             const dx = ((cx - touchLastX) / rect.width) * (this.bounds.xMax - this.bounds.xMin);
+             const dy = ((cy - touchLastY) / rect.height) * (this.bounds.yMax - this.bounds.yMin);
+             this.bounds.xMin -= dx;
+             this.bounds.xMax -= dx;
+             this.bounds.yMin += dy;
+             this.bounds.yMax += dy;
+             touchLastX = cx;
+             touchLastY = cy;
+             this.renderProgressive();
+         } else if (e.touches.length === 2) {
+             touchMoved = true;
+             const dist = Math.hypot(
+                 e.touches[1].clientX - e.touches[0].clientX,
+                 e.touches[1].clientY - e.touches[0].clientY
+             );
+             const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+             const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+
+             const panDx = ((midX - lastPinchMidX) / rect.width) * (this.bounds.xMax - this.bounds.xMin);
+             const panDy = ((midY - lastPinchMidY) / rect.height) * (this.bounds.yMax - this.bounds.yMin);
+             this.bounds.xMin -= panDx;
+             this.bounds.xMax -= panDx;
+             this.bounds.yMin += panDy;
+             this.bounds.yMax += panDy;
+
+             if (lastPinchDist && lastPinchDist > 0 && dist > 0) {
+                 const factor = lastPinchDist / dist;
+                 const center = this.toWorld(midX - rect.left, midY - rect.top, rect.width, rect.height);
+                 const rx = (this.bounds.xMax - this.bounds.xMin) * factor;
+                 const ry = (this.bounds.yMax - this.bounds.yMin) * factor;
+                 const ratioX = (center.x - this.bounds.xMin) / (this.bounds.xMax - this.bounds.xMin);
+                 const ratioY = (center.y - this.bounds.yMin) / (this.bounds.yMax - this.bounds.yMin);
+                 this.bounds = {
+                     xMin: center.x - rx * ratioX,
+                     xMax: center.x + rx * (1 - ratioX),
+                     yMin: center.y - ry * ratioY,
+                     yMax: center.y + ry * (1 - ratioY)
+                 };
+             }
+
+             lastPinchDist = dist;
+             lastPinchMidX = midX;
+             lastPinchMidY = midY;
+             this.renderProgressive();
+         }
+     }, { passive: false });
+
+     this.canvas.addEventListener('touchend', (e) => {
+         if (e.touches.length === 1) {
+             touchPanning = true;
+             lastPinchDist = null;
+             touchLastX = e.touches[0].clientX;
+             touchLastY = e.touches[0].clientY;
+         } else if (e.touches.length === 0) {
+             if (!touchMoved) {
+                 const rect = this.canvas.getBoundingClientRect();
+                 const w = this.toWorld(touchStartX - rect.left, touchStartY - rect.top, rect.width, rect.height);
+                 const sign = w.y >= 0 ? '+' : '−';
+                 this.cursorCoords.textContent = `z = ${w.x.toFixed(4)} ${sign} ${Math.abs(w.y).toFixed(4)}i`;
+                 const isParamSpace = (this.currentModel.id === 'mandelbrot' || this.currentModel.id === 'burning_ship' || this.currentModel.id === 'tricorn' || this.currentModel.id === 'multibrot3' || this.currentModel.id === 'celtic');
+                 if (isParamSpace) {
+                     this.paramC = { cx: w.x, cy: w.y };
+                     this.syncCDisplay();
+                     this.renderJuliaPreview(1.0);
+                 }
+                 this.orbitPoints = traceComplexOrbit(this.currentModel.id, w.x, w.y, this.paramC.cx, this.paramC.cy, 60);
+                 this.redrawFromBuffer();
+             }
+             touchPanning = false;
+             lastPinchDist = null;
+         }
+     });
+
+     this.canvas.addEventListener('touchcancel', () => {
+         touchPanning = false;
+         lastPinchDist = null;
+     });
+
      // Interações independentes (Zoom, Box-Zoom e Pan) no Conjunto de Julia Acoplado K(c)
      if (this.juliaCanvas) {
          let jPanning = false;
@@ -458,6 +576,102 @@ class DPlaneFractalsApp {
              };
              renderJuliaProgressive();
          }, { passive: false });
+
+         // Suporte a Touch (Pan com 1 dedo e Pinch-to-Zoom com 2 dedos) no Julia Acoplado
+         this.juliaCanvas.style.touchAction = 'none';
+         let jTouchPan = false;
+         let jLastX = 0, jLastY = 0;
+         let jLastDist = null;
+         let jLastMidX = 0, jLastMidY = 0;
+
+         this.juliaCanvas.addEventListener('touchstart', (e) => {
+             e.preventDefault();
+             if (e.touches.length === 1) {
+                 jTouchPan = true;
+                 jLastDist = null;
+                 jLastX = e.touches[0].clientX;
+                 jLastY = e.touches[0].clientY;
+             } else if (e.touches.length === 2) {
+                 jTouchPan = false;
+                 jLastDist = Math.hypot(
+                     e.touches[1].clientX - e.touches[0].clientX,
+                     e.touches[1].clientY - e.touches[0].clientY
+                 );
+                 jLastMidX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+                 jLastMidY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+             }
+         }, { passive: false });
+
+         this.juliaCanvas.addEventListener('touchmove', (e) => {
+             e.preventDefault();
+             const rect = this.juliaCanvas.getBoundingClientRect();
+             if (rect.width <= 0 || rect.height <= 0) return;
+
+             if (e.touches.length === 1 && jTouchPan) {
+                 const cx = e.touches[0].clientX;
+                 const cy = e.touches[0].clientY;
+                 const dx = ((cx - jLastX) / rect.width) * (this.juliaBounds.xMax - this.juliaBounds.xMin);
+                 const dy = ((cy - jLastY) / rect.height) * (this.juliaBounds.yMax - this.juliaBounds.yMin);
+                 this.juliaBounds.xMin -= dx;
+                 this.juliaBounds.xMax -= dx;
+                 this.juliaBounds.yMin += dy;
+                 this.juliaBounds.yMax += dy;
+                 jLastX = cx;
+                 jLastY = cy;
+                 renderJuliaProgressive();
+             } else if (e.touches.length === 2) {
+                 const dist = Math.hypot(
+                     e.touches[1].clientX - e.touches[0].clientX,
+                     e.touches[1].clientY - e.touches[0].clientY
+                 );
+                 const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+                 const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+
+                 const panDx = ((midX - jLastMidX) / rect.width) * (this.juliaBounds.xMax - this.juliaBounds.xMin);
+                 const panDy = ((midY - jLastMidY) / rect.height) * (this.juliaBounds.yMax - this.juliaBounds.yMin);
+                 this.juliaBounds.xMin -= panDx;
+                 this.juliaBounds.xMax -= panDx;
+                 this.juliaBounds.yMin += panDy;
+                 this.juliaBounds.yMax += panDy;
+
+                 if (jLastDist && jLastDist > 0 && dist > 0) {
+                     const factor = jLastDist / dist;
+                     const center = toJuliaWorld(midX - rect.left, midY - rect.top, rect.width, rect.height);
+                     const rx = (this.juliaBounds.xMax - this.juliaBounds.xMin) * factor;
+                     const ry = (this.juliaBounds.yMax - this.juliaBounds.yMin) * factor;
+                     const ratioX = (center.x - this.juliaBounds.xMin) / (this.juliaBounds.xMax - this.juliaBounds.xMin);
+                     const ratioY = (center.y - this.juliaBounds.yMin) / (this.juliaBounds.yMax - this.juliaBounds.yMin);
+                     this.juliaBounds = {
+                         xMin: center.x - rx * ratioX,
+                         xMax: center.x + rx * (1 - ratioX),
+                         yMin: center.y - ry * ratioY,
+                         yMax: center.y + ry * (1 - ratioY)
+                     };
+                 }
+
+                 jLastDist = dist;
+                 jLastMidX = midX;
+                 jLastMidY = midY;
+                 renderJuliaProgressive();
+             }
+         }, { passive: false });
+
+         this.juliaCanvas.addEventListener('touchend', (e) => {
+             if (e.touches.length === 1) {
+                 jTouchPan = true;
+                 jLastDist = null;
+                 jLastX = e.touches[0].clientX;
+                 jLastY = e.touches[0].clientY;
+             } else if (e.touches.length === 0) {
+                 jTouchPan = false;
+                 jLastDist = null;
+             }
+         });
+
+         this.juliaCanvas.addEventListener('touchcancel', () => {
+             jTouchPan = false;
+             jLastDist = null;
+         });
      }
  }
 
