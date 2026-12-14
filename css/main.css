@@ -332,3 +332,21 @@ canvas {
     border-color: var(--accent);
     background: rgba(56, 189, 248, 0.12);
 }
+
+
+/* Identidade visual do logotipo dplane no cabeçalho dos módulos */
+.brand-wordmark {
+    font-family: 'Comfortaa', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    display: inline-flex;
+    align-items: baseline;
+}
+
+.brand-wordmark .brand-d {
+    color: #22d3ee;
+}
+
+.brand-wordmark .brand-rest {
+    color: #f8fafc;
+}
