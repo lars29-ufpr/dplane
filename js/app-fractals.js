@@ -1,7 +1,7 @@
 // js/app-fractals.js
-import { setLanguage, currentLang, translations } from './i18n.js?v=2.2.2';
-import { FRACTAL_MODELS, renderFractalToImageData, traceComplexOrbit } from './fractals-engine.js';
-import { exportCanvasPNG, exportFractalSVG } from './export.js?v=2.2.2';
+import { setLanguage, currentLang, translations } from './i18n.js?v=2.3';
+import { FRACTAL_MODELS, renderFractalToImageData, traceComplexOrbit, computeLyapunovSeries } from './fractals-engine.js?v=2.3';
+import { exportCanvasPNG, exportFractalSVG } from './export.js?v=2.3';
 
 class DPlaneFractalsApp {
     constructor() {
@@ -187,18 +187,62 @@ class DPlaneFractalsApp {
         window.addEventListener('resize', () => this.renderProgressive());
     }
 
+    isParameterSpaceModel(model) {
+        if (!model) return false;
+        return Boolean(model.coupledJuliaId) || Boolean(model.isLyapunov) || (
+            model.id === 'mandelbrot' ||
+            model.id === 'burning_ship' ||
+            model.id === 'tricorn' ||
+            model.id === 'multibrot3' ||
+            model.id === 'celtic' ||
+            model.id === 'phoenix'
+        );
+    }
+
+    getCoupledDynamicId(model) {
+        if (!model) return 'julia';
+        if (model.coupledJuliaId) return model.coupledJuliaId;
+        return (model.id === 'multibrot3') ? 'julia3' : 'julia';
+    }
+
     populateModels() {
         const dict = translations[currentLang] || translations.pt;
         this.modelSelect.innerHTML = '';
-        FRACTAL_MODELS.forEach(m => {
-            const opt = document.createElement('option');
-            opt.value = m.id;
-            opt.textContent = dict[m.nameKey] || m.id;
-            this.modelSelect.appendChild(opt);
+        const categories = [
+            { id: 'basin', labelKey: 'frac.cat.basin', fallback: 'Root-Finding Basins' },
+            { id: 'rational', labelKey: 'frac.cat.rational', fallback: 'Rational & Nova Systems' },
+            { id: 'escape', labelKey: 'frac.cat.escape', fallback: 'Escape-Time & Julia Sets' },
+            { id: 'lyapunov', labelKey: 'frac.cat.lyapunov', fallback: 'Lyapunov Exponents (1D → 2D)' }
+        ];
+        categories.forEach(cat => {
+            const groupModels = FRACTAL_MODELS.filter(m => m.category === cat.id);
+            if (!groupModels.length) return;
+            const grp = document.createElement('optgroup');
+            grp.label = dict[cat.labelKey] || cat.fallback;
+            groupModels.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m.id;
+                opt.textContent = dict[m.nameKey] || m.id;
+                grp.appendChild(opt);
+            });
+            this.modelSelect.appendChild(grp);
         });
     }
 
     syncCDisplay() {
+        if (this.currentModel && this.currentModel.isLyapunov) {
+            const pairStr = `(${this.paramC.cx.toFixed(3)}, ${this.paramC.cy.toFixed(3)})`;
+            this.cDisplay.textContent = pairStr;
+            if (this.juliaCBadge) {
+                const res = computeLyapunovSeries(this.currentModel.id, this.paramC.cx, this.paramC.cy, 60);
+                this.juliaCBadge.textContent = `r = ${pairStr} | λ = ${res.lambda.toFixed(3)}`;
+            }
+            this.cxVal.textContent = this.paramC.cx.toFixed(3);
+            this.cyVal.textContent = this.paramC.cy.toFixed(3);
+            this.cxSlider.value = this.paramC.cx;
+            this.cySlider.value = this.paramC.cy;
+            return;
+        }
         const sign = this.paramC.cy >= 0 ? '+' : '−';
         const cStr = `${this.paramC.cx.toFixed(3)} ${sign} ${Math.abs(this.paramC.cy).toFixed(3)}i`;
         this.cDisplay.textContent = cStr;
@@ -214,6 +258,20 @@ class DPlaneFractalsApp {
         this.plotTitle.textContent = dict[this.currentModel.nameKey] || this.currentModel.id;
         this.formulaBox.textContent = this.currentModel.formulaText;
         this.descBox.textContent = dict[this.currentModel.descKey] || '';
+        const coupledTitleEl = document.querySelector('#julia-companion-box [data-i18n="frac.juliaTitle"]');
+        if (coupledTitleEl) {
+            if (this.currentModel && this.currentModel.isLyapunov) {
+                coupledTitleEl.textContent = dict['frac.lyapSeriesTitle'] || '1D Logistic Orbit xₙ (rA, rB)';
+            } else {
+                const dynId = this.getCoupledDynamicId(this.currentModel);
+                const dynModel = FRACTAL_MODELS.find(m => m.id === dynId);
+                if (dynModel && dict[dynModel.nameKey]) {
+                    coupledTitleEl.textContent = dict[dynModel.nameKey];
+                } else if (dict['frac.juliaTitle']) {
+                    coupledTitleEl.textContent = dict['frac.juliaTitle'];
+                }
+            }
+        }
     }
 
     fitBoundsToAspect(bounds, width, height) {
@@ -238,10 +296,19 @@ class DPlaneFractalsApp {
     loadModel(modelId) {
         const found = FRACTAL_MODELS.find(m => m.id === modelId) || FRACTAL_MODELS[0];
         this.currentModel = found;
+        if (this.cxSlider && this.cySlider) {
+            if (found.isLyapunov) {
+                this.cxSlider.min = '0.5'; this.cxSlider.max = '4.0'; this.cxSlider.step = '0.005';
+                this.cySlider.min = '0.5'; this.cySlider.max = '4.0'; this.cySlider.step = '0.005';
+            } else {
+                this.cxSlider.min = '-2.2'; this.cxSlider.max = '2.2'; this.cxSlider.step = '0.005';
+                this.cySlider.min = '-2.2'; this.cySlider.max = '2.2'; this.cySlider.step = '0.005';
+            }
+        }
         this.paramC = { ...found.defaultC };
         this.syncCDisplay();
 
-        const isParamSpace = (found.id === 'mandelbrot' || found.id === 'burning_ship' || found.id === 'tricorn' || found.id === 'multibrot3' || found.id === 'celtic');
+        const isParamSpace = this.isParameterSpaceModel(found);
         this.juliaBox.style.display = isParamSpace ? 'flex' : 'none';
         if (this.stage) {
             this.stage.style.gridTemplateColumns = isParamSpace ? '1fr 1fr' : '1fr';
@@ -293,8 +360,12 @@ class DPlaneFractalsApp {
             const px = e.clientX - rect.left;
             const py = e.clientY - rect.top;
             const w = this.toWorld(px, py, rect.width, rect.height);
-            const sign = w.y >= 0 ? '+' : '−';
-            this.cursorCoords.textContent = `z = ${w.x.toFixed(4)} ${sign} ${Math.abs(w.y).toFixed(4)}i`;
+            if (this.currentModel && this.currentModel.isLyapunov) {
+                this.cursorCoords.textContent = `(rA, rB) = (${w.x.toFixed(4)}, ${w.y.toFixed(4)})`;
+            } else {
+                const sign = w.y >= 0 ? '+' : '−';
+                this.cursorCoords.textContent = `z = ${w.x.toFixed(4)} ${sign} ${Math.abs(w.y).toFixed(4)}i`;
+            }
 
             if (isBoxZoom) {
                 currX = px;
@@ -345,7 +416,7 @@ class DPlaneFractalsApp {
                 this.renderAll(1.0);
             } else if (Math.hypot(upX - downX, upY - downY) <= 4) {
                 const w = this.toWorld(upX, upY, rect.width, rect.height);
-                const isParamSpace = (this.currentModel.id === 'mandelbrot' || this.currentModel.id === 'burning_ship' || this.currentModel.id === 'tricorn' || this.currentModel.id === 'multibrot3' || this.currentModel.id === 'celtic');
+                const isParamSpace = this.isParameterSpaceModel(this.currentModel);
                 if (isParamSpace) {
                     this.paramC = { cx: w.x, cy: w.y };
                     this.syncCDisplay();
@@ -482,7 +553,7 @@ class DPlaneFractalsApp {
                  const w = this.toWorld(touchStartX - rect.left, touchStartY - rect.top, rect.width, rect.height);
                  const sign = w.y >= 0 ? '+' : '−';
                  this.cursorCoords.textContent = `z = ${w.x.toFixed(4)} ${sign} ${Math.abs(w.y).toFixed(4)}i`;
-                 const isParamSpace = (this.currentModel.id === 'mandelbrot' || this.currentModel.id === 'burning_ship' || this.currentModel.id === 'tricorn' || this.currentModel.id === 'multibrot3' || this.currentModel.id === 'celtic');
+                 const isParamSpace = this.isParameterSpaceModel(this.currentModel);
                  if (isParamSpace) {
                      this.paramC = { cx: w.x, cy: w.y };
                      this.syncCDisplay();
@@ -709,6 +780,66 @@ class DPlaneFractalsApp {
 
     renderJuliaPreview(scale = 1.0) {
         if (!this.juliaCanvas || this.juliaBox.style.display === 'none') return;
+        if (this.currentModel && this.currentModel.isLyapunov) {
+            const jRect = this.juliaCanvas.getBoundingClientRect();
+            const fullW = Math.max(260, Math.floor(jRect.width));
+            const fullH = Math.max(200, Math.floor(jRect.height));
+            this.juliaCanvas.width = fullW;
+            this.juliaCanvas.height = fullH;
+            this.juliaOffscreen.width = fullW;
+            this.juliaOffscreen.height = fullH;
+            const ctx = this.juliaOffscreenCtx;
+            ctx.fillStyle = '#0b1120';
+            ctx.fillRect(0, 0, fullW, fullH);
+
+            const res = computeLyapunovSeries(this.currentModel.id, this.paramC.cx, this.paramC.cy, 64);
+            const padL = 36, padR = 16, padT = 22, padB = 28;
+            const plotW = Math.max(40, fullW - padL - padR);
+            const plotH = Math.max(40, fullH - padT - padB);
+
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+            ctx.lineWidth = 1;
+            [0, 0.25, 0.5, 0.75, 1.0].forEach(yv => {
+                const py = padT + (1 - yv) * plotH;
+                ctx.beginPath();
+                ctx.moveTo(padL, py);
+                ctx.lineTo(padL + plotW, py);
+                ctx.stroke();
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.fillText(yv.toFixed(2), 4, py + 3);
+            });
+
+            const isChaos = res.lambda > 0;
+            ctx.strokeStyle = isChaos ? '#f43f5e' : '#f59e0b';
+            ctx.lineWidth = 1.75;
+            ctx.beginPath();
+            res.series.forEach((xv, idx) => {
+                const px = padL + (idx / Math.max(1, res.series.length - 1)) * plotW;
+                const py = padT + (1 - Math.max(0, Math.min(1, xv))) * plotH;
+                if (idx === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            });
+            ctx.stroke();
+
+            res.series.forEach((xv, idx) => {
+                const px = padL + (idx / Math.max(1, res.series.length - 1)) * plotW;
+                const py = padT + (1 - Math.max(0, Math.min(1, xv))) * plotH;
+                ctx.fillStyle = (res.seq[idx % res.seq.length] === 'B') ? '#38bdf8' : '#facc15';
+                ctx.beginPath();
+                ctx.arc(px, py, 2.6, 0, 2 * Math.PI);
+                ctx.fill();
+            });
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '12px Inter, sans-serif';
+            ctx.fillText(`n = 0 .. ${res.series.length - 1}   |   ${isChaos ? 'Chaos (λ > 0)' : 'Order (λ < 0)'}`, padL, fullH - 8);
+
+            const jctx = this.juliaCanvas.getContext('2d');
+            jctx.drawImage(this.juliaOffscreen, 0, 0, fullW, fullH);
+            this.syncCDisplay();
+            return;
+        }
         const jRect = this.juliaCanvas.getBoundingClientRect();
         const fullW = Math.max(260, Math.floor(jRect.width));
         const fullH = Math.max(200, Math.floor(jRect.height));
@@ -722,7 +853,7 @@ class DPlaneFractalsApp {
         this.juliaOffscreen.height = rh;
 
         const jBounds = this.fitBoundsToAspect(this.juliaBounds, fullW, fullH);
-     const coupledJuliaId = (this.currentModel.id === 'multibrot3') ? 'julia3' : 'julia';
+     const coupledJuliaId = this.getCoupledDynamicId(this.currentModel);
      renderFractalToImageData(
          this.juliaOffscreenCtx,
          rw,
@@ -739,7 +870,21 @@ class DPlaneFractalsApp {
     }
 
     drawOrbitOverlay(width, height) {
-        if (!this.orbitPoints || this.orbitPoints.length < 2) return;
+        if (!this.orbitPoints || this.orbitPoints.length === 0) return;
+        if (this.orbitPoints.length === 1) {
+            const s = this.toScreen(this.orbitPoints[0].x, this.orbitPoints[0].y, width, height);
+            const ctx = this.ctx;
+            ctx.save();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, 6, 0, 2 * Math.PI);
+            ctx.moveTo(s.x - 10, s.y); ctx.lineTo(s.x + 10, s.y);
+            ctx.moveTo(s.x, s.y - 10); ctx.lineTo(s.x, s.y + 10);
+            ctx.stroke();
+            ctx.restore();
+            return;
+        }
         const ctx = this.ctx;
         ctx.save();
 
