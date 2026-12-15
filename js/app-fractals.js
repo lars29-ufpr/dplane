@@ -1,21 +1,63 @@
 // js/app-fractals.js
-import { setLanguage, currentLang, translations } from './i18n.js?v=2.3.2';
-import { FRACTAL_MODELS, renderFractalToImageData, traceComplexOrbit, computeLyapunovSeries } from './fractals-engine.js?v=2.3.2';
-import { exportCanvasPNG, exportFractalSVG } from './export.js?v=2.3.2';
+import { setLanguage, currentLang, translations } from './i18n.js?v=2.3.3';
+import { FRACTAL_MODELS, renderFractalToImageData, traceComplexOrbit, computeLyapunovSeries } from './fractals-engine.js?v=2.3.3';
+import { exportCanvasPNG, exportFractalSVG } from './export.js?v=2.3.3';
 
 const NOTABLE_FRACTAL_PRESETS = [
-    { id: 'seahorse', labelKey: 'frac.preset.seahorse', modelId: 'mandelbrot', bounds: { xMin: -0.768, xMax: -0.732, yMin: 0.088, yMax: 0.118 }, paramC: { cx: -0.750, cy: 0.103 }, maxIter: 220 },
-    { id: 'minibrot', labelKey: 'frac.preset.minibrot', modelId: 'mandelbrot', bounds: { xMin: -1.788, xMax: -1.742, yMin: -0.018, yMax: 0.018 }, paramC: { cx: -1.765, cy: 0.0 }, maxIter: 240 },
-    { id: 'spiral', labelKey: 'frac.preset.spiral', modelId: 'mandelbrot', bounds: { xMin: -0.095, xMax: -0.072, yMin: 0.648, yMax: 0.668 }, paramC: { cx: -0.083, cy: 0.658 }, maxIter: 240 },
-    { id: 'douady', labelKey: 'frac.preset.douady', modelId: 'julia', bounds: { xMin: -1.55, xMax: 1.55, yMin: -1.25, yMax: 1.25 }, paramC: { cx: -0.123, cy: 0.745 }, maxIter: 160 },
-    { id: 'dendrite', labelKey: 'frac.preset.dendrite', modelId: 'julia', bounds: { xMin: -1.55, xMax: 1.55, yMin: -1.25, yMax: 1.25 }, paramC: { cx: 0.0, cy: 1.0 }, maxIter: 150 },
-    { id: 'sanmarco', labelKey: 'frac.preset.sanmarco', modelId: 'julia', bounds: { xMin: -1.55, xMax: 1.55, yMin: -1.25, yMax: 1.25 }, paramC: { cx: -0.75, cy: 0.0 }, maxIter: 160 },
-    { id: 'newtonIsland', labelKey: 'frac.preset.newtonIsland', modelId: 'newtonNonConv', bounds: { xMin: -0.65, xMax: 1.45, yMin: -0.85, yMax: 0.85 }, paramC: { cx: 0.0, cy: 0.0 }, maxIter: 120 },
-    { id: 'novaMini', labelKey: 'frac.preset.novaMini', modelId: 'nova', bounds: { xMin: -0.45, xMax: 0.15, yMin: -0.25, yMax: 0.25 }, paramC: { cx: -0.15, cy: 0.0 }, maxIter: 180 },
-    { id: 'magnetPhase', labelKey: 'frac.preset.magnetPhase', modelId: 'magnet1', bounds: { xMin: -0.6, xMax: 2.6, yMin: -1.35, yMax: 1.35 }, paramC: { cx: 0.85, cy: 0.45 }, maxIter: 160 },
-    { id: 'phoenixClassic', labelKey: 'frac.preset.phoenixClassic', modelId: 'phoenixJulia', bounds: { xMin: -1.55, xMax: 1.55, yMin: -1.25, yMax: 1.25 }, paramC: { cx: 0.567, cy: -0.500 }, maxIter: 160 },
-    { id: 'zirconCore', labelKey: 'frac.preset.zirconCore', modelId: 'lyapZircon', bounds: { xMin: 2.68, xMax: 3.12, yMin: 3.56, yMax: 3.92 }, paramC: { cx: 2.90, cy: 3.74 }, maxIter: 200 },
-    { id: 'lyapSwallow', labelKey: 'frac.preset.lyapSwallow', modelId: 'lyapAABB', bounds: { xMin: 2.75, xMax: 3.85, yMin: 2.75, yMax: 3.85 }, paramC: { cx: 3.35, cy: 3.45 }, maxIter: 180 }
+    // newton_z3
+    { id: 'wadaTriple', modelId: 'newton_z3', labelKey: 'frac.preset.wadaTriple', bounds: { xMin: -0.45, xMax: 0.45, yMin: -0.35, yMax: 0.35 }, maxIter: 140 },
+    { id: 'newtonBulbs', modelId: 'newton_z3', labelKey: 'frac.preset.newtonBulbs', bounds: { xMin: -1.15, xMax: -0.25, yMin: -0.35, yMax: 0.35 }, maxIter: 160 },
+    // newton_z4
+    { id: 'newton4Sym', modelId: 'newton_z4', labelKey: 'frac.preset.newton4Sym', bounds: { xMin: -0.65, xMax: 0.65, yMin: -0.5, yMax: 0.5 }, maxIter: 150 },
+    // newton_z5
+    { id: 'newton5Star', modelId: 'newton_z5', labelKey: 'frac.preset.newton5Star', bounds: { xMin: -0.7, xMax: 0.7, yMin: -0.55, yMax: 0.55 }, maxIter: 150 },
+    // newton_nonconv
+    { id: 'newtonIsland', modelId: 'newton_nonconv', labelKey: 'frac.preset.newtonIsland', bounds: { xMin: -0.45, xMax: 1.35, yMin: -0.7, yMax: 0.7 }, maxIter: 150 },
+    { id: 'newtonNonConvBorder', modelId: 'newton_nonconv', labelKey: 'frac.preset.newtonNonConvBorder', bounds: { xMin: -0.32, xMax: 0.28, yMin: -0.24, yMax: 0.24 }, maxIter: 180 },
+    // nova
+    { id: 'novaMini', modelId: 'nova', labelKey: 'frac.preset.novaMini', bounds: { xMin: -0.65, xMax: 0.25, yMin: -0.35, yMax: 0.35 }, maxIter: 180 },
+    // nova_julia
+    { id: 'novaJuliaClassic', modelId: 'nova_julia', labelKey: 'frac.preset.novaJuliaClassic', c: { cx: 0.25, cy: 0.0 }, bounds: { xMin: -1.6, xMax: 1.6, yMin: -1.25, yMax: 1.25 }, maxIter: 160 },
+    // magnet1
+    { id: 'magnetPhase', modelId: 'magnet1', labelKey: 'frac.preset.magnetPhase', bounds: { xMin: -0.5, xMax: 3.2, yMin: -1.5, yMax: 1.5 }, maxIter: 160 },
+    // magnet1_julia
+    { id: 'magnetJuliaClassic', modelId: 'magnet1_julia', labelKey: 'frac.preset.magnetJuliaClassic', c: { cx: 1.2, cy: 0.4 }, bounds: { xMin: -2.0, xMax: 2.0, yMin: -1.5, yMax: 1.5 }, maxIter: 160 },
+    // newton_cayley
+    { id: 'cayleySaddle', modelId: 'newton_cayley', labelKey: 'frac.preset.cayleySaddle', bounds: { xMin: 0.2, xMax: 1.8, yMin: -0.65, yMax: 0.65 }, maxIter: 150 },
+    // halley_z3
+    { id: 'halleyWada', modelId: 'halley_z3', labelKey: 'frac.preset.halleyWada', bounds: { xMin: -0.6, xMax: 0.6, yMin: -0.45, yMax: 0.45 }, maxIter: 140 },
+    // mandelbrot
+    { id: 'seahorse', modelId: 'mandelbrot', labelKey: 'frac.preset.seahorse', bounds: { xMin: -0.78, xMax: -0.72, yMin: 0.08, yMax: 0.14 }, maxIter: 220 },
+    { id: 'minibrot', modelId: 'mandelbrot', labelKey: 'frac.preset.minibrot', bounds: { xMin: -1.78, xMax: -1.74, yMin: -0.02, yMax: 0.02 }, maxIter: 240 },
+    { id: 'spiral', modelId: 'mandelbrot', labelKey: 'frac.preset.spiral', bounds: { xMin: -0.095, xMax: -0.075, yMin: 0.648, yMax: 0.668 }, maxIter: 240 },
+    // julia
+    { id: 'douady', modelId: 'julia', labelKey: 'frac.preset.douady', c: { cx: -0.123, cy: 0.745 }, bounds: { xMin: -1.6, xMax: 1.6, yMin: -1.25, yMax: 1.25 }, maxIter: 180 },
+    { id: 'dendrite', modelId: 'julia', labelKey: 'frac.preset.dendrite', c: { cx: 0.0, cy: 1.0 }, bounds: { xMin: -1.55, xMax: 1.55, yMin: -1.2, yMax: 1.2 }, maxIter: 180 },
+    { id: 'sanmarco', modelId: 'julia', labelKey: 'frac.preset.sanmarco', c: { cx: -0.75, cy: 0.0 }, bounds: { xMin: -1.65, xMax: 1.65, yMin: -1.25, yMax: 1.25 }, maxIter: 180 },
+    // burning_ship
+    { id: 'shipHull', modelId: 'burning_ship', labelKey: 'frac.preset.shipHull', bounds: { xMin: -1.82, xMax: -1.70, yMin: -0.09, yMax: 0.02 }, maxIter: 200 },
+    { id: 'shipMini', modelId: 'burning_ship', labelKey: 'frac.preset.shipMini', bounds: { xMin: -1.78, xMax: -1.74, yMin: -0.03, yMax: 0.01 }, maxIter: 240 },
+    // tricorn
+    { id: 'tricornHorns', modelId: 'tricorn', labelKey: 'frac.preset.tricornHorns', bounds: { xMin: -1.55, xMax: 1.15, yMin: -1.25, yMax: 1.25 }, maxIter: 160 },
+    // multibrot3
+    { id: 'multibrot3Sym', modelId: 'multibrot3', labelKey: 'frac.preset.multibrot3Sym', bounds: { xMin: -1.35, xMax: 1.35, yMin: -1.15, yMax: 1.15 }, maxIter: 160 },
+    // julia3
+    { id: 'julia3Classic', modelId: 'julia3', labelKey: 'frac.preset.julia3Classic', c: { cx: 0.4, cy: 0.0 }, bounds: { xMin: -1.45, xMax: 1.45, yMin: -1.15, yMax: 1.15 }, maxIter: 160 },
+    // phoenix
+    { id: 'phoenixParam', modelId: 'phoenix', labelKey: 'frac.preset.phoenixParam', bounds: { xMin: -1.2, xMax: 1.0, yMin: -1.0, yMax: 1.0 }, maxIter: 160 },
+    // phoenix_julia
+    { id: 'phoenixClassic', modelId: 'phoenix_julia', labelKey: 'frac.preset.phoenixClassic', c: { cx: 0.5667, cy: -0.5 }, bounds: { xMin: -1.5, xMax: 1.5, yMin: -1.2, yMax: 1.2 }, maxIter: 180 },
+    // celtic
+    { id: 'celticHeart', modelId: 'celtic', labelKey: 'frac.preset.celticHeart', bounds: { xMin: -1.85, xMax: 0.85, yMin: -1.15, yMax: 1.15 }, maxIter: 180 },
+    // lyapunov_ab
+    { id: 'lyapABSwallow', modelId: 'lyapunov_ab', labelKey: 'frac.preset.lyapABSwallow', c: { cx: 3.55, cy: 3.85 }, bounds: { xMin: 3.0, xMax: 4.0, yMin: 3.0, yMax: 4.0 }, maxIter: 180 },
+    // lyapunov_aabb
+    { id: 'lyapSwallow', modelId: 'lyapunov_aabb', labelKey: 'frac.preset.lyapSwallow', c: { cx: 3.65, cy: 3.75 }, bounds: { xMin: 3.2, xMax: 4.0, yMin: 3.2, yMax: 4.0 }, maxIter: 200 },
+    // lyapunov_abbb
+    { id: 'lyapABBB', modelId: 'lyapunov_abbb', labelKey: 'frac.preset.lyapABBB', c: { cx: 3.45, cy: 3.88 }, bounds: { xMin: 3.1, xMax: 4.0, yMin: 3.1, yMax: 4.0 }, maxIter: 200 },
+    // lyapunov_zircon
+    { id: 'zirconCore', modelId: 'lyapunov_zircon', labelKey: 'frac.preset.zirconCore', c: { cx: 3.4, cy: 3.85 }, bounds: { xMin: 2.5, xMax: 3.4, yMin: 3.4, yMax: 4.0 }, maxIter: 200 },
+    { id: 'zirconCrystal', modelId: 'lyapunov_zircon', labelKey: 'frac.preset.zirconCrystal', c: { cx: 2.95, cy: 3.72 }, bounds: { xMin: 2.6, xMax: 3.3, yMin: 3.45, yMax: 3.95 }, maxIter: 220 }
 ];
 
 class DPlaneFractalsApp {
@@ -132,13 +174,13 @@ class DPlaneFractalsApp {
         });
 
         this.modelSelect.addEventListener('change', (e) => {
-            if (this.presetSelect) this.presetSelect.value = '';
             this.loadModel(e.target.value);
+            this.populatePresets();
         });
 
         if (this.presetSelect) {
             this.presetSelect.addEventListener('change', (e) => {
-                if (e.target.value) this.applyPreset(e.target.value);
+                this.applyPreset(e.target.value);
             });
         }
 
@@ -292,31 +334,39 @@ class DPlaneFractalsApp {
         if (!this.presetSelect) return;
         const dict = translations[currentLang] || translations.pt;
         const prevVal = this.presetSelect.value;
+        const activeModelId = this.currentModel ? this.currentModel.id : FRACTAL_MODELS[0].id;
         this.presetSelect.innerHTML = '';
 
-        const placeholder = document.createElement('option');
-        placeholder.value = '';
-        placeholder.textContent = dict['frac.presetPlaceholder'] || '— Select notable region —';
-        this.presetSelect.appendChild(placeholder);
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = '';
+        defaultOpt.textContent = dict['frac.presetPlaceholder'] || 'Default View (Full Domain)';
+        this.presetSelect.appendChild(defaultOpt);
 
-        NOTABLE_FRACTAL_PRESETS.forEach(p => {
+        const modelPresets = NOTABLE_FRACTAL_PRESETS.filter(p => p.modelId === activeModelId);
+        modelPresets.forEach(p => {
             const opt = document.createElement('option');
             opt.value = p.id;
             opt.textContent = dict[p.labelKey] || p.id;
             this.presetSelect.appendChild(opt);
         });
 
-        if (prevVal) this.presetSelect.value = prevVal;
+        if (prevVal && modelPresets.some(p => p.id === prevVal)) {
+            this.presetSelect.value = prevVal;
+        } else {
+            this.presetSelect.value = '';
+        }
     }
 
     applyPreset(presetId) {
-        const preset = NOTABLE_FRACTAL_PRESETS.find(p => p.id === presetId);
-        if (!preset) return;
-
-        if (this.currentModel.id !== preset.modelId) {
-            this.loadModel(preset.modelId);
+        if (!presetId) {
+            const rect = this.canvas.getBoundingClientRect();
+            this.bounds = this.fitBoundsToAspect(this.currentModel.bounds, rect.width, rect.height);
+            this.orbitPoints = [];
+            this.renderAll(1.0);
+            return;
         }
-        if (this.presetSelect) this.presetSelect.value = preset.id;
+        const preset = NOTABLE_FRACTAL_PRESETS.find(p => p.id === presetId && p.modelId === this.currentModel.id);
+        if (!preset) return;
 
         if (preset.c) {
             this.paramC = { ...preset.c };
@@ -1061,7 +1111,7 @@ class DPlaneFractalsApp {
             const cores = navigator.hardwareConcurrency || 4;
             const poolSize = Math.min(12, Math.max(2, cores));
             for (let i = 0; i < poolSize; i++) {
-                const w = new Worker('./js/fractal-worker.js?v=2.3.2', { type: 'module' });
+                const w = new Worker('./js/fractal-worker.js?v=2.3.3', { type: 'module' });
                 w.onerror = () => {
                     this.useWorkers = false;
                 };

@@ -1,5 +1,5 @@
 // js/fractal-worker.js
-import { computeFractalBuffer } from './fractals-engine.js?v=2.3.2';
+import { computeFractalBuffer } from './fractals-engine.js?v=2.3.3';
 
 self.onmessage = function (e) {
     const { jobId, channel, slot, params } = e.data;

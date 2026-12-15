@@ -3,19 +3,50 @@
 export const translations = {
     pt: {
         "frac.presetLabel": "Regiões Notáveis (Presets)",
-        "frac.presetPlaceholder": "— Selecionar ponto notável —",
-        "frac.preset.seahorse": "Mandelbrot: Vale dos Cavalos-Marinhos",
-        "frac.preset.minibrot": "Mandelbrot: Ilha Minibrot",
-        "frac.preset.spiral": "Mandelbrot: Espiral Dupla",
-        "frac.preset.douady": "Julia: Coelho de Douady",
-        "frac.preset.dendrite": "Julia: Dendrito (c = i)",
-        "frac.preset.sanmarco": "Julia: Dragão de San Marco",
-        "frac.preset.newtonIsland": "Newton z³−2z+2: Ilha Superatratora (0 ↔ 1)",
-        "frac.preset.novaMini": "Nova: Mini-Mandelbrot de Fronteira",
-        "frac.preset.magnetPhase": "Magnet I: Transição Ferromagnética",
-        "frac.preset.phoenixClassic": "Phoenix: Simetria Bilateral Clássica",
-        "frac.preset.zirconCore": "Lyapunov: Núcleo Zircon Zity",
-        "frac.preset.lyapSwallow": "Lyapunov (AABB): Andorinhas de Estabilidade",
+        "frac.presetPlaceholder": "Visão Padrão (Domínio Completo)",
+        "frac.preset.wadaTriple": "Ponto Tríplice de Wada (Fronteira das 3 Raízes)",
+        "frac.preset.newtonBulbs": "Cadeia de Bulbos Secundários",
+        "frac.preset.newton4Sym": "Eixo de Simetria das 4 Raízes",
+        "frac.preset.newton5Star": "Estrela Pentagonal Central",
+        "frac.preset.newtonIsland": "Ilha Superatratora (0 ↔ 1) de Não-Convergência",
+        "frac.preset.newtonNonConvBorder": "Fronteira entre Ilha Escura e Bacias",
+        "frac.preset.novaMini": "Mini-Mandelbrot na Fronteira das Bacias",
+        "frac.preset.novaJuliaClassic": "Conjunto de Julia Perturbado (c = 0.25)",
+        "frac.preset.magnetPhase": "Transição Ferromagnética ↔ Paramagnética",
+        "frac.preset.magnetJuliaClassic": "Fronteira Magnética Dinâmica",
+        "frac.preset.cayleySaddle": "Ponto Crítico em Sela (z = 1)",
+        "frac.preset.halleyWada": "Fronteiras Suaves de Ordem 3",
+        "frac.preset.seahorse": "Vale dos Cavalos-Marinhos",
+        "frac.preset.minibrot": "Ilha Minibrot na Antena Real",
+        "frac.preset.spiral": "Espiral Dupla",
+        "frac.preset.douady": "Coelho de Douady (c = −0.123 + 0.745i)",
+        "frac.preset.dendrite": "Dendrito (c = i)",
+        "frac.preset.sanmarco": "Dragão de San Marco (c = −0.75)",
+        "frac.preset.shipHull": "Casco Principal e Mastros",
+        "frac.preset.shipMini": "Mini-Navios da Proa (Armada)",
+        "frac.preset.tricornHorns": "Chifres de Mandelbar e Fronteira",
+        "frac.preset.multibrot3Sym": "Simetria Tríplice (z³ + c)",
+        "frac.preset.julia3Classic": "Julia Cúbico Trilobado",
+        "frac.preset.phoenixParam": "Espaço de Parâmetros com Memória",
+        "frac.preset.phoenixClassic": "Simetria Bilateral Clássica (c = 0.5667 − 0.5i)",
+        "frac.preset.celticHeart": "Coração Celta e Filamentos",
+        "frac.preset.lyapABSwallow": "Andorinhas de Estabilidade (AB)",
+        "frac.preset.lyapSwallow": "Andorinhas de Estabilidade (AABB)",
+        "frac.preset.lyapABBB": "Filamentos Caóticos (ABBB)",
+        "frac.preset.zirconCore": "Núcleo Zircon Zity (Markus & Hess)",
+        "frac.preset.zirconCrystal": "Fronteira Cristal-Caos",
+
+
+
+
+
+
+
+
+
+
+
+
         "frac.legJuliaInterior": "Interior: órbita limitada",
         "frac.legJuliaEscape": "Cores: tempo de escape / bacia",
         "frac.legOrbitGuide": "Órbita: início ● → trajetória --- → fim ●",
@@ -274,19 +305,50 @@ export const translations = {
     },
     en: {
         "frac.presetLabel": "Notable Regions (Presets)",
-        "frac.presetPlaceholder": "— Select notable region —",
-        "frac.preset.seahorse": "Mandelbrot: Seahorse Valley",
-        "frac.preset.minibrot": "Mandelbrot: Minibrot Island",
-        "frac.preset.spiral": "Mandelbrot: Double Spiral",
-        "frac.preset.douady": "Julia: Douady Rabbit",
-        "frac.preset.dendrite": "Julia: Dendrite (c = i)",
-        "frac.preset.sanmarco": "Julia: San Marco Dragon",
-        "frac.preset.newtonIsland": "Newton z³−2z+2: Superattracting Island (0 ↔ 1)",
-        "frac.preset.novaMini": "Nova: Boundary Mini-Mandelbrot",
-        "frac.preset.magnetPhase": "Magnet I: Ferromagnetic Phase Boundary",
-        "frac.preset.phoenixClassic": "Phoenix: Classic Bilateral Symmetry",
-        "frac.preset.zirconCore": "Lyapunov: Zircon Zity Core",
-        "frac.preset.lyapSwallow": "Lyapunov (AABB): Stability Swallows",
+        "frac.presetPlaceholder": "Default View (Full Domain)",
+        "frac.preset.wadaTriple": "Wada Triple Point (3-Root Boundary)",
+        "frac.preset.newtonBulbs": "Secondary Bulb Chain",
+        "frac.preset.newton4Sym": "4-Root Symmetry Axis",
+        "frac.preset.newton5Star": "Central Pentagonal Star",
+        "frac.preset.newtonIsland": "Superattracting Island (0 ↔ 1) of Non-Convergence",
+        "frac.preset.newtonNonConvBorder": "Boundary Between Dark Island & Basins",
+        "frac.preset.novaMini": "Boundary Mini-Mandelbrot",
+        "frac.preset.novaJuliaClassic": "Perturbed Julia Set (c = 0.25)",
+        "frac.preset.magnetPhase": "Ferromagnetic ↔ Paramagnetic Phase Transition",
+        "frac.preset.magnetJuliaClassic": "Dynamic Magnetic Boundary",
+        "frac.preset.cayleySaddle": "Saddle Critical Point (z = 1)",
+        "frac.preset.halleyWada": "Smooth 3rd-Order Boundaries",
+        "frac.preset.seahorse": "Seahorse Valley",
+        "frac.preset.minibrot": "Minibrot Island on Real Antenna",
+        "frac.preset.spiral": "Double Spiral",
+        "frac.preset.douady": "Douady Rabbit (c = −0.123 + 0.745i)",
+        "frac.preset.dendrite": "Dendrite (c = i)",
+        "frac.preset.sanmarco": "San Marco Dragon (c = −0.75)",
+        "frac.preset.shipHull": "Main Hull & Masts",
+        "frac.preset.shipMini": "Bow Mini-Ships (Armada)",
+        "frac.preset.tricornHorns": "Mandelbar Horns & Boundary",
+        "frac.preset.multibrot3Sym": "Threefold Symmetry (z³ + c)",
+        "frac.preset.julia3Classic": "Trilobed Cubic Julia",
+        "frac.preset.phoenixParam": "Memory Parameter Space",
+        "frac.preset.phoenixClassic": "Classic Bilateral Symmetry (c = 0.5667 − 0.5i)",
+        "frac.preset.celticHeart": "Celtic Heart & Filaments",
+        "frac.preset.lyapABSwallow": "Stability Swallows (AB)",
+        "frac.preset.lyapSwallow": "Stability Swallows (AABB)",
+        "frac.preset.lyapABBB": "Chaotic Filaments (ABBB)",
+        "frac.preset.zirconCore": "Zircon Zity Core (Markus & Hess)",
+        "frac.preset.zirconCrystal": "Crystal-Chaos Boundary",
+
+
+
+
+
+
+
+
+
+
+
+
         "frac.legJuliaInterior": "Interior: bounded orbit",
         "frac.legJuliaEscape": "Colors: escape time / basin",
         "frac.legOrbitGuide": "Orbit: start ● → path --- → end ●",
@@ -545,19 +607,50 @@ export const translations = {
     },
     es: {
         "frac.presetLabel": "Regiones Notables (Presets)",
-        "frac.presetPlaceholder": "— Seleccionar región notable —",
-        "frac.preset.seahorse": "Mandelbrot: Valle de los Caballitos de Mar",
-        "frac.preset.minibrot": "Mandelbrot: Isla Minibrot",
-        "frac.preset.spiral": "Mandelbrot: Espiral Doble",
-        "frac.preset.douady": "Julia: Conejo de Douady",
-        "frac.preset.dendrite": "Julia: Dendrita (c = i)",
-        "frac.preset.sanmarco": "Julia: Dragón de San Marco",
-        "frac.preset.newtonIsland": "Newton z³−2z+2: Isla Superatractora (0 ↔ 1)",
-        "frac.preset.novaMini": "Nova: Mini-Mandelbrot de Frontera",
-        "frac.preset.magnetPhase": "Magnet I: Transición Ferromagnética",
-        "frac.preset.phoenixClassic": "Phoenix: Simetría Bilateral Clásica",
-        "frac.preset.zirconCore": "Lyapunov: Núcleo Zircon Zity",
-        "frac.preset.lyapSwallow": "Lyapunov (AABB): Golondrinas de Estabilidad",
+        "frac.presetPlaceholder": "Vista Predeterminada (Dominio Completo)",
+        "frac.preset.wadaTriple": "Punto Triple de Wada (Frontera de 3 Raíces)",
+        "frac.preset.newtonBulbs": "Cadena de Bulbos Secundarios",
+        "frac.preset.newton4Sym": "Eje de Simetría de 4 Raíces",
+        "frac.preset.newton5Star": "Estrella Pentagonal Central",
+        "frac.preset.newtonIsland": "Isla Superatractora (0 ↔ 1) de No Convergencia",
+        "frac.preset.newtonNonConvBorder": "Frontera entre Isla Oscura y Cuencas",
+        "frac.preset.novaMini": "Mini-Mandelbrot en la Frontera",
+        "frac.preset.novaJuliaClassic": "Conjunto de Julia Perturbado (c = 0.25)",
+        "frac.preset.magnetPhase": "Transición Ferromagnética ↔ Paramagnética",
+        "frac.preset.magnetJuliaClassic": "Frontera Magnética Dinámica",
+        "frac.preset.cayleySaddle": "Punto Crítico de Silla (z = 1)",
+        "frac.preset.halleyWada": "Fronteras Suaves de Orden 3",
+        "frac.preset.seahorse": "Valle de los Caballitos de Mar",
+        "frac.preset.minibrot": "Isla Minibrot en la Antena Real",
+        "frac.preset.spiral": "Espiral Doble",
+        "frac.preset.douady": "Conejo de Douady (c = −0.123 + 0.745i)",
+        "frac.preset.dendrite": "Dendrita (c = i)",
+        "frac.preset.sanmarco": "Dragón de San Marco (c = −0.75)",
+        "frac.preset.shipHull": "Casco Principal y Mástiles",
+        "frac.preset.shipMini": "Mini-Barcos de Proa (Armada)",
+        "frac.preset.tricornHorns": "Cuernos de Mandelbar y Frontera",
+        "frac.preset.multibrot3Sym": "Simetría Triple (z³ + c)",
+        "frac.preset.julia3Classic": "Julia Cúbico Trilobulado",
+        "frac.preset.phoenixParam": "Espacio de Parámetros con Memoria",
+        "frac.preset.phoenixClassic": "Simetría Bilateral Clásica (c = 0.5667 − 0.5i)",
+        "frac.preset.celticHeart": "Corazón Celta y Filamentos",
+        "frac.preset.lyapABSwallow": "Golondrinas de Estabilidad (AB)",
+        "frac.preset.lyapSwallow": "Golondrinas de Estabilidad (AABB)",
+        "frac.preset.lyapABBB": "Filamentos Caóticos (ABBB)",
+        "frac.preset.zirconCore": "Núcleo Zircon Zity (Markus & Hess)",
+        "frac.preset.zirconCrystal": "Frontera Cristal-Caos",
+
+
+
+
+
+
+
+
+
+
+
+
         "frac.legJuliaInterior": "Interior: órbita acotada",
         "frac.legJuliaEscape": "Colores: tiempo de escape / cuenca",
         "frac.legOrbitGuide": "Órbita: inicio ● → ruta --- → fin ●",
@@ -816,19 +909,50 @@ export const translations = {
     },
     fr: {
         "frac.presetLabel": "Régions Remarquables (Presets)",
-        "frac.presetPlaceholder": "— Choisir une région remarquable —",
-        "frac.preset.seahorse": "Mandelbrot : Vallée des Hippocampes",
-        "frac.preset.minibrot": "Mandelbrot : Îlot Minibrot",
-        "frac.preset.spiral": "Mandelbrot : Double Spirale",
-        "frac.preset.douady": "Julia : Lapin de Douady",
-        "frac.preset.dendrite": "Julia : Dendrite (c = i)",
-        "frac.preset.sanmarco": "Julia : Dragon de San Marco",
-        "frac.preset.newtonIsland": "Newton z³−2z+2 : Îlot Superattractif (0 ↔ 1)",
-        "frac.preset.novaMini": "Nova : Mini-Mandelbrot de Frontière",
-        "frac.preset.magnetPhase": "Magnet I : Transition Ferromagnétique",
-        "frac.preset.phoenixClassic": "Phoenix : Symétrie Bilatérale Classique",
-        "frac.preset.zirconCore": "Lyapunov : Cœur Zircon Zity",
-        "frac.preset.lyapSwallow": "Lyapunov (AABB) : Hirondelles de Stabilité",
+        "frac.presetPlaceholder": "Vue par Défaut (Domaine Complet)",
+        "frac.preset.wadaTriple": "Point Triple de Wada (Frontière des 3 Racines)",
+        "frac.preset.newtonBulbs": "Chaîne de Bulbes Secondaires",
+        "frac.preset.newton4Sym": "Axe de Symétrie à 4 Racines",
+        "frac.preset.newton5Star": "Étoile Pentagonale Centrale",
+        "frac.preset.newtonIsland": "Île Superattractive (0 ↔ 1) de Non-Convergence",
+        "frac.preset.newtonNonConvBorder": "Frontière entre Île Sombre et Bassins",
+        "frac.preset.novaMini": "Mini-Mandelbrot de Frontière",
+        "frac.preset.novaJuliaClassic": "Ensemble de Julia Perturbé (c = 0.25)",
+        "frac.preset.magnetPhase": "Transition Ferromagnétique ↔ Paramagnétique",
+        "frac.preset.magnetJuliaClassic": "Frontière Magnétique Dynamique",
+        "frac.preset.cayleySaddle": "Point Critique Col (z = 1)",
+        "frac.preset.halleyWada": "Frontières Lisses d’Ordre 3",
+        "frac.preset.seahorse": "Vallée des Hippocampes",
+        "frac.preset.minibrot": "Île Minibrot sur l’Antenne Réelle",
+        "frac.preset.spiral": "Double Spirale",
+        "frac.preset.douady": "Lapin de Douady (c = −0.123 + 0.745i)",
+        "frac.preset.dendrite": "Dendrite (c = i)",
+        "frac.preset.sanmarco": "Dragon de Saint-Marc (c = −0.75)",
+        "frac.preset.shipHull": "Coque Principale et Mâts",
+        "frac.preset.shipMini": "Mini-Navires de Proue (Armada)",
+        "frac.preset.tricornHorns": "Cornes de Mandelbar et Frontière",
+        "frac.preset.multibrot3Sym": "Symétrie Triple (z³ + c)",
+        "frac.preset.julia3Classic": "Julia Cubique Trilobé",
+        "frac.preset.phoenixParam": "Espace des Paramètres à Mémoire",
+        "frac.preset.phoenixClassic": "Symétrie Bilatérale Classique (c = 0.5667 − 0.5i)",
+        "frac.preset.celticHeart": "Cœur Celtique et Filaments",
+        "frac.preset.lyapABSwallow": "Hirondelles de Stabilité (AB)",
+        "frac.preset.lyapSwallow": "Hirondelles de Stabilité (AABB)",
+        "frac.preset.lyapABBB": "Filaments Chaotiques (ABBB)",
+        "frac.preset.zirconCore": "Noyau Zircon Zity (Markus & Hess)",
+        "frac.preset.zirconCrystal": "Frontière Cristal-Chaos",
+
+
+
+
+
+
+
+
+
+
+
+
         "frac.legJuliaInterior": "Intérieur : orbite bornée",
         "frac.legJuliaEscape": "Couleurs : temps d’échappement / bassin",
         "frac.legOrbitGuide": "Orbite : début ● → trajet --- → fin ●",
@@ -1087,19 +1211,50 @@ export const translations = {
     },
     ru: {
         "frac.presetLabel": "Примечательные области (Пресеты)",
-        "frac.presetPlaceholder": "— Выбрать область —",
-        "frac.preset.seahorse": "Мандельброт: Долина морских коньков",
-        "frac.preset.minibrot": "Мандельброт: Остров Миниброт",
-        "frac.preset.spiral": "Мандельброт: Двойная спираль",
-        "frac.preset.douady": "Жюлиа: Кролик Дуади",
-        "frac.preset.dendrite": "Жюлиа: Дендрит (c = i)",
-        "frac.preset.sanmarco": "Жюлиа: Дракон Сан-Марко",
-        "frac.preset.newtonIsland": "Ньютон z³−2z+2: Сверхпритягивающий остров (0 ↔ 1)",
-        "frac.preset.novaMini": "Nova: Граничный мини-Мандельброт",
-        "frac.preset.magnetPhase": "Magnet I: Ферромагнитный переход",
-        "frac.preset.phoenixClassic": "Phoenix: Классическая симметрия",
-        "frac.preset.zirconCore": "Ляпунов: Ядро Zircon Zity",
-        "frac.preset.lyapSwallow": "Ляпунов (AABB): Ласточки устойчивости",
+        "frac.presetPlaceholder": "Вид по умолчанию (полная область)",
+        "frac.preset.wadaTriple": "Тройная точка Вады (граница 3 корней)",
+        "frac.preset.newtonBulbs": "Цепочка вторичных бутонов",
+        "frac.preset.newton4Sym": "Ось симметрии 4 корней",
+        "frac.preset.newton5Star": "Центральная пятиугольная звезда",
+        "frac.preset.newtonIsland": "Суперпритягивающий остров (0 ↔ 1) несходимости",
+        "frac.preset.newtonNonConvBorder": "Граница тёмного острова и бассейнов",
+        "frac.preset.novaMini": "Мини-Мандельброт на границе бассейнов",
+        "frac.preset.novaJuliaClassic": "Возмущённое множество Жюлиа (c = 0.25)",
+        "frac.preset.magnetPhase": "Ферромагнитный ↔ парамагнитный переход",
+        "frac.preset.magnetJuliaClassic": "Динамическая магнитная граница",
+        "frac.preset.cayleySaddle": "Седловая критическая точка (z = 1)",
+        "frac.preset.halleyWada": "Гладкие границы 3-го порядка",
+        "frac.preset.seahorse": "Долина морских коньков",
+        "frac.preset.minibrot": "Остров Миниброт на вещественной антенне",
+        "frac.preset.spiral": "Двойная спираль",
+        "frac.preset.douady": "Кролик Дуади (c = −0.123 + 0.745i)",
+        "frac.preset.dendrite": "Дендрит (c = i)",
+        "frac.preset.sanmarco": "Дракон Сан-Марко (c = −0.75)",
+        "frac.preset.shipHull": "Главный корпус и мачты",
+        "frac.preset.shipMini": "Носовые мини-корабли (Армада)",
+        "frac.preset.tricornHorns": "Рога Мандельбара и граница",
+        "frac.preset.multibrot3Sym": "Тройная симметрия (z³ + c)",
+        "frac.preset.julia3Classic": "Трёхлопастное кубическое Жюлиа",
+        "frac.preset.phoenixParam": "Пространство параметров с памятью",
+        "frac.preset.phoenixClassic": "Классическая двусторонняя симметрия (c = 0.5667 − 0.5i)",
+        "frac.preset.celticHeart": "Кельтское сердце и нити",
+        "frac.preset.lyapABSwallow": "Ласточки устойчивости (AB)",
+        "frac.preset.lyapSwallow": "Ласточки устойчивости (AABB)",
+        "frac.preset.lyapABBB": "Хаотические нити (ABBB)",
+        "frac.preset.zirconCore": "Ядро Zircon Zity (Маркус и Хесс)",
+        "frac.preset.zirconCrystal": "Граница кристалл–хаос",
+
+
+
+
+
+
+
+
+
+
+
+
         "frac.legJuliaInterior": "Внутри: ограниченная орбита",
         "frac.legJuliaEscape": "Цвета: время убегания / бассейн",
         "frac.legOrbitGuide": "Орбита: старт ● → путь --- → финиш ●",
@@ -1358,19 +1513,50 @@ export const translations = {
     },
     bg: {
         "frac.presetLabel": "Забележителни области (Пресети)",
-        "frac.presetPlaceholder": "— Изберете област —",
-        "frac.preset.seahorse": "Манделброт: Долината на морските кончета",
-        "frac.preset.minibrot": "Манделброт: Остров Миниброт",
-        "frac.preset.spiral": "Манделброт: Двойна спирала",
-        "frac.preset.douady": "Жулиа: Заекът на Дуади",
-        "frac.preset.dendrite": "Жулиа: Дендрит (c = i)",
-        "frac.preset.sanmarco": "Жулиа: Драконът на Сан Марко",
-        "frac.preset.newtonIsland": "Нютон z³−2z+2: Суперпривличащ остров (0 ↔ 1)",
-        "frac.preset.novaMini": "Nova: Граничен мини-Манделброт",
-        "frac.preset.magnetPhase": "Magnet I: Феромагнитен преход",
-        "frac.preset.phoenixClassic": "Phoenix: Класическа симетрия",
-        "frac.preset.zirconCore": "Ляпунов: Ядро Zircon Zity",
-        "frac.preset.lyapSwallow": "Ляпунов (AABB): Лястовици на устойчивост",
+        "frac.presetPlaceholder": "Изглед по подразбиране (пълен домейн)",
+        "frac.preset.wadaTriple": "Тройна точка на Вада (граница на 3 корена)",
+        "frac.preset.newtonBulbs": "Верига от вторични луковици",
+        "frac.preset.newton4Sym": "Ос на симетрия на 4 корена",
+        "frac.preset.newton5Star": "Централна петоъгълна звезда",
+        "frac.preset.newtonIsland": "Суперпривличащ остров (0 ↔ 1) на несходимост",
+        "frac.preset.newtonNonConvBorder": "Граница между тъмния остров и басейните",
+        "frac.preset.novaMini": "Мини-Манделброт на границата",
+        "frac.preset.novaJuliaClassic": "Смутено множество на Жулиа (c = 0.25)",
+        "frac.preset.magnetPhase": "Феромагнитен ↔ парамагнитен преход",
+        "frac.preset.magnetJuliaClassic": "Динамична магнитна граница",
+        "frac.preset.cayleySaddle": "Седлова критична точка (z = 1)",
+        "frac.preset.halleyWada": "Гладки граници от 3-ти ред",
+        "frac.preset.seahorse": "Долината на морските кончета",
+        "frac.preset.minibrot": "Остров Миниброт на реалната антена",
+        "frac.preset.spiral": "Двойна спирала",
+        "frac.preset.douady": "Заекът на Дуади (c = −0.123 + 0.745i)",
+        "frac.preset.dendrite": "Дендрит (c = i)",
+        "frac.preset.sanmarco": "Драконът на Сан Марко (c = −0.75)",
+        "frac.preset.shipHull": "Главен корпус и мачти",
+        "frac.preset.shipMini": "Носови мини-кораби (Армада)",
+        "frac.preset.tricornHorns": "Рогове на Манделбар и граница",
+        "frac.preset.multibrot3Sym": "Тройна симетрия (z³ + c)",
+        "frac.preset.julia3Classic": "Триделно кубично Жулиа",
+        "frac.preset.phoenixParam": "Пространство на параметрите с памет",
+        "frac.preset.phoenixClassic": "Класическа двустранна симетрия (c = 0.5667 − 0.5i)",
+        "frac.preset.celticHeart": "Келтско сърце и нишки",
+        "frac.preset.lyapABSwallow": "Лястовици на устойчивост (AB)",
+        "frac.preset.lyapSwallow": "Лястовици на устойчивост (AABB)",
+        "frac.preset.lyapABBB": "Хаотични нишки (ABBB)",
+        "frac.preset.zirconCore": "Ядро Zircon Zity (Маркус и Хес)",
+        "frac.preset.zirconCrystal": "Граница кристал–хаос",
+
+
+
+
+
+
+
+
+
+
+
+
         "frac.legJuliaInterior": "Вътрешност: ограничена орбита",
         "frac.legJuliaEscape": "Цветове: време на бягство / басейн",
         "frac.legOrbitGuide": "Орбита: начало ● → път --- → край ●",
@@ -1629,19 +1815,50 @@ export const translations = {
     },
     uk: {
         "frac.presetLabel": "Визначні області (Пресети)",
-        "frac.presetPlaceholder": "— Обрати область —",
-        "frac.preset.seahorse": "Мандельброт: Долина морських коників",
-        "frac.preset.minibrot": "Мандельброт: Острів Мініброт",
-        "frac.preset.spiral": "Мандельброт: Подвійна спіраль",
-        "frac.preset.douady": "Жуліа: Кролик Дуаді",
-        "frac.preset.dendrite": "Жуліа: Дендрит (c = i)",
-        "frac.preset.sanmarco": "Жуліа: Дракон Сан-Марко",
-        "frac.preset.newtonIsland": "Ньютон z³−2z+2: Надпритягувальний острів (0 ↔ 1)",
-        "frac.preset.novaMini": "Nova: Межовий міні-Мандельброт",
-        "frac.preset.magnetPhase": "Magnet I: Феромагнітний перехід",
-        "frac.preset.phoenixClassic": "Phoenix: Класична симетрія",
-        "frac.preset.zirconCore": "Ляпунов: Ядро Zircon Zity",
-        "frac.preset.lyapSwallow": "Ляпунов (AABB): Ластівки стійкості",
+        "frac.presetPlaceholder": "Вигляд за замовчуванням (повна область)",
+        "frac.preset.wadaTriple": "Потрійна точка Вади (межа 3 коренів)",
+        "frac.preset.newtonBulbs": "Ланцюг вторинних бутонів",
+        "frac.preset.newton4Sym": "Вісь симетрії 4 коренів",
+        "frac.preset.newton5Star": "Центральна п’ятикутна зірка",
+        "frac.preset.newtonIsland": "Суперпритягальний острів (0 ↔ 1) незбіжності",
+        "frac.preset.newtonNonConvBorder": "Межа між темним островом і басейнами",
+        "frac.preset.novaMini": "Міні-Мандельброт на межі басейнів",
+        "frac.preset.novaJuliaClassic": "Збурена множина Жуліа (c = 0.25)",
+        "frac.preset.magnetPhase": "Феромагнітний ↔ парамагнітний перехід",
+        "frac.preset.magnetJuliaClassic": "Динамічна магнітна межа",
+        "frac.preset.cayleySaddle": "Сідлова критична точка (z = 1)",
+        "frac.preset.halleyWada": "Гладкі межі 3-го порядку",
+        "frac.preset.seahorse": "Долина морських коників",
+        "frac.preset.minibrot": "Острів Мініброт на дійсній антені",
+        "frac.preset.spiral": "Подвійна спіраль",
+        "frac.preset.douady": "Кролик Дуаді (c = −0.123 + 0.745i)",
+        "frac.preset.dendrite": "Дендрит (c = i)",
+        "frac.preset.sanmarco": "Дракон Сан-Марко (c = −0.75)",
+        "frac.preset.shipHull": "Головний корпус і щогли",
+        "frac.preset.shipMini": "Носові міні-кораблі (Армада)",
+        "frac.preset.tricornHorns": "Роги Мандельбара та межа",
+        "frac.preset.multibrot3Sym": "Потрійна симетрія (z³ + c)",
+        "frac.preset.julia3Classic": "Трилопатеве кубічне Жуліа",
+        "frac.preset.phoenixParam": "Простір параметрів із пам’яттю",
+        "frac.preset.phoenixClassic": "Класична двобічна симетрія (c = 0.5667 − 0.5i)",
+        "frac.preset.celticHeart": "Кельтське серце та нитки",
+        "frac.preset.lyapABSwallow": "Ластівки стійкості (AB)",
+        "frac.preset.lyapSwallow": "Ластівки стійкості (AABB)",
+        "frac.preset.lyapABBB": "Хаотичні нитки (ABBB)",
+        "frac.preset.zirconCore": "Ядро Zircon Zity (Маркус і Гесс)",
+        "frac.preset.zirconCrystal": "Межа кристал–хаос",
+
+
+
+
+
+
+
+
+
+
+
+
         "frac.legJuliaInterior": "Всередині: обмежена орбіта",
         "frac.legJuliaEscape": "Кольори: час втечі / басейн",
         "frac.legOrbitGuide": "Орбіта: старт ● → шлях --- → фініш ●",
@@ -1900,19 +2117,50 @@ export const translations = {
     },
     de: {
         "frac.presetLabel": "Bemerkenswerte Regionen (Presets)",
-        "frac.presetPlaceholder": "— Region auswählen —",
-        "frac.preset.seahorse": "Mandelbrot: Seepferdchen-Tal",
-        "frac.preset.minibrot": "Mandelbrot: Minibrot-Insel",
-        "frac.preset.spiral": "Mandelbrot: Doppelspirale",
-        "frac.preset.douady": "Julia: Douady-Kaninchen",
-        "frac.preset.dendrite": "Julia: Dendrit (c = i)",
-        "frac.preset.sanmarco": "Julia: San-Marco-Drache",
-        "frac.preset.newtonIsland": "Newton z³−2z+2: Superattraktive Insel (0 ↔ 1)",
-        "frac.preset.novaMini": "Nova: Grenz-Minibrot",
-        "frac.preset.magnetPhase": "Magnet I: Ferromagnetischer Übergang",
-        "frac.preset.phoenixClassic": "Phoenix: Klassische Symmetrie",
-        "frac.preset.zirconCore": "Lyapunov: Zircon-Zity-Kern",
-        "frac.preset.lyapSwallow": "Lyapunov (AABB): Stabilitätsschwalben",
+        "frac.presetPlaceholder": "Standardansicht (Gesamter Bereich)",
+        "frac.preset.wadaTriple": "Wada-Tripelpunkt (Grenze aller 3 Wurzeln)",
+        "frac.preset.newtonBulbs": "Sekundäre Knospenkette",
+        "frac.preset.newton4Sym": "Symmetrieachse der 4 Wurzeln",
+        "frac.preset.newton5Star": "Zentraler Fünfeckstern",
+        "frac.preset.newtonIsland": "Superanziehende Insel (0 ↔ 1) der Nichtkonvergenz",
+        "frac.preset.newtonNonConvBorder": "Grenze zwischen dunkler Insel und Becken",
+        "frac.preset.novaMini": "Grenz-Mini-Mandelbrot",
+        "frac.preset.novaJuliaClassic": "Gestörte Julia-Menge (c = 0.25)",
+        "frac.preset.magnetPhase": "Ferromagnetischer ↔ Paramagnetischer Übergang",
+        "frac.preset.magnetJuliaClassic": "Dynamische Magnetgrenze",
+        "frac.preset.cayleySaddle": "Sattel-kritischer Punkt (z = 1)",
+        "frac.preset.halleyWada": "Glatte Grenzen 3. Ordnung",
+        "frac.preset.seahorse": "Seepferdchen-Tal",
+        "frac.preset.minibrot": "Minibrot-Insel auf der reellen Antenne",
+        "frac.preset.spiral": "Doppelspirale",
+        "frac.preset.douady": "Douady-Kaninchen (c = −0.123 + 0.745i)",
+        "frac.preset.dendrite": "Dendrit (c = i)",
+        "frac.preset.sanmarco": "San-Marco-Drache (c = −0.75)",
+        "frac.preset.shipHull": "Hauptrumpf & Masten",
+        "frac.preset.shipMini": "Bug-Minischiffe (Armada)",
+        "frac.preset.tricornHorns": "Mandelbar-Hörner & Grenze",
+        "frac.preset.multibrot3Sym": "Dreizählige Symmetrie (z³ + c)",
+        "frac.preset.julia3Classic": "Dreilappige kubische Julia-Menge",
+        "frac.preset.phoenixParam": "Parameterraum mit Gedächtnis",
+        "frac.preset.phoenixClassic": "Klassische Bilateralsymmetrie (c = 0.5667 − 0.5i)",
+        "frac.preset.celticHeart": "Keltisches Herz & Filamente",
+        "frac.preset.lyapABSwallow": "Stabilitätsschwalben (AB)",
+        "frac.preset.lyapSwallow": "Stabilitätsschwalben (AABB)",
+        "frac.preset.lyapABBB": "Chaotische Filamente (ABBB)",
+        "frac.preset.zirconCore": "Zircon-Zity-Kern (Markus & Hess)",
+        "frac.preset.zirconCrystal": "Kristall-Chaos-Grenze",
+
+
+
+
+
+
+
+
+
+
+
+
         "frac.legJuliaInterior": "Inneres: beschränkte Bahn",
         "frac.legJuliaEscape": "Farben: Fluchtzeit / Becken",
         "frac.legOrbitGuide": "Orbit: Start ● → Pfad --- → Ende ●",
@@ -2171,19 +2419,50 @@ export const translations = {
     },
     it: {
         "frac.presetLabel": "Regioni Notevoli (Preset)",
-        "frac.presetPlaceholder": "— Seleziona regione notevole —",
-        "frac.preset.seahorse": "Mandelbrot: Valle dei Cavallucci Marini",
-        "frac.preset.minibrot": "Mandelbrot: Isola Minibrot",
-        "frac.preset.spiral": "Mandelbrot: Doppia Spirale",
-        "frac.preset.douady": "Julia: Coniglio di Douady",
-        "frac.preset.dendrite": "Julia: Dendrite (c = i)",
-        "frac.preset.sanmarco": "Julia: Drago di San Marco",
-        "frac.preset.newtonIsland": "Newton z³−2z+2: Isola Superattrattrice (0 ↔ 1)",
-        "frac.preset.novaMini": "Nova: Mini-Mandelbrot di Frontiera",
-        "frac.preset.magnetPhase": "Magnet I: Transizione Ferromagnetica",
-        "frac.preset.phoenixClassic": "Phoenix: Simmetria Bilaterale Classica",
-        "frac.preset.zirconCore": "Lyapunov: Nucleo Zircon Zity",
-        "frac.preset.lyapSwallow": "Lyapunov (AABB): Rondini di Stabilità",
+        "frac.presetPlaceholder": "Vista Predefinita (Dominio Completo)",
+        "frac.preset.wadaTriple": "Punto Triplo di Wada (Frontiera delle 3 Radici)",
+        "frac.preset.newtonBulbs": "Catena di Bulbi Secondari",
+        "frac.preset.newton4Sym": "Asse di Simmetria delle 4 Radici",
+        "frac.preset.newton5Star": "Stella Pentagonale Centrale",
+        "frac.preset.newtonIsland": "Isola Superattrattiva (0 ↔ 1) di Non-Convergenza",
+        "frac.preset.newtonNonConvBorder": "Confine tra Isola Scura e Bacini",
+        "frac.preset.novaMini": "Mini-Mandelbrot di Frontiera",
+        "frac.preset.novaJuliaClassic": "Insieme di Julia Perturbato (c = 0.25)",
+        "frac.preset.magnetPhase": "Transizione Ferromagnetica ↔ Paramagnetica",
+        "frac.preset.magnetJuliaClassic": "Frontiera Magnetica Dinamica",
+        "frac.preset.cayleySaddle": "Punto Critico a Sella (z = 1)",
+        "frac.preset.halleyWada": "Frontiere Lisce del 3° Ordine",
+        "frac.preset.seahorse": "Valle dei Cavallucci Marini",
+        "frac.preset.minibrot": "Isola Minibrot sull’Antenna Reale",
+        "frac.preset.spiral": "Doppia Spirale",
+        "frac.preset.douady": "Coniglio di Douady (c = −0.123 + 0.745i)",
+        "frac.preset.dendrite": "Dendrite (c = i)",
+        "frac.preset.sanmarco": "Drago di San Marco (c = −0.75)",
+        "frac.preset.shipHull": "Scafo Principale e Alberi",
+        "frac.preset.shipMini": "Mini-Navi di Prua (Armada)",
+        "frac.preset.tricornHorns": "Corna di Mandelbar e Frontiera",
+        "frac.preset.multibrot3Sym": "Simmetria Tripla (z³ + c)",
+        "frac.preset.julia3Classic": "Julia Cubico Trilobato",
+        "frac.preset.phoenixParam": "Spazio dei Parametri con Memoria",
+        "frac.preset.phoenixClassic": "Simmetria Bilaterale Classica (c = 0.5667 − 0.5i)",
+        "frac.preset.celticHeart": "Cuore Celtico e Filamenti",
+        "frac.preset.lyapABSwallow": "Rondini di Stabilità (AB)",
+        "frac.preset.lyapSwallow": "Rondini di Stabilità (AABB)",
+        "frac.preset.lyapABBB": "Filamenti Caotici (ABBB)",
+        "frac.preset.zirconCore": "Nucleo Zircon Zity (Markus & Hess)",
+        "frac.preset.zirconCrystal": "Frontiera Cristallo-Caos",
+
+
+
+
+
+
+
+
+
+
+
+
         "frac.legJuliaInterior": "Interno: orbita limitata",
         "frac.legJuliaEscape": "Colori: tempo di fuga / bacino",
         "frac.legOrbitGuide": "Orbita: inizio ● → percorso --- → fine ●",
@@ -2442,19 +2721,50 @@ export const translations = {
     },
     ja: {
         "frac.presetLabel": "注目領域（プリセット）",
-        "frac.presetPlaceholder": "— 注目領域を選択 —",
-        "frac.preset.seahorse": "マンデルブロ：タツノオトシゴの谷",
-        "frac.preset.minibrot": "マンデルブロ：ミニブロ島",
-        "frac.preset.spiral": "マンデルブロ：二重らせん",
-        "frac.preset.douady": "ジュリア：ドゥアディのウサギ",
-        "frac.preset.dendrite": "ジュリア：デンドライト (c = i)",
-        "frac.preset.sanmarco": "ジュリア：サン・マルコの竜",
-        "frac.preset.newtonIsland": "ニュートン z³−2z+2：超吸引島 (0 ↔ 1)",
-        "frac.preset.novaMini": "Nova：境界ミニマンデルブロ",
-        "frac.preset.magnetPhase": "Magnet I：強磁性相転移境界",
-        "frac.preset.phoenixClassic": "Phoenix：古典的左右対称構造",
-        "frac.preset.zirconCore": "リアプノフ：Zircon Zity 核心部",
-        "frac.preset.lyapSwallow": "リアプノフ (AABB)：安定性のツバメ構造",
+        "frac.presetPlaceholder": "標準表示（全領域）",
+        "frac.preset.wadaTriple": "和田の三重点（3根の境界）",
+        "frac.preset.newtonBulbs": "二次球根の連鎖",
+        "frac.preset.newton4Sym": "4根の対称軸",
+        "frac.preset.newton5Star": "中心の五角星形",
+        "frac.preset.newtonIsland": "非収束の超吸引島 (0 ↔ 1)",
+        "frac.preset.newtonNonConvBorder": "暗黒島と吸引領域の境界",
+        "frac.preset.novaMini": "境界のミニ・マンデルブロ",
+        "frac.preset.novaJuliaClassic": "摂動ジュリア集合 (c = 0.25)",
+        "frac.preset.magnetPhase": "強磁性 ↔ 常磁性の相転移境界",
+        "frac.preset.magnetJuliaClassic": "動的磁気境界",
+        "frac.preset.cayleySaddle": "鞍型臨界点 (z = 1)",
+        "frac.preset.halleyWada": "滑らかな3次収束境界",
+        "frac.preset.seahorse": "タツノオトシゴの谷",
+        "frac.preset.minibrot": "実軸アンテナ上のミニブロット島",
+        "frac.preset.spiral": "二重螺旋",
+        "frac.preset.douady": "ドゥアディのウサギ (c = −0.123 + 0.745i)",
+        "frac.preset.dendrite": "デンドライト (c = i)",
+        "frac.preset.sanmarco": "サン・マルコの竜 (c = −0.75)",
+        "frac.preset.shipHull": "主船体とマスト",
+        "frac.preset.shipMini": "船首のミニシップ艦隊",
+        "frac.preset.tricornHorns": "マンデルバーの角と境界",
+        "frac.preset.multibrot3Sym": "3回対称性 (z³ + c)",
+        "frac.preset.julia3Classic": "三葉3次ジュリア集合",
+        "frac.preset.phoenixParam": "記憶項付きパラメータ空間",
+        "frac.preset.phoenixClassic": "古典的左右対称 (c = 0.5667 − 0.5i)",
+        "frac.preset.celticHeart": "ケルトの心臓とフィラメント",
+        "frac.preset.lyapABSwallow": "安定性のツバメ構造 (AB)",
+        "frac.preset.lyapSwallow": "安定性のツバメ構造 (AABB)",
+        "frac.preset.lyapABBB": "カオス・フィラメント (ABBB)",
+        "frac.preset.zirconCore": "ジルコン・シティ中心部 (Markus & Hess)",
+        "frac.preset.zirconCrystal": "結晶・カオス境界",
+
+
+
+
+
+
+
+
+
+
+
+
         "frac.legJuliaInterior": "内部：有界軌道",
         "frac.legJuliaEscape": "色：脱出時間・吸引領域",
         "frac.legOrbitGuide": "軌道：始点 ● → 経路 --- → 終点 ●",
@@ -2713,19 +3023,50 @@ export const translations = {
     },
     zh: {
         "frac.presetLabel": "经典区域（预设）",
-        "frac.presetPlaceholder": "— 选择经典区域 —",
-        "frac.preset.seahorse": "曼德博：海马谷 (Seahorse Valley)",
-        "frac.preset.minibrot": "曼德博：迷你曼德博岛 (Minibrot)",
-        "frac.preset.spiral": "曼德博：双螺旋结构",
-        "frac.preset.douady": "朱利亚：杜阿迪兔子 (Douady Rabbit)",
-        "frac.preset.dendrite": "朱利亚：树枝状分形 (c = i)",
-        "frac.preset.sanmarco": "朱利亚：圣马可龙",
-        "frac.preset.newtonIsland": "牛顿 z³−2z+2：超吸引岛 (0 ↔ 1)",
-        "frac.preset.novaMini": "Nova：边界迷你曼德博",
-        "frac.preset.magnetPhase": "Magnet I：铁磁相变边界",
-        "frac.preset.phoenixClassic": "Phoenix：经典双侧对称结构",
-        "frac.preset.zirconCore": "李雅普诺夫：Zircon Zity 核心建筑区",
-        "frac.preset.lyapSwallow": "李雅普诺夫 (AABB)：稳定性燕子结构",
+        "frac.presetPlaceholder": "默认视图（完整定义域）",
+        "frac.preset.wadaTriple": "和田三重点（三根公共边界）",
+        "frac.preset.newtonBulbs": "次级球泡链",
+        "frac.preset.newton4Sym": "四根对称轴",
+        "frac.preset.newton5Star": "中心五角星结构",
+        "frac.preset.newtonIsland": "不收敛超吸引岛 (0 ↔ 1)",
+        "frac.preset.newtonNonConvBorder": "暗岛与吸引盆边界",
+        "frac.preset.novaMini": "边界迷你曼德博集合",
+        "frac.preset.novaJuliaClassic": "微扰朱利亚集合 (c = 0.25)",
+        "frac.preset.magnetPhase": "铁磁 ↔ 顺磁相变边界",
+        "frac.preset.magnetJuliaClassic": "动态磁相边界",
+        "frac.preset.cayleySaddle": "鞍型临界点 (z = 1)",
+        "frac.preset.halleyWada": "光滑三阶收敛边界",
+        "frac.preset.seahorse": "海马谷",
+        "frac.preset.minibrot": "实轴天线上的迷你曼德博岛",
+        "frac.preset.spiral": "双螺旋",
+        "frac.preset.douady": "杜阿迪兔子 (c = −0.123 + 0.745i)",
+        "frac.preset.dendrite": "树枝晶 (c = i)",
+        "frac.preset.sanmarco": "圣马可之龙 (c = −0.75)",
+        "frac.preset.shipHull": "主船体与桅杆",
+        "frac.preset.shipMini": "船首迷你舰队",
+        "frac.preset.tricornHorns": "曼德巴角与边界",
+        "frac.preset.multibrot3Sym": "三重对称性 (z³ + c)",
+        "frac.preset.julia3Classic": "三叶三次朱利亚集合",
+        "frac.preset.phoenixParam": "带记忆项的参数空间",
+        "frac.preset.phoenixClassic": "经典双侧对称 (c = 0.5667 − 0.5i)",
+        "frac.preset.celticHeart": "凯尔特之心与细丝",
+        "frac.preset.lyapABSwallow": "稳定性燕子结构 (AB)",
+        "frac.preset.lyapSwallow": "稳定性燕子结构 (AABB)",
+        "frac.preset.lyapABBB": "混沌细丝 (ABBB)",
+        "frac.preset.zirconCore": "锆石之城核心 (Markus & Hess)",
+        "frac.preset.zirconCrystal": "晶体-混沌边界",
+
+
+
+
+
+
+
+
+
+
+
+
         "frac.legJuliaInterior": "内部：有界轨道",
         "frac.legJuliaEscape": "颜色：逃逸时间 / 吸引盆",
         "frac.legOrbitGuide": "轨道：起点 ● → 路径 --- → 终点 ●",
