@@ -37,6 +37,63 @@ export const FRACTAL_MODELS = [
         defaultZ0: { x: 0.45, y: 0.75 }
     },
     {
+        id: 'newton_nonconv',
+        category: 'basin',
+        nameKey: 'frac.model.newtonNonConv.name',
+        descKey: 'frac.model.newtonNonConv.desc',
+        formulaText: 'zₙ₊₁ = (2zₙ³ − 2) / (3zₙ² − 2)   [p(z) = z³ − 2z + 2]',
+        bounds: { xMin: -2.2, xMax: 2.2, yMin: -1.65, yMax: 1.65 },
+        hasParamC: false,
+        defaultC: { cx: 0.0, cy: 0.0 },
+        defaultZ0: { x: 0.02, y: 0.02 }
+    },
+    {
+        id: 'nova',
+        category: 'rational',
+        nameKey: 'frac.model.nova.name',
+        descKey: 'frac.model.nova.desc',
+        formulaText: 'zₙ₊₁ = zₙ − (zₙ³ − 1)/(3zₙ²) + c,   z₀ = 1',
+        bounds: { xMin: -1.8, xMax: 1.8, yMin: -1.35, yMax: 1.35 },
+        hasParamC: false,
+        coupledJuliaId: 'nova_julia',
+        defaultC: { cx: 0.35, cy: 0.25 },
+        defaultZ0: { x: 1.0, y: 0.0 }
+    },
+    {
+        id: 'nova_julia',
+        category: 'rational',
+        nameKey: 'frac.model.novaJulia.name',
+        descKey: 'frac.model.novaJulia.desc',
+        formulaText: 'zₙ₊₁ = zₙ − (zₙ³ − 1)/(3zₙ²) + c   (c ∈ ℂ fixo)',
+        bounds: { xMin: -1.8, xMax: 1.8, yMin: -1.35, yMax: 1.35 },
+        hasParamC: true,
+        defaultC: { cx: 0.35, cy: 0.25 },
+        defaultZ0: { x: 0.4, y: 0.6 }
+    },
+    {
+        id: 'magnet1',
+        category: 'rational',
+        nameKey: 'frac.model.magnet1.name',
+        descKey: 'frac.model.magnet1.desc',
+        formulaText: 'zₙ₊₁ = [(zₙ² + c − 1) / (2zₙ + c − 2)]²,   z₀ = 0',
+        bounds: { xMin: -1.5, xMax: 3.2, yMin: -1.85, yMax: 1.85 },
+        hasParamC: false,
+        coupledJuliaId: 'magnet1_julia',
+        defaultC: { cx: 1.65, cy: 0.45 },
+        defaultZ0: { x: 0.0, y: 0.0 }
+    },
+    {
+        id: 'magnet1_julia',
+        category: 'rational',
+        nameKey: 'frac.model.magnet1Julia.name',
+        descKey: 'frac.model.magnet1Julia.desc',
+        formulaText: 'zₙ₊₁ = [(zₙ² + c − 1) / (2zₙ + c − 2)]²   (c ∈ ℂ fixo)',
+        bounds: { xMin: -2.2, xMax: 2.2, yMin: -1.7, yMax: 1.7 },
+        hasParamC: true,
+        defaultC: { cx: 1.65, cy: 0.45 },
+        defaultZ0: { x: 0.2, y: 0.3 }
+    },
+    {
         id: 'newton_cayley',
         category: 'basin',
         nameKey: 'frac.model.cayley.name',
@@ -174,6 +231,12 @@ function buildRootsOfUnity(n) {
 const ROOTS_3 = buildRootsOfUnity(3);
 const ROOTS_4 = buildRootsOfUnity(4);
 const ROOTS_5 = buildRootsOfUnity(5);
+// Raízes de p(z) = z³ - 2z + 2 = 0: r1 ≈ -1.76929235, r2,3 ≈ 0.88464618 ± 0.58974281i
+const ROOTS_NONCONV = new Float64Array([
+    -1.7692923542386314, 0.0,
+     0.8846461771193157, 0.5897428050222055,
+     0.8846461771193157, -0.5897428050222055
+]);
 
 function packRGBA(r, g, b) {
     return (255 << 24) | (b << 16) | (g << 8) | r;
@@ -218,12 +281,15 @@ const PALETTE_LUTS = {
 // Usado apenas para traçar a órbita discreta de 60 passos ao clicar
 export function traceComplexOrbit(modelId, z0x, z0y, cx, cy, maxSteps = 60) {
     const pts = [{ x: z0x, y: z0y }];
-    const isPlaneParam = (modelId === 'mandelbrot' || modelId === 'burning_ship' || modelId === 'tricorn');
+    const isPlaneParam = (
+        modelId === 'mandelbrot' || modelId === 'burning_ship' || modelId === 'tricorn' ||
+        modelId === 'multibrot3' || modelId === 'celtic' || modelId === 'nova' || modelId === 'magnet1'
+    );
     const effCx = isPlaneParam ? z0x : cx;
     const effCy = isPlaneParam ? z0y : cy;
-    let zx = isPlaneParam ? 0 : z0x;
-    let zy = isPlaneParam ? 0 : z0y;
-    if (isPlaneParam) pts[0] = { x: 0, y: 0 };
+    let zx = isPlaneParam ? (modelId === 'nova' ? 1.0 : 0.0) : z0x;
+    let zy = isPlaneParam ? 0.0 : z0y;
+    if (isPlaneParam) pts[0] = { x: zx, y: zy };
 
     for (let i = 0; i < maxSteps; i++) {
         let nx = NaN, ny = NaN;
@@ -281,6 +347,35 @@ export function traceComplexOrbit(modelId, z0x, z0y, cx, cy, maxSteps = 60) {
      } else if (modelId === 'celtic') {
          nx = Math.abs(zx * zx - zy * zy) + effCx;
          ny = 2 * zx * zy + effCy;
+     } else if (modelId === 'newton_nonconv') {
+         const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+         const z3x = z2x * zx - z2y * zy, z3y = z2x * zy + z2y * zx;
+         const ar = 2 * z3x - 2, ai = 2 * z3y;
+         const br = 3 * z2x - 2, bi = 3 * z2y;
+         const d = br * br + bi * bi;
+         if (d > 1e-24) { nx = (ar * br + ai * bi) / d; ny = (ai * br - ar * bi) / d; }
+     } else if (modelId === 'nova' || modelId === 'nova_julia') {
+         const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+         const z3x = z2x * zx - z2y * zy, z3y = z2x * zy + z2y * zx;
+         const ar = 2 * z3x + 1, ai = 2 * z3y;
+         const br = 3 * z2x, bi = 3 * z2y;
+         const d = br * br + bi * bi;
+         if (d > 1e-24) {
+             nx = (ar * br + ai * bi) / d + effCx;
+             ny = (ai * br - ar * bi) / d + effCy;
+         }
+     } else if (modelId === 'magnet1' || modelId === 'magnet1_julia') {
+         const numX = (zx * zx - zy * zy) + effCx - 1.0;
+         const numY = 2.0 * zx * zy + effCy;
+         const denX = 2.0 * zx + effCx - 2.0;
+         const denY = 2.0 * zy + effCy;
+         const d = denX * denX + denY * denY;
+         if (d > 1e-24) {
+             const qx = (numX * denX + numY * denY) / d;
+             const qy = (numY * denX - numX * denY) / d;
+             nx = qx * qx - qy * qy;
+             ny = 2.0 * qx * qy;
+         }
      }
 
         if (!isFinite(nx) || !isFinite(ny) || (nx * nx + ny * ny) > 1e8) break;
@@ -307,9 +402,11 @@ export function renderFractalToImageData(ctx, width, height, modelId, bounds, pa
     const pcx = paramC.cx;
     const pcy = paramC.cy;
 
-    if (modelId === 'newton_z3' || modelId === 'halley_z3' || modelId === 'newton_z4' || modelId === 'newton_z5' || modelId === 'newton_cayley') {
+    if (modelId === 'newton_z3' || modelId === 'halley_z3' || modelId === 'newton_z4' || modelId === 'newton_z5' || modelId === 'newton_cayley' || modelId === 'newton_nonconv') {
         const fixedRoots = modelId === 'newton_z3' || modelId === 'halley_z3' ? ROOTS_3
-            : (modelId === 'newton_z4' ? ROOTS_4 : (modelId === 'newton_z5' ? ROOTS_5 : null));
+            : (modelId === 'newton_z4' ? ROOTS_4
+            : (modelId === 'newton_z5' ? ROOTS_5
+            : (modelId === 'newton_nonconv' ? ROOTS_NONCONV : null)));
         const numFixed = fixedRoots ? (fixedRoots.length >> 1) : 0;
         const dynRootsX = [];
         const dynRootsY = [];
@@ -358,6 +455,15 @@ export function renderFractalToImageData(ctx, width, height, modelId, bounds, pa
                         const z4x = z2x * z2x - z2y * z2y, z4y = 2 * z2x * z2y;
                         const z5x = z4x * zx - z4y * zy, z5y = z4x * zy + z4y * zx;
                         const ar = 4 * z5x + 1, ai = 4 * z5y, br = 5 * z4x, bi = 5 * z4y;
+                        const d = br * br + bi * bi;
+                        if (d < 1e-24) break;
+                        nx = (ar * br + ai * bi) / d;
+                        ny = (ai * br - ar * bi) / d;
+                    } else if (modelId === 'newton_nonconv') {
+                        const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+                        const z3x = z2x * zx - z2y * zy, z3y = z2x * zy + z2y * zx;
+                        const ar = 2 * z3x - 2, ai = 2 * z3y;
+                        const br = 3 * z2x - 2, bi = 3 * z2y;
                         const d = br * br + bi * bi;
                         if (d < 1e-24) break;
                         nx = (ar * br + ai * bi) / d;
@@ -425,6 +531,136 @@ export function renderFractalToImageData(ctx, width, height, modelId, bounds, pa
                         (base[1] * shade) | 0,
                         (base[2] * shade) | 0
                     );
+                }
+            }
+        }
+        ctx.putImageData(imgData, 0, 0);
+        return;
+    }
+
+    if (modelId === 'nova' || modelId === 'nova_julia') {
+        const isParam = (modelId === 'nova');
+        const basinSet = BASIN_PALETTES[paletteId] || BASIN_PALETTES.spectral;
+        let idx = 0;
+        for (let py = 0; py < height; py++) {
+            const wy = yMax - (py + 0.5) * dy;
+            for (let px = 0; px < width; px++, idx++) {
+                const wx = xMin + (px + 0.5) * dx;
+                let zx = isParam ? 1.0 : wx;
+                let zy = isParam ? 0.0 : wy;
+                const cx = isParam ? wx : pcx;
+                const cy = isParam ? wy : pcy;
+                let convIter = -1;
+
+                for (let iter = 0; iter < maxIter; iter++) {
+                    const z2x = zx * zx - zy * zy, z2y = 2.0 * zx * zy;
+                    const z3x = z2x * zx - z2y * zy, z3y = z2x * zy + z2y * zx;
+                    const ar = 2.0 * z3x + 1.0, ai = 2.0 * z3y;
+                    const br = 3.0 * z2x, bi = 3.0 * z2y;
+                    const d = br * br + bi * bi;
+                    if (d < 1e-20) break;
+                    const nx = (ar * br + ai * bi) / d + cx;
+                    const ny = (ai * br - ar * bi) / d + cy;
+                    const ddx = nx - zx, ddy = ny - zy;
+                    zx = nx;
+                    zy = ny;
+                    if (ddx * ddx + ddy * ddy < 1e-10) {
+                        convIter = iter;
+                        break;
+                    }
+                    if (zx * zx + zy * zy > 1e6) break;
+                }
+
+                if (convIter < 0 || !isFinite(zx) || !isFinite(zy)) {
+                    buf32[idx] = darkInterior;
+                } else {
+                    let rootIdx = 0;
+                    let bestD2 = 1e9;
+                    for (let k = 0; k < 3; k++) {
+                        const rx = zx - ROOTS_3[k * 2];
+                        const ry = zy - ROOTS_3[k * 2 + 1];
+                        const d2 = rx * rx + ry * ry;
+                        if (d2 < bestD2) {
+                            bestD2 = d2;
+                            rootIdx = k;
+                        }
+                    }
+                    const base = basinSet[rootIdx % basinSet.length];
+                    const shade = Math.max(0.22, Math.pow(0.88, convIter));
+                    buf32[idx] = packRGBA(
+                        (base[0] * shade) | 0,
+                        (base[1] * shade) | 0,
+                        (base[2] * shade) | 0
+                    );
+                }
+            }
+        }
+        ctx.putImageData(imgData, 0, 0);
+        return;
+    }
+
+    if (modelId === 'magnet1' || modelId === 'magnet1_julia') {
+        const isParam = (modelId === 'magnet1');
+        const basinSet = BASIN_PALETTES[paletteId] || BASIN_PALETTES.spectral;
+        const fixedAttrColor = basinSet[0];
+        let idx = 0;
+        for (let py = 0; py < height; py++) {
+            const wy = yMax - (py + 0.5) * dy;
+            for (let px = 0; px < width; px++, idx++) {
+                const wx = xMin + (px + 0.5) * dx;
+                let zx = isParam ? 0.0 : wx;
+                let zy = isParam ? 0.0 : wy;
+                const cx = isParam ? wx : pcx;
+                const cy = isParam ? wy : pcy;
+
+                let state = 0; // 0 = não convergiu, 1 = escapou para infinito, 2 = atraído por z = 1
+                let stopIter = maxIter;
+                let modSq = 0.0;
+
+                for (let iter = 0; iter < maxIter; iter++) {
+                    const numX = (zx * zx - zy * zy) + cx - 1.0;
+                    const numY = 2.0 * zx * zy + cy;
+                    const denX = 2.0 * zx + cx - 2.0;
+                    const denY = 2.0 * zy + cy;
+                    const d = denX * denX + denY * denY;
+                    if (d < 1e-20) {
+                        state = 1;
+                        stopIter = iter + 1;
+                        modSq = 1e6;
+                        break;
+                    }
+                    const qx = (numX * denX + numY * denY) / d;
+                    const qy = (numY * denX - numX * denY) / d;
+                    zx = qx * qx - qy * qy;
+                    zy = 2.0 * qx * qy;
+
+                    modSq = zx * zx + zy * zy;
+                    if (modSq > 100.0 || !isFinite(modSq)) {
+                        state = 1;
+                        stopIter = iter + 1;
+                        break;
+                    }
+                    const d1x = zx - 1.0;
+                    if (d1x * d1x + zy * zy < 1e-8) {
+                        state = 2;
+                        stopIter = iter + 1;
+                        break;
+                    }
+                }
+
+                if (state === 1) {
+                    const smooth = modSq > 1.0 ? Math.max(0.0, stopIter + 1.0 - Math.log(0.5 * Math.log(modSq)) * invLog2) : stopIter;
+                    const lutIdx = Math.min(LUT_SIZE - 1, Math.max(0, ((smooth * invMaxIter) * (LUT_SIZE - 1)) | 0));
+                    buf32[idx] = lut[lutIdx];
+                } else if (state === 2) {
+                    const shade = Math.max(0.18, 0.78 * Math.pow(0.93, stopIter));
+                    buf32[idx] = packRGBA(
+                        (fixedAttrColor[0] * shade) | 0,
+                        (fixedAttrColor[1] * shade) | 0,
+                        (fixedAttrColor[2] * shade) | 0
+                    );
+                } else {
+                    buf32[idx] = darkInterior;
                 }
             }
         }
