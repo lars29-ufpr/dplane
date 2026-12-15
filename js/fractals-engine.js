@@ -287,9 +287,8 @@ export function traceComplexOrbit(modelId, z0x, z0y, cx, cy, maxSteps = 60) {
     );
     const effCx = isPlaneParam ? z0x : cx;
     const effCy = isPlaneParam ? z0y : cy;
-    let zx = isPlaneParam ? (modelId === 'nova' ? 1.0 : 0.0) : z0x;
-    let zy = isPlaneParam ? 0.0 : z0y;
-    if (isPlaneParam) pts[0] = { x: zx, y: zy };
+    let zx = z0x;
+    let zy = z0y;
 
     for (let i = 0; i < maxSteps; i++) {
         let nx = NaN, ny = NaN;
