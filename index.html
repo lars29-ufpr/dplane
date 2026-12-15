@@ -478,6 +478,9 @@
     <div class="lobby-header">
       <h1 class="brand-title"><span style="color: var(--cyan-accent);">d</span>plane <span style="font-size:0.4em;vertical-align:middle;padding:2px 8px;border-radius:999px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.45);color:#38bdf8;font-weight:600;letter-spacing:0.04em;">v3.0</span></h1>
       <p class="brand-subtitle" data-i18n="home.lobbySubtitle">Ambiente computacional para análise e simulação de sistemas dinâmicos discretos.</p>
+      <button id="btn-install-pwa" type="button" style="display:none;margin-top:14px;padding:7px 16px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.45);color:#38bdf8;font-size:0.88rem;font-weight:600;cursor:pointer;align-items:center;gap:6px;transition:all 0.2s ease;" onmouseover="this.style.background='rgba(56,189,248,0.24)'" onmouseout="this.style.background='rgba(56,189,248,0.14)'">
+        <span aria-hidden="true">⬇</span> <span data-i18n="home.installApp">Instalar App (Offline)</span>
+      </button>
     </div>
 
     <div class="modules-grid">
@@ -807,5 +810,32 @@ if ("serviceWorker" in navigator && window.location.protocol.startsWith("http"))
   window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
 }
 </script>
+
+  <script>
+    (() => {
+      let deferredInstallPrompt = null;
+      const installBtn = document.getElementById('btn-install-pwa');
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        installBtn.style.display = 'inline-flex';
+      });
+
+      installBtn.addEventListener('click', async () => {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          installBtn.style.display = 'none';
+        }
+        deferredInstallPrompt = null;
+      });
+
+      window.addEventListener('appinstalled', () => {
+        installBtn.style.display = 'none';
+        deferredInstallPrompt = null;
+      });
+    })();
+  </script>
 </body>
 </html>
