@@ -1,7 +1,7 @@
 // js/app-fractals.js
-import { setLanguage, currentLang, translations } from './i18n.js?v=2.3.1';
-import { FRACTAL_MODELS, renderFractalToImageData, traceComplexOrbit, computeLyapunovSeries } from './fractals-engine.js?v=2.3.1';
-import { exportCanvasPNG, exportFractalSVG } from './export.js?v=2.3.1';
+import { setLanguage, currentLang, translations } from './i18n.js?v=2.3.2';
+import { FRACTAL_MODELS, renderFractalToImageData, traceComplexOrbit, computeLyapunovSeries } from './fractals-engine.js?v=2.3.2';
+import { exportCanvasPNG, exportFractalSVG } from './export.js?v=2.3.2';
 
 const NOTABLE_FRACTAL_PRESETS = [
     { id: 'seahorse', labelKey: 'frac.preset.seahorse', modelId: 'mandelbrot', bounds: { xMin: -0.768, xMax: -0.732, yMin: 0.088, yMax: 0.118 }, paramC: { cx: -0.750, cy: 0.103 }, maxIter: 220 },
@@ -287,6 +287,54 @@ class DPlaneFractalsApp {
             this.modelSelect.appendChild(grp);
         });
     }
+
+    populatePresets() {
+        if (!this.presetSelect) return;
+        const dict = translations[currentLang] || translations.pt;
+        const prevVal = this.presetSelect.value;
+        this.presetSelect.innerHTML = '';
+
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = dict['frac.presetPlaceholder'] || '— Select notable region —';
+        this.presetSelect.appendChild(placeholder);
+
+        NOTABLE_FRACTAL_PRESETS.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = dict[p.labelKey] || p.id;
+            this.presetSelect.appendChild(opt);
+        });
+
+        if (prevVal) this.presetSelect.value = prevVal;
+    }
+
+    applyPreset(presetId) {
+        const preset = NOTABLE_FRACTAL_PRESETS.find(p => p.id === presetId);
+        if (!preset) return;
+
+        if (this.currentModel.id !== preset.modelId) {
+            this.loadModel(preset.modelId);
+        }
+        if (this.presetSelect) this.presetSelect.value = preset.id;
+
+        if (preset.c) {
+            this.paramC = { ...preset.c };
+            this.syncCDisplay();
+        }
+        if (preset.maxIter && this.iterSlider) {
+            this.maxIter = preset.maxIter;
+            this.iterSlider.value = String(this.maxIter);
+            if (this.iterVal) this.iterVal.textContent = this.maxIter;
+        }
+        if (preset.bounds) {
+            const rect = this.canvas.getBoundingClientRect();
+            this.bounds = this.fitBoundsToAspect(preset.bounds, rect.width, rect.height);
+        }
+        this.orbitPoints = [];
+        this.renderAll(1.0);
+    }
+
 
     syncCDisplay() {
         const legJulia = document.getElementById('legend-mode-julia');
@@ -1013,7 +1061,7 @@ class DPlaneFractalsApp {
             const cores = navigator.hardwareConcurrency || 4;
             const poolSize = Math.min(12, Math.max(2, cores));
             for (let i = 0; i < poolSize; i++) {
-                const w = new Worker('./js/fractal-worker.js?v=2.3.1', { type: 'module' });
+                const w = new Worker('./js/fractal-worker.js?v=2.3.2', { type: 'module' });
                 w.onerror = () => {
                     this.useWorkers = false;
                 };
