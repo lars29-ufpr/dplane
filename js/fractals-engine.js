@@ -1,5 +1,5 @@
 // js/fractals-engine.js
-// Motor Otimizado de Dinâmica Complexa & Bacias de Atração Fractais (dplane v2.2)
+// Motor Otimizado de Dinâmica Complexa & Bacias de Atração Fractais (dplane v2.3)
 // Em homenagem à Profa. Dra. Elizabeth Wegner Karas (DMAT — UFPR)
 
 export const FRACTAL_MODELS = [
