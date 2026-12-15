@@ -7,7 +7,7 @@ import { compileCustom2D } from './custom-parser.js';
 import { calculateLyapunov2D, classifyLyapunov2D, findFixedPoints2D, detectPeriodicCycle2D } from './math-engine-2d.js';
 import { exportCanvasPNG, exportTimeSeries2DSVG, exportDenseCanvasSVG } from './export.js?v=2.3';
 import { Viewport, setupInteractions } from './viewports.js';
-import { PhasePlanePlot } from './phase-plane.js';
+import { PhasePlanePlot } from './phase-plane.js?v=3.0';
 import { TimeSeries2DPlot } from './time-series-2d.js';
 
 class DPlane2DApp {
@@ -645,7 +645,13 @@ class DPlane2DApp {
             this.currentModel.step,
             this.currentParams,
             this.orbits,
-            this.iterations
+            this.iterations,
+            {
+                id: this.currentModel.id,
+                isCustom: Boolean(this.currentModel.isCustom),
+                rawExprX: this.currentModel.rawExprX || '',
+                rawExprY: this.currentModel.rawExprY || ''
+            }
         );
 
         const tsMode = this.tsModeSelect ? this.tsModeSelect.value : 'both';

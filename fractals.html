@@ -7,6 +7,8 @@
     <link rel="icon" type="image/jpeg" href="assets/dplane.jpeg">
     <link rel="stylesheet" href="css/main.css?v=2.3.3">
     <link rel="stylesheet" href="[https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&display=swap](https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&display=swap)">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0b1329">
 </head>
 <body>
     <div id="mobile-rotate-overlay"><div class="rotate-icon">↻</div><div class="rotate-text" data-i18n="mobile.rotateMsg">Rotate your phone to landscape mode to view the dplane plots.</div></div>
@@ -207,5 +209,10 @@
         </div>
     </div>
 
+<script>
+if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+}
+</script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-# dplane v2.3 — Discrete Dynamical Systems Laboratory
+# dplane v3.0 — Discrete Dynamical Systems Laboratory
 
 [![Version](https://img.shields.io/badge/version-2.3-0ea5e9.svg)](https://github.com/lars29-ufpr/dplane)
 [![Languages](https://img.shields.io/badge/languages-11-10b981.svg)](#multilingual-support--suporte-multilíngue)
@@ -11,14 +11,14 @@
 
 ## Overview / Visão Geral
 
-**dplane v2.3** is an open-source, browser-based interactive laboratory for exploring **1D, 2D, and Complex-Plane discrete dynamical systems**, developed by **Prof. Dr. Luiz Antonio Ribeiro de Santana** (Department of Mathematics — DMAT, Federal University of Paraná — UFPR, Brazil) as part of the **suite-edo** educational software ecosystem alongside **dfieldX** and **pplaneX**.
+**dplane v3.0** is an open-source, browser-based interactive laboratory for exploring **1D, 2D, and Complex-Plane discrete dynamical systems**, developed by **Prof. Dr. Luiz Antonio Ribeiro de Santana** (Department of Mathematics — DMAT, Federal University of Paraná — UFPR, Brazil) as part of the **suite-edo** educational software ecosystem alongside **dfieldX** and **pplaneX**.
 
 ### Special Tribute / Homenagem Especial
 
 - **2D Module:** Conceived from an academic suggestion by **Prof. Dr. José Renato Ramos Barbosa** (DMAT — UFPR).
 - **Fractals & Attraction Basins Module:** Dedicated to **Prof. Dr. Elizabeth Wegner Karas** (DMAT — UFPR), renowned author in Numerical Methods, Optimization, and Fractals.
 
-### What's New in v2.3 / Novidades da v2.3
+### What's New in v3.0 / Novidades da v3.0
 
 - **Expanded Complex & Rational Dynamical Systems (`fractals.html`):**
   - **Non-Convergent Newton Basins ($z^3 - 2z + 2 = 0$):** Classic Fatou/Julia polynomial whose free critical point $z_0 = 0$ is trapped in the superattracting 2-cycle $0 \leftrightarrow 1$, revealing open dark islands of non-convergence alongside the three root basins.
@@ -33,7 +33,7 @@
   - **Dynamic Companion Legend:** Context-aware color and marker key for both the coupled Julia set $K(c)$ and the 1D Lyapunov orbit ($r_A$ vs. $r_B$ steps, order $\lambda < 0$ vs. chaos $\lambda > 0$).
   - **Notable Regions Selector (`Presets`):** One-click bookmarks for classic landmarks (*Seahorse Valley*, *Douady Rabbit*, *San Marco Dragon*, *Newton $0 \leftrightarrow 1$ Superattracting Island*, and *Zircon Zity Core*).
 
-### Previous Highlights (v2.2) / Destaques Anteriores
+### Previous Highlights (v3.0) / Destaques Anteriores
 
 - **Root-Finding Basins & Escape-Time Fractals:** Newton-Raphson ($z^3 - 1$, $z^4 - 1$, $z^5 - 1$, Cayley), Halley's method, Mandelbrot, Filled Julia, Burning Ship, Tricorn, Cubic Multibrot, and Celtic fractals with interactive orbit overlay, box-zoom (`Shift + drag`), and PNG/SVG vector export.
 - **1D & 2D Discrete Dynamical Systems:** Cobweb diagrams, bifurcation diagrams, phase planes, time series, and classic 1D maps (Logistic, Ricker, Tent, Sine, Gauss, and Arnold Circle Map).

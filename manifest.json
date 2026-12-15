@@ -1,0 +1,19 @@
+{
+  "name": "dplane — Discrete Dynamical Systems",
+  "short_name": "dplane",
+  "description": "Interactive 1D, 2D and Complex Discrete Dynamical Systems Simulator (DMAT - UFPR)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1329",
+  "theme_color": "#0b1329",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "assets/dplane.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

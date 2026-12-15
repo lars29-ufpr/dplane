@@ -8,7 +8,7 @@ import { compileCustom1D } from './custom-parser.js';
 import { Viewport, setupInteractions } from './viewports.js';
 import { CobwebPlot } from './cobweb-plot.js';
 import { TimeSeriesPlot } from './time-series.js';
-import { BifurcationPlot } from './bifurcation.js';
+import { BifurcationPlot } from './bifurcation.js?v=3.0';
 import { setLanguage, currentLang, translations } from './i18n.js?v=2.3';
 
 class DPlaneApp {
@@ -568,7 +568,8 @@ class DPlaneApp {
             paramToSweep,
             this.currentX0,
             2000,
-            200
+            200,
+            this.currentModel.formula
         );
     }
 

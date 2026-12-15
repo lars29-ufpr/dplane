@@ -262,8 +262,45 @@
     }
 
     @media (max-width: 860px) {
+      body {
+        overflow-y: auto;
+        overflow-x: hidden;
+        height: auto;
+        min-height: 100dvh;
+      }
+      #main-interface {
+        height: auto;
+        min-height: 100dvh;
+        padding: 58px 16px 24px;
+        gap: 20px;
+      }
+      #home-lang-select {
+        position: absolute;
+        top: 12px;
+        left: 16px;
+        padding: 5px 9px;
+        font-size: 0.82rem;
+      }
+      .brand-title {
+        font-size: 2.4rem;
+      }
+      .brand-subtitle {
+        font-size: 0.96rem;
+        margin-bottom: 12px;
+      }
       .modules-grid {
         grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .module-card {
+        padding: 22px 20px;
+      }
+      .about-card {
+        padding: 22px 18px;
+        margin: auto 0;
+      }
+      #orientation-warning, .orientation-warning, .rotate-banner {
+        display: none !important;
       }
     }
 
@@ -367,6 +404,8 @@
       outline: none;
     }
   </style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0b1329">
 </head>
 <body>
 
@@ -763,5 +802,10 @@
             }, 600);
         });
     </script>
+<script>
+if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+}
+</script>
 </body>
 </html>
