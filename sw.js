@@ -1,5 +1,5 @@
 // sw.js — dplane v3.0 Offline Service Worker
-const CACHE_NAME = 'dplane-v3.0.3';
+const CACHE_NAME = 'dplane-v3.0.4';
 
 const CORE_ASSETS = [
   './',
@@ -9,7 +9,7 @@ const CORE_ASSETS = [
   './fractals.html',
   './manifest.json',
   './css/main.css',
-  './assets/dplane.jpeg',
+  './assets/dplane.jpeg', './assets/icon-192.png', './assets/icon-512.png',
   './assets/DMAT.png',
   './assets/ufpr.jpg',
   './js/i18n.js',
