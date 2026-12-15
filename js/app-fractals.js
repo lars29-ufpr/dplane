@@ -1,7 +1,7 @@
 // js/app-fractals.js
-import { setLanguage, currentLang, translations } from './i18n.js?v=2.3';
-import { FRACTAL_MODELS, renderFractalToImageData, traceComplexOrbit, computeLyapunovSeries } from './fractals-engine.js?v=2.3';
-import { exportCanvasPNG, exportFractalSVG } from './export.js?v=2.3';
+import { setLanguage, currentLang, translations } from './i18n.js?v=2.3.1';
+import { FRACTAL_MODELS, renderFractalToImageData, traceComplexOrbit, computeLyapunovSeries } from './fractals-engine.js?v=2.3.1';
+import { exportCanvasPNG, exportFractalSVG } from './export.js?v=2.3.1';
 
 class DPlaneFractalsApp {
     constructor() {
