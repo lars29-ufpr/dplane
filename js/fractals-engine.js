@@ -181,6 +181,29 @@ export const FRACTAL_MODELS = [
      defaultC: { cx: 0.42, cy: 0.52 },
      defaultZ0: { x: 0.12, y: 0.18 }
  },
+    {
+        id: 'phoenix',
+        category: 'escape',
+        nameKey: 'frac.model.phoenix.name',
+        descKey: 'frac.model.phoenix.desc',
+        formulaText: 'zₙ₊₁ = zₙ² + cₓ + cᵧ·zₙ₋₁,   z₀ = z₋₁ = 0',
+        bounds: { xMin: -2.1, xMax: 1.3, yMin: -1.35, yMax: 1.35 },
+        hasParamC: false,
+        coupledJuliaId: 'phoenix_julia',
+        defaultC: { cx: 0.5667, cy: -0.500 },
+        defaultZ0: { x: 0.0, y: 0.0 }
+    },
+    {
+        id: 'phoenix_julia',
+        category: 'escape',
+        nameKey: 'frac.model.phoenixJulia.name',
+        descKey: 'frac.model.phoenixJulia.desc',
+        formulaText: 'zₙ₊₁ = zₙ² + cₓ + cᵧ·zₙ₋₁   (z₋₁ = 0, c ∈ ℂ fixo)',
+        bounds: { xMin: -1.65, xMax: 1.65, yMin: -1.35, yMax: 1.35 },
+        hasParamC: true,
+        defaultC: { cx: 0.5667, cy: -0.500 },
+        defaultZ0: { x: 0.25, y: 0.15 }
+    },
  {
      id: 'celtic',
      category: 'escape',
@@ -283,12 +306,15 @@ export function traceComplexOrbit(modelId, z0x, z0y, cx, cy, maxSteps = 60) {
     const pts = [{ x: z0x, y: z0y }];
     const isPlaneParam = (
         modelId === 'mandelbrot' || modelId === 'burning_ship' || modelId === 'tricorn' ||
-        modelId === 'multibrot3' || modelId === 'celtic' || modelId === 'nova' || modelId === 'magnet1'
+        modelId === 'multibrot3' || modelId === 'celtic' || modelId === 'nova' ||
+        modelId === 'magnet1' || modelId === 'phoenix'
     );
     const effCx = isPlaneParam ? z0x : cx;
     const effCy = isPlaneParam ? z0y : cy;
     let zx = z0x;
     let zy = z0y;
+    let zPrevX = 0.0;
+    let zPrevY = 0.0;
 
     for (let i = 0; i < maxSteps; i++) {
         let nx = NaN, ny = NaN;
@@ -375,12 +401,17 @@ export function traceComplexOrbit(modelId, z0x, z0y, cx, cy, maxSteps = 60) {
              nx = qx * qx - qy * qy;
              ny = 2.0 * qx * qy;
          }
+     } else if (modelId === 'phoenix' || modelId === 'phoenix_julia') {
+         nx = (zx * zx - zy * zy) + effCx + effCy * zPrevX;
+         ny = 2.0 * zx * zy + effCy * zPrevY;
      }
 
         if (!isFinite(nx) || !isFinite(ny) || (nx * nx + ny * ny) > 1e8) break;
         pts.push({ x: nx, y: ny });
         const dx = nx - zx, dy = ny - zy;
-        if (dx * dx + dy * dy < 1e-14) break;
+        if (dx * dx + dy * dy < 1e-14 && (modelId !== 'phoenix' && modelId !== 'phoenix_julia')) break;
+        zPrevX = zx;
+        zPrevY = zy;
         zx = nx;
         zy = ny;
     }
@@ -673,7 +704,8 @@ export function renderFractalToImageData(ctx, width, height, modelId, bounds, pa
      modelId === 'burning_ship' ||
      modelId === 'tricorn' ||
      modelId === 'multibrot3' ||
-     modelId === 'celtic'
+     modelId === 'celtic' ||
+     modelId === 'phoenix'
  );
  const bailoutSq = 16.0;
  const effMaxIter = maxIter;
@@ -702,6 +734,8 @@ export function renderFractalToImageData(ctx, width, height, modelId, bounds, pa
             let escaped = false;
             let zx2 = zx * zx;
             let zy2 = zy * zy;
+            let zPrevX = 0.0;
+            let zPrevY = 0.0;
 
             while (iter < effMaxIter) {
                 if (modelId === 'mandelbrot' || modelId === 'julia') {
@@ -720,6 +754,13 @@ export function renderFractalToImageData(ctx, width, height, modelId, bounds, pa
              } else if (modelId === 'celtic') {
                  zy = 2.0 * zx * zy + cy;
                  zx = Math.abs(zx2 - zy2) + cx;
+             } else if (modelId === 'phoenix' || modelId === 'phoenix_julia') {
+                 const nextZx = zx2 - zy2 + cx + cy * zPrevX;
+                 const nextZy = 2.0 * zx * zy + cy * zPrevY;
+                 zPrevX = zx;
+                 zPrevY = zy;
+                 zx = nextZx;
+                 zy = nextZy;
              }
 
                 iter++;

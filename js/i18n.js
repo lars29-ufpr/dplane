@@ -2,6 +2,10 @@
 
 export const translations = {
     pt: {
+        "frac.model.phoenix.name": "Phoenix (Mandelbrot)",
+        "frac.model.phoenix.desc": "Recorrência de 2ª ordem zₙ₊₁ = zₙ² + cₓ + cᵧ·zₙ₋₁ com memória de dois passos (z₀ = z₋₁ = 0), ilustrando dinâmica com atraso em ℂ².",
+        "frac.model.phoenixJulia.name": "Phoenix (Julia)",
+        "frac.model.phoenixJulia.desc": "Conjunto de Julia da família Phoenix para c fixo (padrão c = 0.567 − 0.500i), exibindo simetria bilateral e estruturas filamentosas.",
         "frac.cat.basin": "Bacias de Raízes (Newton / Halley)",
         "frac.cat.rational": "Sistemas Racionais & Nova",
         "frac.cat.escape": "Tempo de Escape & Julia",
@@ -225,6 +229,10 @@ export const translations = {
         "mobile.rotateMsg": "Gire o celular para a horizontal (modo paisagem) para visualizar os gráficos do dplane.",
     },
     en: {
+        "frac.model.phoenix.name": "Phoenix (Mandelbrot)",
+        "frac.model.phoenix.desc": "Second-order recurrence zₙ₊₁ = zₙ² + cₓ + cᵧ·zₙ₋₁ with two-step memory (z₀ = z₋₁ = 0), illustrating delay dynamics in ℂ².",
+        "frac.model.phoenixJulia.name": "Phoenix (Julia)",
+        "frac.model.phoenixJulia.desc": "Filled Julia set of the Phoenix family for fixed c (default c = 0.567 − 0.500i), exhibiting bilateral symmetry and feather-like filaments.",
         "frac.cat.basin": "Root-Finding Basins (Newton / Halley)",
         "frac.cat.rational": "Rational & Nova Systems",
         "frac.cat.escape": "Escape-Time & Julia Sets",
@@ -448,6 +456,10 @@ export const translations = {
         "mobile.rotateMsg": "Rotate your phone to landscape mode to view the dplane plots.",
     },
     es: {
+        "frac.model.phoenix.name": "Phoenix (Mandelbrot)",
+        "frac.model.phoenix.desc": "Recurrencia de 2.º orden zₙ₊₁ = zₙ² + cₓ + cᵧ·zₙ₋₁ con memoria de dos pasos (z₀ = z₋₁ = 0), ilustrando dinámica con retardo en ℂ².",
+        "frac.model.phoenixJulia.name": "Phoenix (Julia)",
+        "frac.model.phoenixJulia.desc": "Conjunto de Julia de la familia Phoenix para c fijo (por defecto c = 0.567 − 0.500i), con simetría bilateral.",
         "frac.cat.basin": "Cuencas de Raíces (Newton / Halley)",
         "frac.cat.rational": "Sistemas Racionales y Nova",
         "frac.cat.escape": "Tiempo de Escape y Julia",
@@ -671,6 +683,10 @@ export const translations = {
         "mobile.rotateMsg": "Gire el teléfono a modo horizontal (apaisado) para ver los gráficos de dplane.",
     },
     fr: {
+        "frac.model.phoenix.name": "Phoenix (Mandelbrot)",
+        "frac.model.phoenix.desc": "Récurrence du 2nd ordre zₙ₊₁ = zₙ² + cₓ + cᵧ·zₙ₋₁ à mémoire de deux pas (z₀ = z₋₁ = 0), illustrant la dynamique à retard dans ℂ².",
+        "frac.model.phoenixJulia.name": "Phoenix (Julia)",
+        "frac.model.phoenixJulia.desc": "Ensemble de Julia de la famille Phoenix pour c fixé (défaut c = 0.567 − 0.500i), à symétrie bilatérale.",
         "frac.cat.basin": "Bassins de Racines (Newton / Halley)",
         "frac.cat.rational": "Systèmes Rationnels & Nova",
         "frac.cat.escape": "Temps d'Échappement & Julia",
@@ -894,6 +910,10 @@ export const translations = {
         "mobile.rotateMsg": "Tournez votre téléphone en mode paysage pour afficher les graphiques de dplane.",
     },
     ru: {
+        "frac.model.phoenix.name": "Феникс (Мандельброт)",
+        "frac.model.phoenix.desc": "Рекуррентное соотношение 2-го порядка zₙ₊₁ = zₙ² + cₓ + cᵧ·zₙ₋₁ с двухшаговой памятью (z₀ = z₋₁ = 0) в ℂ².",
+        "frac.model.phoenixJulia.name": "Феникс (Жюлиа)",
+        "frac.model.phoenixJulia.desc": "Множество Жюлиа семейства Феникс при фиксированном c (по умолчанию c = 0.567 − 0.500i).",
         "frac.cat.basin": "Бассейны корней (Ньютон / Галлей)",
         "frac.cat.rational": "Рациональные системы и Нова",
         "frac.cat.escape": "Время убегания и Жюлиа",
@@ -1117,6 +1137,10 @@ export const translations = {
         "mobile.rotateMsg": "Поверните телефон горизонтально (альбомный режим), чтобы просмотреть графики dplane.",
     },
     bg: {
+        "frac.model.phoenix.name": "Феникс (Манделброт)",
+        "frac.model.phoenix.desc": "Рекурентност от 2-ри ред zₙ₊₁ = zₙ² + cₓ + cᵧ·zₙ₋₁ с двустъпкова памет (z₀ = z₋₁ = 0) в ℂ².",
+        "frac.model.phoenixJulia.name": "Феникс (Жулиа)",
+        "frac.model.phoenixJulia.desc": "Множество на Жулиа от семейство Феникс при фиксирано c (по подразбиране c = 0.567 − 0.500i).",
         "frac.cat.basin": "Басейни на корени (Нютон / Халей)",
         "frac.cat.rational": "Рационални системи и Нова",
         "frac.cat.escape": "Време на бягство и Жулиа",
@@ -1340,6 +1364,10 @@ export const translations = {
         "mobile.rotateMsg": "Завъртете телефона хоризонтално (пейзажен режим), за да видите графиките на dplane.",
     },
     uk: {
+        "frac.model.phoenix.name": "Фенікс (Мандельброт)",
+        "frac.model.phoenix.desc": "Рекурентність 2-го порядку zₙ₊₁ = zₙ² + cₓ + cᵧ·zₙ₋₁ із двокроковою пам'яттю (z₀ = z₋₁ = 0) у ℂ².",
+        "frac.model.phoenixJulia.name": "Фенікс (Жуліа)",
+        "frac.model.phoenixJulia.desc": "Множина Жуліа родини Фенікс при фіксованому c (за замовчуванням c = 0.567 − 0.500i).",
         "frac.cat.basin": "Басейни коренів (Ньютон / Галлей)",
         "frac.cat.rational": "Раціональні системи та Нова",
         "frac.cat.escape": "Час втечі та Жуліа",
@@ -1563,6 +1591,10 @@ export const translations = {
         "mobile.rotateMsg": "Поверніть телефон горизонтально (альбомний режим), щоб переглянути графіки dplane.",
     },
     de: {
+        "frac.model.phoenix.name": "Phoenix (Mandelbrot)",
+        "frac.model.phoenix.desc": "Rekursion 2. Ordnung zₙ₊₁ = zₙ² + cₓ + cᵧ·zₙ₋₁ mit Zweischritt-Gedächtnis (z₀ = z₋₁ = 0) als Verzögerungsdynamik in ℂ².",
+        "frac.model.phoenixJulia.name": "Phoenix (Julia)",
+        "frac.model.phoenixJulia.desc": "Julia-Menge der Phoenix-Familie für festes c (Standard c = 0.567 − 0.500i) mit bilateraler Symmetrie.",
         "frac.cat.basin": "Nullstellen-Einzugsgebiete (Newton / Halley)",
         "frac.cat.rational": "Rationale & Nova-Systeme",
         "frac.cat.escape": "Fluchtzeit- & Julia-Mengen",
@@ -1786,6 +1818,10 @@ export const translations = {
         "mobile.rotateMsg": "Drehen Sie Ihr Smartphone ins Querformat, um die dplane-Diagramme anzuzeigen.",
     },
     it: {
+        "frac.model.phoenix.name": "Phoenix (Mandelbrot)",
+        "frac.model.phoenix.desc": "Ricorrenza del 2° ordine zₙ₊₁ = zₙ² + cₓ + cᵧ·zₙ₋₁ con memoria a due passi (z₀ = z₋₁ = 0) in ℂ².",
+        "frac.model.phoenixJulia.name": "Phoenix (Julia)",
+        "frac.model.phoenixJulia.desc": "Insieme di Julia della famiglia Phoenix per c fissato (predefinito c = 0.567 − 0.500i).",
         "frac.cat.basin": "Bacini di Radici (Newton / Halley)",
         "frac.cat.rational": "Sistemi Razionali e Nova",
         "frac.cat.escape": "Tempo di Fuga e Julia",
@@ -2009,6 +2045,10 @@ export const translations = {
         "mobile.rotateMsg": "Ruota il telefono in orizzontale (modalità paesaggio) per visualizzare i grafici di dplane.",
     },
     ja: {
+        "frac.model.phoenix.name": "フェニックス（マンデルブロ）",
+        "frac.model.phoenix.desc": "2段階の記憶を持つ2階漸化式 zₙ₊₁ = zₙ² + cₓ + cᵧ·zₙ₋₁ (z₀ = z₋₁ = 0) による ℂ² 遅延力学系。",
+        "frac.model.phoenixJulia.name": "フェニックス（ジュリア）",
+        "frac.model.phoenixJulia.desc": "固定パラメータ c（既定値 c = 0.567 − 0.500i）に対するフェニックス族のジュリア集合。",
         "frac.cat.basin": "根の吸引域（ニュートン法・ハレー法）",
         "frac.cat.rational": "有理力学系・ノヴァフラクタル",
         "frac.cat.escape": "脱出時間・ジュリア集合",
@@ -2232,6 +2272,10 @@ export const translations = {
         "tools2d.aperiodic": "非周期 / カオス (>32)"
     },
     zh: {
+        "frac.model.phoenix.name": "凤凰分形（曼德博）",
+        "frac.model.phoenix.desc": "具有两步记忆的二阶递推 zₙ₊₁ = zₙ² + cₓ + cᵧ·zₙ₋₁ (z₀ = z₋₁ = 0)，展示 ℂ² 中的延迟动力系统。",
+        "frac.model.phoenixJulia.name": "凤凰分形（朱利亚）",
+        "frac.model.phoenixJulia.desc": "固定参数 c（默认 c = 0.567 − 0.500i）下的凤凰族朱利亚集合，呈现对称羽状结构。",
         "frac.cat.basin": "求根吸引盆（牛顿法 / 哈雷法）",
         "frac.cat.rational": "有理动力系统与 Nova 分形",
         "frac.cat.escape": "逃逸时间与 Julia 集",
