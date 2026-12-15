@@ -23,6 +23,7 @@
             <a href="1d.html" id="nav-1d" class="nav-btn" style="color: var(--text-muted); text-decoration: none; padding: 5px 10px; border: 1px solid var(--border); border-radius: 4px;">1D</a>
             <a href="2d.html" id="nav-2d" class="nav-btn" style="color: var(--text-muted); text-decoration: none; padding: 5px 10px; border: 1px solid var(--border); border-radius: 4px;">2D</a>
             <a href="fractals.html" id="nav-fractals" class="nav-btn active" data-i18n="nav.fractals" style="color: var(--accent); text-decoration: none; padding: 5px 10px; border: 1px solid var(--accent); border-radius: 4px; background: rgba(56, 189, 248, 0.1);">Fractais</a>
+            <button type="button" id="frac-guide-btn" data-i18n="frac.guideBtn" style="color: var(--text-main); background: rgba(148, 163, 184, 0.12); border: 1px solid var(--border); border-radius: 4px; padding: 5px 10px; cursor: pointer; font-size: 0.85rem; font-weight: 600;">Guia & Fórmulas</button>
         </nav>
 
         <div class="lang-selector" style="margin-left: auto; margin-right: 15px;">
@@ -135,5 +136,39 @@
 
     <script type="module" src="js/app-fractals.js?v=2.3"></script>
     <script data-goatcounter="https://lars29-ufpr.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+
+    <div id="frac-guide-modal" role="dialog" aria-modal="true" aria-labelledby="frac-guide-title" style="display: none; position: fixed; inset: 0; z-index: 1200; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 18px;">
+        <div style="width: min(820px, 95vw); max-height: 86vh; overflow-y: auto; background: var(--panel-bg, #0f172a); border: 1px solid var(--accent, #38bdf8); border-radius: 10px; padding: 20px 24px; color: var(--text-main, #f8fafc); box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border, #334155); padding-bottom: 12px; margin-bottom: 14px;">
+                <h2 id="frac-guide-title" data-i18n="frac.guideTitle" style="margin: 0; font-size: 1.15rem; color: var(--accent, #38bdf8);">Guia de Modelos & Fórmulas — Fractais e Bacias (v2.3)</h2>
+                <button type="button" id="frac-guide-close-top" aria-label="Fechar" style="background: transparent; border: 1px solid var(--border, #334155); color: var(--text-main, #f8fafc); border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 0.95rem;">✕</button>
+            </div>
+            <p data-i18n="frac.guideIntro" style="margin: 0 0 16px 0; font-size: 0.9rem; line-height: 1.5; color: var(--text-muted, #94a3b8);">Referência matemática das quatro famílias de sistemas dinâmicos discretos implementadas no módulo de fractais do dplane.</p>
+
+            <div style="display: grid; gap: 12px;">
+                <div style="padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border, #334155); background: rgba(15, 23, 42, 0.55);">
+                    <h3 data-i18n="frac.guideCat1Title" style="margin: 0 0 6px 0; font-size: 0.96rem; color: #38bdf8;">1. Bacias de Raízes (Newton-Raphson & Halley)</h3>
+                    <p data-i18n="frac.guideCat1Body" style="margin: 0; font-size: 0.86rem; line-height: 1.52; color: var(--text-main, #e2e8f0);">Iteração zₙ₊₁ = zₙ − P(zₙ)/P′(zₙ) no plano complexo...</p>
+                </div>
+                <div style="padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border, #334155); background: rgba(15, 23, 42, 0.55);">
+                    <h3 data-i18n="frac.guideCat2Title" style="margin: 0 0 6px 0; font-size: 0.96rem; color: #38bdf8;">2. Sistemas Racionais & Mapa Nova</h3>
+                    <p data-i18n="frac.guideCat2Body" style="margin: 0; font-size: 0.86rem; line-height: 1.52; color: var(--text-main, #e2e8f0);">O Mapa Nova perturba o método de Newton...</p>
+                </div>
+                <div style="padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border, #334155); background: rgba(15, 23, 42, 0.55);">
+                    <h3 data-i18n="frac.guideCat3Title" style="margin: 0 0 6px 0; font-size: 0.96rem; color: #38bdf8;">3. Tempo de Escape, Julia & Memória de 2ª Ordem (Phoenix)</h3>
+                    <p data-i18n="frac.guideCat3Body" style="margin: 0; font-size: 0.86rem; line-height: 1.52; color: var(--text-main, #e2e8f0);">Inclui Mandelbrot, Julia K(c), Burning Ship...</p>
+                </div>
+                <div style="padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border, #334155); background: rgba(15, 23, 42, 0.55);">
+                    <h3 data-i18n="frac.guideCat4Title" style="margin: 0 0 6px 0; font-size: 0.96rem; color: #f59e0b;">4. Expoentes de Lyapunov (1D → 2D) & Zircon Zity</h3>
+                    <p data-i18n="frac.guideCat4Body" style="margin: 0; font-size: 0.86rem; line-height: 1.52; color: var(--text-main, #e2e8f0);">Itera o mapa logístico xₙ₊₁ = rₙxₙ(1 − xₙ)...</p>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; margin-top: 16px;">
+                <button type="button" id="frac-guide-close-btn" data-i18n="frac.guideClose" style="padding: 7px 16px; background: rgba(56, 189, 248, 0.16); color: var(--accent, #38bdf8); border: 1px solid var(--accent, #38bdf8); border-radius: 6px; cursor: pointer; font-weight: 600;">Fechar</button>
+            </div>
+        </div>
+    </div>
+
 </body>
 </html>

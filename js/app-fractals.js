@@ -195,6 +195,25 @@ class DPlaneFractalsApp {
         }
 
         this.setupCanvasInteractions();
+        const guideBtn = document.getElementById('frac-guide-btn');
+        const guideModal = document.getElementById('frac-guide-modal');
+        const closeGuide = () => { if (guideModal) guideModal.style.display = 'none'; };
+        if (guideBtn && guideModal) {
+            guideBtn.addEventListener('click', () => {
+                guideModal.style.display = 'flex';
+            });
+            const closeTop = document.getElementById('frac-guide-close-top');
+            const closeBottom = document.getElementById('frac-guide-close-btn');
+            if (closeTop) closeTop.addEventListener('click', closeGuide);
+            if (closeBottom) closeBottom.addEventListener('click', closeGuide);
+            guideModal.addEventListener('click', (ev) => {
+                if (ev.target === guideModal) closeGuide();
+            });
+            window.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Escape' && guideModal.style.display === 'flex') closeGuide();
+            });
+        }
+
         window.addEventListener('resize', () => this.renderProgressive());
     }
 
