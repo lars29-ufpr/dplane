@@ -3,6 +3,21 @@ import { setLanguage, currentLang, translations } from './i18n.js?v=2.3';
 import { FRACTAL_MODELS, renderFractalToImageData, traceComplexOrbit, computeLyapunovSeries } from './fractals-engine.js?v=2.3';
 import { exportCanvasPNG, exportFractalSVG } from './export.js?v=2.3';
 
+const NOTABLE_FRACTAL_PRESETS = [
+    { id: 'seahorse', labelKey: 'frac.preset.seahorse', modelId: 'mandelbrot', bounds: { xMin: -0.768, xMax: -0.732, yMin: 0.088, yMax: 0.118 }, paramC: { cx: -0.750, cy: 0.103 }, maxIter: 220 },
+    { id: 'minibrot', labelKey: 'frac.preset.minibrot', modelId: 'mandelbrot', bounds: { xMin: -1.788, xMax: -1.742, yMin: -0.018, yMax: 0.018 }, paramC: { cx: -1.765, cy: 0.0 }, maxIter: 240 },
+    { id: 'spiral', labelKey: 'frac.preset.spiral', modelId: 'mandelbrot', bounds: { xMin: -0.095, xMax: -0.072, yMin: 0.648, yMax: 0.668 }, paramC: { cx: -0.083, cy: 0.658 }, maxIter: 240 },
+    { id: 'douady', labelKey: 'frac.preset.douady', modelId: 'julia', bounds: { xMin: -1.55, xMax: 1.55, yMin: -1.25, yMax: 1.25 }, paramC: { cx: -0.123, cy: 0.745 }, maxIter: 160 },
+    { id: 'dendrite', labelKey: 'frac.preset.dendrite', modelId: 'julia', bounds: { xMin: -1.55, xMax: 1.55, yMin: -1.25, yMax: 1.25 }, paramC: { cx: 0.0, cy: 1.0 }, maxIter: 150 },
+    { id: 'sanmarco', labelKey: 'frac.preset.sanmarco', modelId: 'julia', bounds: { xMin: -1.55, xMax: 1.55, yMin: -1.25, yMax: 1.25 }, paramC: { cx: -0.75, cy: 0.0 }, maxIter: 160 },
+    { id: 'newtonIsland', labelKey: 'frac.preset.newtonIsland', modelId: 'newtonNonConv', bounds: { xMin: -0.65, xMax: 1.45, yMin: -0.85, yMax: 0.85 }, paramC: { cx: 0.0, cy: 0.0 }, maxIter: 120 },
+    { id: 'novaMini', labelKey: 'frac.preset.novaMini', modelId: 'nova', bounds: { xMin: -0.45, xMax: 0.15, yMin: -0.25, yMax: 0.25 }, paramC: { cx: -0.15, cy: 0.0 }, maxIter: 180 },
+    { id: 'magnetPhase', labelKey: 'frac.preset.magnetPhase', modelId: 'magnet1', bounds: { xMin: -0.6, xMax: 2.6, yMin: -1.35, yMax: 1.35 }, paramC: { cx: 0.85, cy: 0.45 }, maxIter: 160 },
+    { id: 'phoenixClassic', labelKey: 'frac.preset.phoenixClassic', modelId: 'phoenixJulia', bounds: { xMin: -1.55, xMax: 1.55, yMin: -1.25, yMax: 1.25 }, paramC: { cx: 0.567, cy: -0.500 }, maxIter: 160 },
+    { id: 'zirconCore', labelKey: 'frac.preset.zirconCore', modelId: 'lyapZircon', bounds: { xMin: 2.68, xMax: 3.12, yMin: 3.56, yMax: 3.92 }, paramC: { cx: 2.90, cy: 3.74 }, maxIter: 200 },
+    { id: 'lyapSwallow', labelKey: 'frac.preset.lyapSwallow', modelId: 'lyapAABB', bounds: { xMin: 2.75, xMax: 3.85, yMin: 2.75, yMax: 3.85 }, paramC: { cx: 3.35, cy: 3.45 }, maxIter: 180 }
+];
+
 class DPlaneFractalsApp {
     constructor() {
         this.currentModel = FRACTAL_MODELS[0];
@@ -32,6 +47,7 @@ class DPlaneFractalsApp {
         this.initDOM();
         this.initLanguage();
         this.populateModels();
+        if (this.populatePresets) this.populatePresets();
         this.loadModel(FRACTAL_MODELS[0].id);
 
         if (this.langSelect) {
@@ -76,6 +92,7 @@ class DPlaneFractalsApp {
     initDOM() {
         this.langSelect = document.getElementById('lang-select');
         this.modelSelect = document.getElementById('fractal-model-select');
+        this.presetSelect = document.getElementById('fractal-preset-select');
         this.iterSlider = document.getElementById('frac-iter-slider');
         this.iterVal = document.getElementById('frac-iter-val');
         this.paletteSelect = document.getElementById('frac-palette-select');
@@ -106,12 +123,24 @@ class DPlaneFractalsApp {
 
         window.addEventListener('languageChanged', () => {
             const prevId = this.currentModel.id;
+            const prevPreset = this.presetSelect ? this.presetSelect.value : '';
             this.populateModels();
+            this.populatePresets();
             this.modelSelect.value = prevId;
+            if (this.presetSelect) this.presetSelect.value = prevPreset;
             this.updateModelTexts();
         });
 
-        this.modelSelect.addEventListener('change', (e) => this.loadModel(e.target.value));
+        this.modelSelect.addEventListener('change', (e) => {
+            if (this.presetSelect) this.presetSelect.value = '';
+            this.loadModel(e.target.value);
+        });
+
+        if (this.presetSelect) {
+            this.presetSelect.addEventListener('change', (e) => {
+                if (e.target.value) this.applyPreset(e.target.value);
+            });
+        }
 
         this.iterSlider.addEventListener('input', (e) => {
             this.maxIter = parseInt(e.target.value, 10);
