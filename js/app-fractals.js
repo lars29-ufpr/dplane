@@ -260,7 +260,13 @@ class DPlaneFractalsApp {
     }
 
     syncCDisplay() {
-        if (this.currentModel && this.currentModel.isLyapunov) {
+        const legJulia = document.getElementById('legend-mode-julia');
+        const legLyap = document.getElementById('legend-mode-lyap');
+        const isLyap = Boolean(this.currentModel && this.currentModel.isLyapunov);
+        if (legJulia) legJulia.style.display = isLyap ? 'none' : 'flex';
+        if (legLyap) legLyap.style.display = isLyap ? 'flex' : 'none';
+
+        if (isLyap) {
             const pairStr = `(${this.paramC.cx.toFixed(3)}, ${this.paramC.cy.toFixed(3)})`;
             this.cDisplay.textContent = pairStr;
             if (this.juliaCBadge) {
