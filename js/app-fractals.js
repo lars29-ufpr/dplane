@@ -1,7 +1,7 @@
 // js/app-fractals.js
-import { setLanguage, currentLang, translations } from './i18n.js?v=2.3.1';
-import { FRACTAL_MODELS, renderFractalToImageData, traceComplexOrbit, computeLyapunovSeries } from './fractals-engine.js?v=2.3.1';
-import { exportCanvasPNG, exportFractalSVG } from './export.js?v=2.3.1';
+import { setLanguage, currentLang, translations } from './i18n.js?v=2.3';
+import { FRACTAL_MODELS, renderFractalToImageData, traceComplexOrbit, computeLyapunovSeries } from './fractals-engine.js?v=2.3';
+import { exportCanvasPNG, exportFractalSVG } from './export.js?v=2.3';
 
 class DPlaneFractalsApp {
     constructor() {
@@ -13,6 +13,11 @@ class DPlaneFractalsApp {
         this.paletteId = 'spectral';
         this.orbitPoints = [];
         this.refineTimer = null;
+        this.mainJobId = 0;
+        this.juliaJobId = 0;
+        this.workerPool = [];
+        this.useWorkers = false;
+        this.initWorkerPool();
         this.offscreenCanvas = document.createElement('canvas');
         this.offscreenCtx = this.offscreenCanvas.getContext('2d');
         this.juliaOffscreen = document.createElement('canvas');
@@ -851,22 +856,27 @@ class DPlaneFractalsApp {
         const rh = Math.max(90, Math.floor(fullH * scale));
         this.juliaOffscreen.width = rw;
         this.juliaOffscreen.height = rh;
-
         const jBounds = this.fitBoundsToAspect(this.juliaBounds, fullW, fullH);
-     const coupledJuliaId = this.getCoupledDynamicId(this.currentModel);
-     renderFractalToImageData(
-         this.juliaOffscreenCtx,
-         rw,
-         rh,
-         coupledJuliaId,
-            jBounds,
-            this.paramC,
-            Math.min(110, this.maxIter),
-            this.paletteId
+        const coupledJuliaId = this.getCoupledDynamicId(this.currentModel);
+        this.renderParallelToCanvas(
+            'julia',
+            this.juliaCanvas,
+            this.juliaOffscreen,
+            this.juliaOffscreenCtx,
+            fullW,
+            fullH,
+            rw,
+            rh,
+            scale,
+            {
+                modelId: coupledJuliaId,
+                bounds: jBounds,
+                paramC: this.paramC,
+                maxIter: Math.min(110, this.maxIter),
+                paletteId: this.paletteId
+            },
+            null
         );
-        const jctx = this.juliaCanvas.getContext('2d');
-        jctx.imageSmoothingEnabled = scale < 1.0;
-        jctx.drawImage(this.juliaOffscreen, 0, 0, fullW, fullH);
     }
 
     drawOrbitOverlay(width, height) {
@@ -918,6 +928,118 @@ class DPlaneFractalsApp {
         }
     }
 
+    initWorkerPool() {
+        try {
+            if (typeof Worker === 'undefined' || window.location.protocol === 'file:') {
+                this.useWorkers = false;
+                return;
+            }
+            const cores = navigator.hardwareConcurrency || 4;
+            const poolSize = Math.min(12, Math.max(2, cores));
+            for (let i = 0; i < poolSize; i++) {
+                const w = new Worker('./js/fractal-worker.js?v=2.3', { type: 'module' });
+                w.onerror = () => {
+                    this.useWorkers = false;
+                };
+                this.workerPool.push(w);
+            }
+            this.useWorkers = this.workerPool.length > 0;
+        } catch (_) {
+            this.useWorkers = false;
+        }
+    }
+
+    renderParallelToCanvas(channel, targetCanvas, targetOffscreen, targetOffscreenCtx, fullW, fullH, rw, rh, scale, params, onComplete) {
+        const jobId = channel === 'main' ? ++this.mainJobId : ++this.juliaJobId;
+        const pool = this.workerPool;
+        const numWorkers = Math.min(pool.length, Math.max(1, rh));
+
+        if (!this.useWorkers || numWorkers <= 1 || (rw * rh) < 25000) {
+            renderFractalToImageData(
+                targetOffscreenCtx,
+                rw,
+                rh,
+                params.modelId,
+                params.bounds,
+                params.paramC,
+                params.maxIter,
+                params.paletteId
+            );
+            const tCtx = targetCanvas.getContext('2d');
+            tCtx.imageSmoothingEnabled = scale < 1.0;
+            tCtx.drawImage(targetOffscreen, 0, 0, fullW, fullH);
+            if (onComplete) onComplete();
+            return;
+        }
+
+        const imgData = targetOffscreenCtx.createImageData(rw, rh);
+        const dest32 = new Uint32Array(imgData.data.buffer);
+        const rowsPerWorker = Math.ceil(rh / numWorkers);
+        let activeTasks = 0;
+        let finishedTasks = 0;
+
+        for (let i = 0; i < numWorkers; i++) {
+            const pyStart = i * rowsPerWorker;
+            if (pyStart >= rh) break;
+            const pyEnd = Math.min(rh, pyStart + rowsPerWorker);
+            const worker = pool[i];
+            activeTasks++;
+
+            const handler = (ev) => {
+                const msg = ev.data;
+                if (msg.jobId !== jobId || msg.channel !== channel) return;
+                worker.removeEventListener('message', handler);
+                const latestId = channel === 'main' ? this.mainJobId : this.juliaJobId;
+                if (jobId !== latestId) return;
+
+                if (msg.error) {
+                    this.useWorkers = false;
+                    renderFractalToImageData(
+                        targetOffscreenCtx,
+                        rw,
+                        rh,
+                        params.modelId,
+                        params.bounds,
+                        params.paramC,
+                        params.maxIter,
+                        params.paletteId
+                    );
+                    const tCtx = targetCanvas.getContext('2d');
+                    tCtx.imageSmoothingEnabled = scale < 1.0;
+                    tCtx.drawImage(targetOffscreen, 0, 0, fullW, fullH);
+                    if (onComplete) onComplete();
+                    return;
+                }
+
+                const slice32 = new Uint32Array(msg.buffer);
+                dest32.set(slice32, msg.pyStart * rw);
+                finishedTasks++;
+
+                if (finishedTasks === activeTasks) {
+                    targetOffscreenCtx.putImageData(imgData, 0, 0);
+                    const tCtx = targetCanvas.getContext('2d');
+                    tCtx.imageSmoothingEnabled = scale < 1.0;
+                    tCtx.drawImage(targetOffscreen, 0, 0, fullW, fullH);
+                    if (onComplete) onComplete();
+                }
+            };
+
+            worker.addEventListener('message', handler);
+            worker.postMessage({
+                jobId,
+                channel,
+                slot: i,
+                params: {
+                    ...params,
+                    width: rw,
+                    height: rh,
+                    pyStart,
+                    pyEnd
+                }
+            });
+        }
+    }
+
     renderProgressive() {
         this.renderAll(0.32);
         clearTimeout(this.refineTimer);
@@ -941,22 +1063,28 @@ class DPlaneFractalsApp {
         const rh = Math.max(110, Math.floor(fullH * scale));
         this.offscreenCanvas.width = rw;
         this.offscreenCanvas.height = rh;
-
-        renderFractalToImageData(
+        this.renderParallelToCanvas(
+            'main',
+            this.canvas,
+            this.offscreenCanvas,
             this.offscreenCtx,
+            fullW,
+            fullH,
             rw,
             rh,
-            this.currentModel.id,
-            this.bounds,
-            this.paramC,
-            this.maxIter,
-            this.paletteId
+            scale,
+            {
+                modelId: this.currentModel.id,
+                bounds: this.bounds,
+                paramC: this.paramC,
+                maxIter: this.maxIter,
+                paletteId: this.paletteId
+            },
+            () => {
+                this.drawOrbitOverlay(fullW, fullH);
+            }
         );
-
-        this.ctx.imageSmoothingEnabled = scale < 1.0;
-        this.ctx.drawImage(this.offscreenCanvas, 0, 0, fullW, fullH);
         this.renderJuliaPreview(scale);
-        this.drawOrbitOverlay(fullW, fullH);
     }
 }
 

@@ -356,167 +356,281 @@ const PALETTE_LUTS = {
 // Usado apenas para traçar a órbita discreta de 60 passos ao clicar
 export function traceComplexOrbit(modelId, z0x, z0y, cx, cy, maxSteps = 60) {
     if (modelId && modelId.startsWith('lyapunov_')) {
-        const modelObj = FRACTAL_MODELS.find(m => m.id === modelId);
-        const seqStr = (modelObj && modelObj.seq) ? modelObj.seq : 'AB';
-        const seqLen = seqStr.length;
-        const seqIsB = new Uint8Array(seqLen);
-        for (let k = 0; k < seqLen; k++) seqIsB[k] = (seqStr.charCodeAt(k) === 66) ? 1 : 0;
+        return [{ x: z0x, y: z0y }];
+    }
+    const pts = [{ x: z0x, y: z0y }];
+    const isPlaneParam = (
+        modelId === 'mandelbrot' || modelId === 'burning_ship' || modelId === 'tricorn' ||
+        modelId === 'multibrot3' || modelId === 'celtic' || modelId === 'nova' ||
+        modelId === 'magnet1' || modelId === 'phoenix'
+    );
+    const effCx = isPlaneParam ? z0x : cx;
+    const effCy = isPlaneParam ? z0y : cy;
+    let zx = z0x;
+    let zy = z0y;
+    let zPrevX = 0.0;
+    let zPrevY = 0.0;
 
-        const warmSteps = Math.max(24, (maxIter * 0.25) | 0);
-        const evalSteps = Math.max(48, maxIter);
+    for (let i = 0; i < maxSteps; i++) {
+        let nx = NaN, ny = NaN;
+        if (modelId === 'newton_z3') {
+            const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+            const z3x = z2x * zx - z2y * zy, z3y = z2x * zy + z2y * zx;
+            const ar = 2 * z3x + 1, ai = 2 * z3y, br = 3 * z2x, bi = 3 * z2y;
+            const d = br * br + bi * bi;
+            if (d > 1e-24) { nx = (ar * br + ai * bi) / d; ny = (ai * br - ar * bi) / d; }
+        } else if (modelId === 'newton_z4') {
+            const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+            const z3x = z2x * zx - z2y * zy, z3y = z2x * zy + z2y * zx;
+            const z4x = z2x * z2x - z2y * z2y, z4y = 2 * z2x * z2y;
+            const ar = 3 * z4x + 1, ai = 3 * z4y, br = 4 * z3x, bi = 4 * z3y;
+            const d = br * br + bi * bi;
+            if (d > 1e-24) { nx = (ar * br + ai * bi) / d; ny = (ai * br - ar * bi) / d; }
+        } else if (modelId === 'newton_z5') {
+            const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+            const z4x = z2x * z2x - z2y * z2y, z4y = 2 * z2x * z2y;
+            const z5x = z4x * zx - z4y * zy, z5y = z4x * zy + z4y * zx;
+            const ar = 4 * z5x + 1, ai = 4 * z5y, br = 5 * z4x, bi = 5 * z4y;
+            const d = br * br + bi * bi;
+            if (d > 1e-24) { nx = (ar * br + ai * bi) / d; ny = (ai * br - ar * bi) / d; }
+        } else if (modelId === 'newton_cayley') {
+            const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+            const z3x = z2x * zx - z2y * zy, z3y = z2x * zy + z2y * zx;
+            const cm1x = effCx - 1, cm1y = effCy;
+            const px = z3x + (cm1x * zx - cm1y * zy) - effCx;
+            const py = z3y + (cm1x * zy + cm1y * zx) - effCy;
+            const dpx = 3 * z2x + cm1x, dpy = 3 * z2y + cm1y;
+            const d = dpx * dpx + dpy * dpy;
+            if (d > 1e-24) { nx = zx - (px * dpx + py * dpy) / d; ny = zy - (py * dpx - px * dpy) / d; }
+        } else if (modelId === 'halley_z3') {
+            const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+            const z3x = z2x * zx - z2y * zy, z3y = z2x * zy + z2y * zx;
+            const ar = z3x + 2, ai = z3y, br = 2 * z3x + 1, bi = 2 * z3y;
+            const d = br * br + bi * bi;
+            if (d > 1e-24) {
+                const qx = (ar * br + ai * bi) / d, qy = (ai * br - ar * bi) / d;
+                nx = zx * qx - zy * qy; ny = zx * qy + zy * qx;
+            }
+        } else if (modelId === 'mandelbrot' || modelId === 'julia') {
+            nx = zx * zx - zy * zy + effCx;
+            ny = 2 * zx * zy + effCy;
+        } else if (modelId === 'burning_ship') {
+            nx = zx * zx - zy * zy + effCx;
+            ny = 2 * Math.abs(zx * zy) + effCy;
+        } else if (modelId === 'tricorn') {
+            nx = zx * zx - zy * zy + effCx;
+            ny = -2 * zx * zy + effCy;
+        } else if (modelId === 'multibrot3' || modelId === 'julia3') {
+         const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+         nx = (z2x * zx - z2y * zy) + effCx;
+         ny = (z2x * zy + z2y * zx) + effCy;
+     } else if (modelId === 'celtic') {
+         nx = Math.abs(zx * zx - zy * zy) + effCx;
+         ny = 2 * zx * zy + effCy;
+     } else if (modelId === 'newton_nonconv') {
+         const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+         const z3x = z2x * zx - z2y * zy, z3y = z2x * zy + z2y * zx;
+         const ar = 2 * z3x - 2, ai = 2 * z3y;
+         const br = 3 * z2x - 2, bi = 3 * z2y;
+         const d = br * br + bi * bi;
+         if (d > 1e-24) { nx = (ar * br + ai * bi) / d; ny = (ai * br - ar * bi) / d; }
+     } else if (modelId === 'nova' || modelId === 'nova_julia') {
+         const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+         const z3x = z2x * zx - z2y * zy, z3y = z2x * zy + z2y * zx;
+         const ar = 2 * z3x + 1, ai = 2 * z3y;
+         const br = 3 * z2x, bi = 3 * z2y;
+         const d = br * br + bi * bi;
+         if (d > 1e-24) {
+             nx = (ar * br + ai * bi) / d + effCx;
+             ny = (ai * br - ar * bi) / d + effCy;
+         }
+     } else if (modelId === 'magnet1' || modelId === 'magnet1_julia') {
+         const numX = (zx * zx - zy * zy) + effCx - 1.0;
+         const numY = 2.0 * zx * zy + effCy;
+         const denX = 2.0 * zx + effCx - 2.0;
+         const denY = 2.0 * zy + effCy;
+         const d = denX * denX + denY * denY;
+         if (d > 1e-24) {
+             const qx = (numX * denX + numY * denY) / d;
+             const qy = (numY * denX - numX * denY) / d;
+             nx = qx * qx - qy * qy;
+             ny = 2.0 * qx * qy;
+         }
+     } else if (modelId === 'phoenix' || modelId === 'phoenix_julia') {
+         nx = (zx * zx - zy * zy) + effCx + effCy * zPrevX;
+         ny = 2.0 * zx * zy + effCy * zPrevY;
+     }
 
-        const orderColor = paletteId === 'ocean' ? [56, 189, 248] : (paletteId === 'fire' ? [250, 204, 21] : [245, 158, 11]);
-        const superOrderColor = paletteId === 'ocean' ? [224, 242, 254] : (paletteId === 'fire' ? [255, 251, 235] : [254, 243, 199]);
-        const chaosColor = paletteId === 'ocean' ? [30, 58, 138] : (paletteId === 'fire' ? [153, 27, 27] : [49, 46, 129]);
+        if (!isFinite(nx) || !isFinite(ny) || (nx * nx + ny * ny) > 1e8) break;
+        pts.push({ x: nx, y: ny });
+        const dx = nx - zx, dy = ny - zy;
+        if (dx * dx + dy * dy < 1e-14 && (modelId !== 'phoenix' && modelId !== 'phoenix_julia')) break;
+        zPrevX = zx;
+        zPrevY = zy;
+        zx = nx;
+        zy = ny;
+    }
+    return pts;
+}
 
-        // Precomputar paleta de Lyapunov (256 entradas para ordem e 256 para caos)
-        const orderLUT = new Uint32Array(256);
-        const chaosLUT = new Uint32Array(256);
-        for (let i = 0; i < 256; i++) {
-            const u = i / 255.0;
-            const s1 = Math.min(1.0, u * 1.35);
-            const s2 = Math.max(0.0, (u - 0.65) * 2.8);
-            orderLUT[i] = packRGBA(
-                Math.min(255, (20 + (orderColor[0] - 20) * s1 + (superOrderColor[0] - orderColor[0]) * s2) | 0),
-                Math.min(255, (26 + (orderColor[1] - 26) * s1 + (superOrderColor[1] - orderColor[1]) * s2) | 0),
-                Math.min(255, (42 + (orderColor[2] - 42) * s1 + (superOrderColor[2] - orderColor[2]) * s2) | 0)
-            );
-            chaosLUT[i] = packRGBA(
-                Math.min(255, (10 + chaosColor[0] * u) | 0),
-                Math.min(255, (15 + chaosColor[1] * u) | 0),
-                Math.min(255, (30 + chaosColor[2] * u) | 0)
-            );
-        }
+export function computeFractalBuffer(params) {
+    const {
+        width,
+        height,
+        pyStart = 0,
+        pyEnd = height,
+        modelId = 'mandelbrot',
+        bounds,
+        paramC = { cx: -0.745, cy: 0.186 },
+        maxIter = 120,
+        paletteId = 'spectral'
+    } = params;
+    const sliceRows = Math.max(0, pyEnd - pyStart);
+    const buf32 = new Uint32Array(width * sliceRows);
+    const { xMin, xMax, yMin, yMax } = bounds;
+    const dx = (xMax - xMin) / Math.max(1, width);
+    const dy = (yMax - yMin) / Math.max(1, height);
+    const lut = PALETTE_LUTS[paletteId] || PALETTE_LUTS.spectral;
+    const invMaxIter = 1.0 / Math.max(1, maxIter);
+    const invLog2 = 1.0 / Math.LN2;
+    const darkInterior = packRGBA(12, 18, 34);
 
-        const isAB = (seqStr === 'AB');
+    const pcx = paramC.cx;
+    const pcy = paramC.cy;
+
+    if (modelId === 'newton_z3' || modelId === 'halley_z3' || modelId === 'newton_z4' || modelId === 'newton_z5' || modelId === 'newton_cayley' || modelId === 'newton_nonconv') {
+        const fixedRoots = modelId === 'newton_z3' || modelId === 'halley_z3' ? ROOTS_3
+            : (modelId === 'newton_z4' ? ROOTS_4
+            : (modelId === 'newton_z5' ? ROOTS_5
+            : (modelId === 'newton_nonconv' ? ROOTS_NONCONV : null)));
+        const numFixed = fixedRoots ? (fixedRoots.length >> 1) : 0;
+        const dynRootsX = [];
+        const dynRootsY = [];
+        const cm1x = pcx - 1;
+        const cm1y = pcy;
+        const invScaleIter = 0.72 / Math.max(1, maxIter * 0.65);
+
         let idx = 0;
-
-        for (let py = 0; py < height; py++) {
-            const rB = yMax - (py + 0.5) * dy;
+        for (let py = pyStart; py < pyEnd; py++) {
+            const wy = yMax - (py + 0.5) * dy;
             for (let px = 0; px < width; px++, idx++) {
-                const rA = xMin + (px + 0.5) * dx;
-                let x = 0.5;
-                let sumLog = 0.0;
-                let stepsDone = 0;
-                let diverged = false;
+                let zx = xMin + (px + 0.5) * dx;
+                let zy = wy;
+                let convergedIter = -1;
 
-                if (isAB) {
-                    // Caminho rápido desenrolado para AB (2 passos por ciclo, 1 Math.log a cada 16 passos)
-                    const warmPairs = (warmSteps >> 1) + 1;
-                    for (let w = 0; w < warmPairs; w++) {
-                        x = rA * x * (1.0 - x);
-                        x = rB * x * (1.0 - x);
+                for (let iter = 0; iter < maxIter; iter++) {
+                    let nx, ny;
+                    if (modelId === 'newton_z3') {
+                        const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+                        const z3x = z2x * zx - z2y * zy, z3y = z2x * zy + z2y * zx;
+                        const ar = 2 * z3x + 1, ai = 2 * z3y, br = 3 * z2x, bi = 3 * z2y;
+                        const d = br * br + bi * bi;
+                        if (d < 1e-24) break;
+                        nx = (ar * br + ai * bi) / d;
+                        ny = (ai * br - ar * bi) / d;
+                    } else if (modelId === 'halley_z3') {
+                        const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+                        const z3x = z2x * zx - z2y * zy, z3y = z2x * zy + z2y * zx;
+                        const ar = z3x + 2, ai = z3y, br = 2 * z3x + 1, bi = 2 * z3y;
+                        const d = br * br + bi * bi;
+                        if (d < 1e-24) break;
+                        const qx = (ar * br + ai * bi) / d, qy = (ai * br - ar * bi) / d;
+                        nx = zx * qx - zy * qy;
+                        ny = zx * qy + zy * qx;
+                    } else if (modelId === 'newton_z4') {
+                        const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+                        const z3x = z2x * zx - z2y * zy, z3y = z2x * zy + z2y * zx;
+                        const z4x = z2x * z2x - z2y * z2y, z4y = 2 * z2x * z2y;
+                        const ar = 3 * z4x + 1, ai = 3 * z4y, br = 4 * z3x, bi = 4 * z3y;
+                        const d = br * br + bi * bi;
+                        if (d < 1e-24) break;
+                        nx = (ar * br + ai * bi) / d;
+                        ny = (ai * br - ar * bi) / d;
+                    } else if (modelId === 'newton_z5') {
+                        const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+                        const z4x = z2x * z2x - z2y * z2y, z4y = 2 * z2x * z2y;
+                        const z5x = z4x * zx - z4y * zy, z5y = z4x * zy + z4y * zx;
+                        const ar = 4 * z5x + 1, ai = 4 * z5y, br = 5 * z4x, bi = 5 * z4y;
+                        const d = br * br + bi * bi;
+                        if (d < 1e-24) break;
+                        nx = (ar * br + ai * bi) / d;
+                        ny = (ai * br - ar * bi) / d;
+                    } else if (modelId === 'newton_nonconv') {
+                        const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+                        const z3x = z2x * zx - z2y * zy, z3y = z2x * zy + z2y * zx;
+                        const ar = 2 * z3x - 2, ai = 2 * z3y;
+                        const br = 3 * z2x - 2, bi = 3 * z2y;
+                        const d = br * br + bi * bi;
+                        if (d < 1e-24) break;
+                        nx = (ar * br + ai * bi) / d;
+                        ny = (ai * br - ar * bi) / d;
+                    } else {
+                        const z2x = zx * zx - zy * zy, z2y = 2 * zx * zy;
+                        const z3x = z2x * zx - z2y * zy, z3y = z2x * zy + z2y * zx;
+                        const fpx = z3x + (cm1x * zx - cm1y * zy) - pcx;
+                        const fpy = z3y + (cm1x * zy + cm1y * zx) - pcy;
+                        const dpx = 3 * z2x + cm1x, dpy = 3 * z2y + cm1y;
+                        const d = dpx * dpx + dpy * dpy;
+                        if (d < 1e-24) break;
+                        nx = zx - (fpx * dpx + fpy * dpy) / d;
+                        ny = zy - (fpy * dpx - fpx * dpy) / d;
                     }
-                    const evalPairs = (evalSteps >> 1) + 1;
-                    let prod = 1.0;
-                    let blockCount = 0;
 
-                    for (let p = 0; p < evalPairs; p++) {
-                        const xStart = x;
-                        const d1 = rA * (1.0 - 2.0 * x);
-                        x = rA * x * (1.0 - x);
-                        const d2 = rB * (1.0 - 2.0 * x);
-                        x = rB * x * (1.0 - x);
-
-                        const ad = (d1 < 0 ? -d1 : d1) * (d2 < 0 ? -d2 : d2);
-                        prod *= (ad > 1e-30 ? ad : 1e-30);
-                        blockCount += 2;
-                        stepsDone += 2;
-
-                        if (blockCount === 16) {
-                            sumLog += Math.log(prod);
-                            prod = 1.0;
-                            blockCount = 0;
-                            // Parada antecipada se convergiu para ciclo estável
-                            const diff = x - xStart;
-                            if (diff > -1e-11 && diff < 1e-11) {
-                                const cycleLog = Math.log(ad > 1e-30 ? ad : 1e-30) * 0.5;
-                                sumLog = cycleLog * stepsDone;
-                                break;
-                            }
-                        }
-                        if (!isFinite(x) || x < -1e4 || x > 1e4) {
-                            diverged = true;
-                            break;
-                        }
-                    }
-                    if (!diverged && blockCount > 0) {
-                        sumLog += Math.log(prod);
-                    }
-                } else {
-                    // Caminho geral rápido em blocos de 16 passos (1 Math.log a cada 16 iterações)
-                    let stepIdx = 0;
-                    for (let w = 0; w < warmSteps; w++) {
-                        const r = seqIsB[stepIdx] ? rB : rA;
-                        stepIdx++;
-                        if (stepIdx === seqLen) stepIdx = 0;
-                        x = r * x * (1.0 - x);
-                    }
-
-                    let prod = 1.0;
-                    let blockCount = 0;
-                    let wordStartX = x;
-                    let wordProd = 1.0;
-
-                    for (let n = 0; n < evalSteps; n++) {
-                        if (stepIdx === 0) {
-                            wordStartX = x;
-                            wordProd = 1.0;
-                        }
-                        const r = seqIsB[stepIdx] ? rB : rA;
-                        stepIdx++;
-                        if (stepIdx === seqLen) stepIdx = 0;
-
-                        const deriv = r * (1.0 - 2.0 * x);
-                        const ad = deriv < 0 ? -deriv : deriv;
-                        const safeAd = ad > 1e-16 ? ad : 1e-16;
-                        prod *= safeAd;
-                        wordProd *= safeAd;
-                        blockCount++;
-                        stepsDone++;
-
-                        x = r * x * (1.0 - x);
-                        if (!isFinite(x) || x < -1e4 || x > 1e4) {
-                            diverged = true;
-                            break;
-                        }
-
-                        if (blockCount === 16) {
-                            sumLog += Math.log(prod);
-                            prod = 1.0;
-                            blockCount = 0;
-                        }
-
-                        // Parada antecipada ao fechar uma palavra completa em ciclo periódico
-                        if (stepIdx === 0 && n > seqLen * 2) {
-                            const diff = x - wordStartX;
-                            if (diff > -1e-11 && diff < 1e-11) {
-                                sumLog = (Math.log(wordProd) / seqLen) * stepsDone;
-                                blockCount = 0;
-                                break;
-                            }
-                        }
-                    }
-                    if (!diverged && blockCount > 0) {
-                        sumLog += Math.log(prod);
+                    const ddx = nx - zx;
+                    const ddy = ny - zy;
+                    zx = nx;
+                    zy = ny;
+                    if (ddx * ddx + ddy * ddy < 1e-11) {
+                        convergedIter = iter;
+                        break;
                     }
                 }
 
-                if (diverged || stepsDone === 0) {
-                    buf32[idx] = packRGBA(8, 12, 24);
+                if (convergedIter < 0 || !isFinite(zx) || !isFinite(zy)) {
+                    buf32[idx] = darkInterior;
                 } else {
-                    const lambda = sumLog / stepsDone;
-                    if (lambda < 0.0) {
-                        const u = Math.min(1.0, Math.pow(Math.min(2.5, -lambda) * 0.4, 0.55));
-                        buf32[idx] = orderLUT[(u * 255) | 0];
+                    let rootIdx = 0;
+                    if (fixedRoots) {
+                        let bestD2 = 1e9;
+                        for (let k = 0; k < numFixed; k++) {
+                            const rx = zx - fixedRoots[k * 2];
+                            const ry = zy - fixedRoots[k * 2 + 1];
+                            const d2 = rx * rx + ry * ry;
+                            if (d2 < bestD2) {
+                                bestD2 = d2;
+                                rootIdx = k;
+                            }
+                        }
                     } else {
-                        const v = Math.min(1.0, Math.pow(Math.min(1.2, lambda) * 0.8333333, 0.65));
-                        buf32[idx] = chaosLUT[(v * 255) | 0];
+                        let found = -1;
+                        for (let k = 0; k < dynRootsX.length; k++) {
+                            const rx = zx - dynRootsX[k];
+                            const ry = zy - dynRootsY[k];
+                            if (rx * rx + ry * ry < 1e-5) {
+                                found = k;
+                                break;
+                            }
+                        }
+                        if (found < 0) {
+                            dynRootsX.push(zx);
+                            dynRootsY.push(zy);
+                            rootIdx = dynRootsX.length - 1;
+                        } else {
+                            rootIdx = found;
+                        }
                     }
+                    const basinSet = BASIN_PALETTES[paletteId] || BASIN_PALETTES.spectral;
+                    const base = basinSet[rootIdx % basinSet.length];
+                    const shade = Math.max(0.20, Math.pow(0.86, convergedIter));
+                    buf32[idx] = packRGBA(
+                        (base[0] * shade) | 0,
+                        (base[1] * shade) | 0,
+                        (base[2] * shade) | 0
+                    );
                 }
             }
         }
-        ctx.putImageData(imgData, 0, 0);
+        return buf32;
         return;
     }
 
@@ -537,7 +651,7 @@ export function traceComplexOrbit(modelId, z0x, z0y, cx, cy, maxSteps = 60) {
         const chaosColor = paletteId === 'ocean' ? [30, 58, 138] : (paletteId === 'fire' ? [153, 27, 27] : [49, 46, 129]);
 
         let idx = 0;
-        for (let py = 0; py < height; py++) {
+        for (let py = pyStart; py < pyEnd; py++) {
             const rB = yMax - (py + 0.5) * dy;
             for (let px = 0; px < width; px++, idx++) {
                 const rA = xMin + (px + 0.5) * dx;
@@ -590,7 +704,7 @@ export function traceComplexOrbit(modelId, z0x, z0y, cx, cy, maxSteps = 60) {
                 }
             }
         }
-        ctx.putImageData(imgData, 0, 0);
+        return buf32;
         return;
     }
 
@@ -598,7 +712,7 @@ export function traceComplexOrbit(modelId, z0x, z0y, cx, cy, maxSteps = 60) {
         const isParam = (modelId === 'nova');
         const basinSet = BASIN_PALETTES[paletteId] || BASIN_PALETTES.spectral;
         let idx = 0;
-        for (let py = 0; py < height; py++) {
+        for (let py = pyStart; py < pyEnd; py++) {
             const wy = yMax - (py + 0.5) * dy;
             for (let px = 0; px < width; px++, idx++) {
                 const wx = xMin + (px + 0.5) * dx;
@@ -651,7 +765,7 @@ export function traceComplexOrbit(modelId, z0x, z0y, cx, cy, maxSteps = 60) {
                 }
             }
         }
-        ctx.putImageData(imgData, 0, 0);
+        return buf32;
         return;
     }
 
@@ -660,7 +774,7 @@ export function traceComplexOrbit(modelId, z0x, z0y, cx, cy, maxSteps = 60) {
         const basinSet = BASIN_PALETTES[paletteId] || BASIN_PALETTES.spectral;
         const fixedAttrColor = basinSet[0];
         let idx = 0;
-        for (let py = 0; py < height; py++) {
+        for (let py = pyStart; py < pyEnd; py++) {
             const wy = yMax - (py + 0.5) * dy;
             for (let px = 0; px < width; px++, idx++) {
                 const wx = xMin + (px + 0.5) * dx;
@@ -720,7 +834,7 @@ export function traceComplexOrbit(modelId, z0x, z0y, cx, cy, maxSteps = 60) {
                 }
             }
         }
-        ctx.putImageData(imgData, 0, 0);
+        return buf32;
         return;
     }
 
@@ -738,7 +852,7 @@ export function traceComplexOrbit(modelId, z0x, z0y, cx, cy, maxSteps = 60) {
  const effInvMaxIter = invMaxIter;
 
     let idx = 0;
-    for (let py = 0; py < height; py++) {
+    for (let py = pyStart; py < pyEnd; py++) {
         const wy = yMax - (py + 0.5) * dy;
         for (let px = 0; px < width; px++, idx++) {
             const wx = xMin + (px + 0.5) * dx;
@@ -809,6 +923,13 @@ export function traceComplexOrbit(modelId, z0x, z0y, cx, cy, maxSteps = 60) {
         }
     }
 
+    return buf32;
+}
+
+export function renderFractalToImageData(ctx, width, height, modelId, bounds, paramC, maxIter = 120, paletteId = 'spectral') {
+    const buf32 = computeFractalBuffer({ width, height, pyStart: 0, pyEnd: height, modelId, bounds, paramC, maxIter, paletteId });
+    const imgData = ctx.createImageData(width, height);
+    new Uint32Array(imgData.data.buffer).set(buf32);
     ctx.putImageData(imgData, 0, 0);
 }
 
