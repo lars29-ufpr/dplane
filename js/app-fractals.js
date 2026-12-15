@@ -15,6 +15,12 @@ class DPlaneFractalsApp {
         this.refineTimer = null;
         this.mainJobId = 0;
         this.juliaJobId = 0;
+        this.mainInFlight = false;
+        this.juliaInFlight = false;
+        this.mainPendingArgs = null;
+        this.juliaPendingArgs = null;
+        this.dragRafPending = false;
+        this.isInteracting = false;
         this.workerPool = [];
         this.useWorkers = false;
         this.initWorkerPool();
@@ -393,7 +399,7 @@ class DPlaneFractalsApp {
                 this.bounds.yMax += dy;
                 currX = px;
                 currY = py;
-                this.renderProgressive();
+                this.scheduleDragRender(true);
             }
         });
 
@@ -405,6 +411,7 @@ class DPlaneFractalsApp {
                 isBoxZoom = true;
             } else {
                 isPanning = true;
+                this.isInteracting = true;
             }
         });
 
@@ -431,8 +438,16 @@ class DPlaneFractalsApp {
                 this.redrawFromBuffer();
             }
 
+            const wasPanning = isPanning;
             isPanning = false;
             isBoxZoom = false;
+            if (this.isInteracting) {
+                this.isInteracting = false;
+                if (wasPanning && Math.hypot(upX - downX, upY - downY) > 4) {
+                    clearTimeout(this.refineTimer);
+                    this.renderAll(1.0, true);
+                }
+            }
         });
 
         this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -456,7 +471,7 @@ class DPlaneFractalsApp {
                 yMin: center.y - ry * ratioY,
                 yMax: center.y + ry * (1 - ratioY)
             };
-            this.renderProgressive();
+            this.scheduleDragRender(true);
         }, { passive: false });
 
      // Suporte a Touch (Pan com 1 dedo, Tap para órbita/c e Pinch-to-Zoom com 2 dedos) no canvas principal
@@ -507,7 +522,8 @@ class DPlaneFractalsApp {
              this.bounds.yMax += dy;
              touchLastX = cx;
              touchLastY = cy;
-             this.renderProgressive();
+             this.isInteracting = true;
+             this.scheduleDragRender(true);
          } else if (e.touches.length === 2) {
              touchMoved = true;
              const dist = Math.hypot(
@@ -542,7 +558,8 @@ class DPlaneFractalsApp {
              lastPinchDist = dist;
              lastPinchMidX = midX;
              lastPinchMidY = midY;
-             this.renderProgressive();
+             this.isInteracting = true;
+             this.scheduleDragRender(true);
          }
      }, { passive: false });
 
@@ -566,6 +583,11 @@ class DPlaneFractalsApp {
                  }
                  this.orbitPoints = traceComplexOrbit(this.currentModel.id, w.x, w.y, this.paramC.cx, this.paramC.cy, 60);
                  this.redrawFromBuffer();
+             }
+             if (this.isInteracting) {
+                 this.isInteracting = false;
+                 clearTimeout(this.refineTimer);
+                 this.renderAll(1.0, true);
              }
              touchPanning = false;
              lastPinchDist = null;
@@ -950,11 +972,21 @@ class DPlaneFractalsApp {
     }
 
     renderParallelToCanvas(channel, targetCanvas, targetOffscreen, targetOffscreenCtx, fullW, fullH, rw, rh, scale, params, onComplete) {
-        const jobId = channel === 'main' ? ++this.mainJobId : ++this.juliaJobId;
+        const isMain = (channel === 'main');
+        const inFlight = isMain ? this.mainInFlight : this.juliaInFlight;
+
+        if (this.useWorkers && inFlight) {
+            const pending = { channel, targetCanvas, targetOffscreen, targetOffscreenCtx, fullW, fullH, rw, rh, scale, params, onComplete };
+            if (isMain) this.mainPendingArgs = pending;
+            else this.juliaPendingArgs = pending;
+            return;
+        }
+
+        const jobId = isMain ? ++this.mainJobId : ++this.juliaJobId;
         const pool = this.workerPool;
         const numWorkers = Math.min(pool.length, Math.max(1, rh));
 
-        if (!this.useWorkers || numWorkers <= 1 || (rw * rh) < 25000) {
+        if (!this.useWorkers || numWorkers <= 1 || (rw * rh) < 12000) {
             renderFractalToImageData(
                 targetOffscreenCtx,
                 rw,
@@ -972,11 +1004,34 @@ class DPlaneFractalsApp {
             return;
         }
 
+        if (isMain) {
+            this.mainInFlight = true;
+            this.mainPendingArgs = null;
+        } else {
+            this.juliaInFlight = true;
+            this.juliaPendingArgs = null;
+        }
+
         const imgData = targetOffscreenCtx.createImageData(rw, rh);
         const dest32 = new Uint32Array(imgData.data.buffer);
         const rowsPerWorker = Math.ceil(rh / numWorkers);
         let activeTasks = 0;
         let finishedTasks = 0;
+
+        const finishBatch = () => {
+            if (isMain) this.mainInFlight = false;
+            else this.juliaInFlight = false;
+
+            const next = isMain ? this.mainPendingArgs : this.juliaPendingArgs;
+            if (next) {
+                if (isMain) this.mainPendingArgs = null;
+                else this.juliaPendingArgs = null;
+                this.renderParallelToCanvas(
+                    next.channel, next.targetCanvas, next.targetOffscreen, next.targetOffscreenCtx,
+                    next.fullW, next.fullH, next.rw, next.rh, next.scale, next.params, next.onComplete
+                );
+            }
+        };
 
         for (let i = 0; i < numWorkers; i++) {
             const pyStart = i * rowsPerWorker;
@@ -989,11 +1044,10 @@ class DPlaneFractalsApp {
                 const msg = ev.data;
                 if (msg.jobId !== jobId || msg.channel !== channel) return;
                 worker.removeEventListener('message', handler);
-                const latestId = channel === 'main' ? this.mainJobId : this.juliaJobId;
-                if (jobId !== latestId) return;
 
                 if (msg.error) {
                     this.useWorkers = false;
+                    finishBatch();
                     renderFractalToImageData(
                         targetOffscreenCtx,
                         rw,
@@ -1021,6 +1075,7 @@ class DPlaneFractalsApp {
                     tCtx.imageSmoothingEnabled = scale < 1.0;
                     tCtx.drawImage(targetOffscreen, 0, 0, fullW, fullH);
                     if (onComplete) onComplete();
+                    finishBatch();
                 }
             };
 
@@ -1040,15 +1095,30 @@ class DPlaneFractalsApp {
         }
     }
 
-    renderProgressive() {
-        this.renderAll(0.32);
-        clearTimeout(this.refineTimer);
-        this.refineTimer = setTimeout(() => {
-            this.renderAll(1.0);
-        }, 75);
+    scheduleDragRender(skipAuxiliary = true) {
+        if (this.dragRafPending) return;
+        this.dragRafPending = true;
+        requestAnimationFrame(() => {
+            this.dragRafPending = false;
+            this.renderProgressive(skipAuxiliary);
+        });
     }
 
-    renderAll(scale = 1.0) {
+    renderProgressive(skipAuxiliary = false) {
+        const isLyap = Boolean(this.currentModel && this.currentModel.isLyapunov);
+        const draftScale = isLyap ? 0.26 : 0.34;
+        this.renderAll(draftScale, skipAuxiliary);
+        clearTimeout(this.refineTimer);
+        if (!this.isInteracting) {
+            this.refineTimer = setTimeout(() => {
+                if (!this.isInteracting) {
+                    this.renderAll(1.0, skipAuxiliary);
+                }
+            }, 85);
+        }
+    }
+
+    renderAll(scale = 1.0, skipAuxiliary = false) {
         const rect = this.canvas.getBoundingClientRect();
         const fullW = Math.max(300, Math.floor(rect.width));
         const fullH = Math.max(240, Math.floor(rect.height));
@@ -1059,8 +1129,15 @@ class DPlaneFractalsApp {
             this.bounds = this.fitBoundsToAspect(this.bounds, fullW, fullH);
         }
 
-        const rw = Math.max(140, Math.floor(fullW * scale));
-        const rh = Math.max(110, Math.floor(fullH * scale));
+        const isLyap = Boolean(this.currentModel && this.currentModel.isLyapunov);
+        const minW = isLyap ? 110 : 140;
+        const minH = isLyap ? 85 : 110;
+        const rw = Math.max(minW, Math.floor(fullW * scale));
+        const rh = Math.max(minH, Math.floor(fullH * scale));
+        const effectiveIter = scale < 1.0
+            ? Math.max(48, Math.min(this.maxIter, isLyap ? 72 : Math.floor(this.maxIter * 0.65)))
+            : this.maxIter;
+
         this.offscreenCanvas.width = rw;
         this.offscreenCanvas.height = rh;
         this.renderParallelToCanvas(
@@ -1077,14 +1154,16 @@ class DPlaneFractalsApp {
                 modelId: this.currentModel.id,
                 bounds: this.bounds,
                 paramC: this.paramC,
-                maxIter: this.maxIter,
+                maxIter: effectiveIter,
                 paletteId: this.paletteId
             },
             () => {
                 this.drawOrbitOverlay(fullW, fullH);
             }
         );
-        this.renderJuliaPreview(scale);
+        if (!skipAuxiliary) {
+            this.renderJuliaPreview(scale);
+        }
     }
 }
 
