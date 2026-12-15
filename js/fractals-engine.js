@@ -214,7 +214,59 @@ export const FRACTAL_MODELS = [
      hasParamC: false,
      defaultC: { cx: -0.82, cy: 0.22 },
      defaultZ0: { x: 0.0, y: 0.0 }
- }
+ },
+    {
+        id: 'lyapunov_ab',
+        category: 'lyapunov',
+        seq: 'AB',
+        nameKey: 'frac.model.lyapAB.name',
+        descKey: 'frac.model.lyapAB.desc',
+        formulaText: 'xₙ₊₁ = rₙ·xₙ(1 − xₙ),   rₙ ∈ {r_A, r_B} [AB],   λ = lim (1/N)∑ ln|rₙ(1 − 2xₙ)|',
+        bounds: { xMin: 2.0, xMax: 4.0, yMin: 2.0, yMax: 4.0 },
+        hasParamC: false,
+        isLyapunov: true,
+        defaultC: { cx: 3.45, cy: 3.85 },
+        defaultZ0: { x: 3.45, y: 3.85 }
+    },
+    {
+        id: 'lyapunov_aabb',
+        category: 'lyapunov',
+        seq: 'AABB',
+        nameKey: 'frac.model.lyapAABB.name',
+        descKey: 'frac.model.lyapAABB.desc',
+        formulaText: 'xₙ₊₁ = rₙ·xₙ(1 − xₙ),   rₙ ∈ {r_A, r_B} [AABB],   λ = lim (1/N)∑ ln|rₙ(1 − 2xₙ)|',
+        bounds: { xMin: 2.0, xMax: 4.0, yMin: 2.0, yMax: 4.0 },
+        hasParamC: false,
+        isLyapunov: true,
+        defaultC: { cx: 3.55, cy: 3.82 },
+        defaultZ0: { x: 3.55, y: 3.82 }
+    },
+    {
+        id: 'lyapunov_abbb',
+        category: 'lyapunov',
+        seq: 'ABBB',
+        nameKey: 'frac.model.lyapABBB.name',
+        descKey: 'frac.model.lyapABBB.desc',
+        formulaText: 'xₙ₊₁ = rₙ·xₙ(1 − xₙ),   rₙ ∈ {r_A, r_B} [ABBB],   λ = lim (1/N)∑ ln|rₙ(1 − 2xₙ)|',
+        bounds: { xMin: 2.0, xMax: 4.0, yMin: 2.0, yMax: 4.0 },
+        hasParamC: false,
+        isLyapunov: true,
+        defaultC: { cx: 3.30, cy: 3.90 },
+        defaultZ0: { x: 3.30, y: 3.90 }
+    },
+    {
+        id: 'lyapunov_zircon',
+        category: 'lyapunov',
+        seq: 'BBBBBBAAAAAA',
+        nameKey: 'frac.model.lyapZircon.name',
+        descKey: 'frac.model.lyapZircon.desc',
+        formulaText: 'xₙ₊₁ = rₙ·xₙ(1 − xₙ),   [BBBBBBAAAAAA — Zircon Zity]',
+        bounds: { xMin: 2.5, xMax: 3.4, yMin: 3.4, yMax: 4.0 },
+        hasParamC: false,
+        isLyapunov: true,
+        defaultC: { cx: 2.95, cy: 3.72 },
+        defaultZ0: { x: 2.95, y: 3.72 }
+    },
 ];
 
 const BASIN_PALETTES = {
@@ -303,6 +355,9 @@ const PALETTE_LUTS = {
 
 // Usado apenas para traçar a órbita discreta de 60 passos ao clicar
 export function traceComplexOrbit(modelId, z0x, z0y, cx, cy, maxSteps = 60) {
+    if (modelId && modelId.startsWith('lyapunov_')) {
+        return [{ x: z0x, y: z0y }];
+    }
     const pts = [{ x: z0x, y: z0y }];
     const isPlaneParam = (
         modelId === 'mandelbrot' || modelId === 'burning_ship' || modelId === 'tricorn' ||
@@ -568,6 +623,80 @@ export function renderFractalToImageData(ctx, width, height, modelId, bounds, pa
         return;
     }
 
+    if (modelId && modelId.startsWith('lyapunov_')) {
+        const modelObj = FRACTAL_MODELS.find(m => m.id === modelId);
+        const seqStr = (modelObj && modelObj.seq) ? modelObj.seq : 'AB';
+        const seqLen = seqStr.length;
+        const seqIsB = new Uint8Array(seqLen);
+        for (let k = 0; k < seqLen; k++) seqIsB[k] = (seqStr.charCodeAt(k) === 66) ? 1 : 0;
+
+        const warmSteps = Math.max(32, (maxIter * 0.30) | 0);
+        const evalSteps = Math.max(64, maxIter);
+        const invEval = 1.0 / evalSteps;
+
+        // Paletas dedicadas para expoente de Lyapunov (lambda < 0 ordenado vs lambda > 0 caótico)
+        const orderColor = paletteId === 'ocean' ? [56, 189, 248] : (paletteId === 'fire' ? [250, 204, 21] : [245, 158, 11]);
+        const superOrderColor = paletteId === 'ocean' ? [224, 242, 254] : (paletteId === 'fire' ? [255, 251, 235] : [254, 243, 199]);
+        const chaosColor = paletteId === 'ocean' ? [30, 58, 138] : (paletteId === 'fire' ? [153, 27, 27] : [49, 46, 129]);
+
+        let idx = 0;
+        for (let py = 0; py < height; py++) {
+            const rB = yMax - (py + 0.5) * dy;
+            for (let px = 0; px < width; px++, idx++) {
+                const rA = xMin + (px + 0.5) * dx;
+                let x = 0.5;
+                let stepIdx = 0;
+
+                // Transiente inicial
+                for (let w = 0; w < warmSteps; w++) {
+                    const r = seqIsB[stepIdx] ? rB : rA;
+                    stepIdx++;
+                    if (stepIdx === seqLen) stepIdx = 0;
+                    x = r * x * (1.0 - x);
+                }
+
+                // Acúmulo do expoente de Lyapunov
+                let sumLog = 0.0;
+                let diverged = false;
+                for (let n = 0; n < evalSteps; n++) {
+                    const r = seqIsB[stepIdx] ? rB : rA;
+                    stepIdx++;
+                    if (stepIdx === seqLen) stepIdx = 0;
+                    const deriv = Math.abs(r * (1.0 - 2.0 * x));
+                    sumLog += Math.log(deriv > 1e-16 ? deriv : 1e-16);
+                    x = r * x * (1.0 - x);
+                    if (!isFinite(x) || x < -1e4 || x > 1e4) {
+                        diverged = true;
+                        break;
+                    }
+                }
+
+                if (diverged) {
+                    buf32[idx] = packRGBA(8, 12, 24);
+                } else {
+                    const lambda = sumLog * invEval;
+                    if (lambda < 0.0) {
+                        // Regime estável/periódico: quanto mais negativo, mais brilhante (superatratores)
+                        const u = Math.min(1.0, Math.pow(Math.min(2.5, -lambda) / 2.5, 0.55));
+                        const rCol = (20 + (orderColor[0] - 20) * Math.min(1.0, u * 1.35) + (superOrderColor[0] - orderColor[0]) * Math.max(0.0, (u - 0.65) * 2.8)) | 0;
+                        const gCol = (26 + (orderColor[1] - 26) * Math.min(1.0, u * 1.35) + (superOrderColor[1] - orderColor[1]) * Math.max(0.0, (u - 0.65) * 2.8)) | 0;
+                        const bCol = (42 + (orderColor[2] - 42) * Math.min(1.0, u * 1.35) + (superOrderColor[2] - orderColor[2]) * Math.max(0.0, (u - 0.65) * 2.8)) | 0;
+                        buf32[idx] = packRGBA(Math.min(255, rCol), Math.min(255, gCol), Math.min(255, bCol));
+                    } else {
+                        // Regime caótico (lambda > 0)
+                        const v = Math.min(1.0, Math.pow(Math.min(1.2, lambda) / 1.2, 0.65));
+                        const rCol = (10 + chaosColor[0] * v) | 0;
+                        const gCol = (15 + chaosColor[1] * v) | 0;
+                        const bCol = (30 + chaosColor[2] * v) | 0;
+                        buf32[idx] = packRGBA(Math.min(255, rCol), Math.min(255, gCol), Math.min(255, bCol));
+                    }
+                }
+            }
+        }
+        ctx.putImageData(imgData, 0, 0);
+        return;
+    }
+
     if (modelId === 'nova' || modelId === 'nova_julia') {
         const isParam = (modelId === 'nova');
         const basinSet = BASIN_PALETTES[paletteId] || BASIN_PALETTES.spectral;
@@ -784,4 +913,26 @@ export function renderFractalToImageData(ctx, width, height, modelId, bounds, pa
     }
 
     ctx.putImageData(imgData, 0, 0);
+}
+
+export function computeLyapunovSeries(modelId, rA, rB, steps = 65) {
+    const modelObj = FRACTAL_MODELS.find(m => m.id === modelId);
+    const seqStr = (modelObj && modelObj.seq) ? modelObj.seq : 'AB';
+    const seqLen = seqStr.length;
+    let x = 0.5;
+    const xs = [x];
+    let sumLog = 0.0;
+    const warm = 40;
+    for (let i = 0; i < warm + steps; i++) {
+        const r = seqStr[i % seqLen] === 'B' ? rB : rA;
+        const deriv = Math.abs(r * (1.0 - 2.0 * x));
+        if (i >= warm) {
+            sumLog += Math.log(deriv > 1e-16 ? deriv : 1e-16);
+        }
+        x = r * x * (1.0 - x);
+        if (!isFinite(x)) break;
+        if (i >= warm) xs.push(x);
+    }
+    const nEff = Math.max(1, xs.length - 1);
+    return { series: xs, lambda: sumLog / nEff, seq: seqStr };
 }
