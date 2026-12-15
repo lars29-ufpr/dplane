@@ -1,7 +1,7 @@
 // js/app-fractals.js
-import { setLanguage, currentLang, translations } from './i18n.js?v=2.3';
-import { FRACTAL_MODELS, renderFractalToImageData, traceComplexOrbit, computeLyapunovSeries } from './fractals-engine.js?v=2.3';
-import { exportCanvasPNG, exportFractalSVG } from './export.js?v=2.3';
+import { setLanguage, currentLang, translations } from './i18n.js?v=2.3.1';
+import { FRACTAL_MODELS, renderFractalToImageData, traceComplexOrbit, computeLyapunovSeries } from './fractals-engine.js?v=2.3.1';
+import { exportCanvasPNG, exportFractalSVG } from './export.js?v=2.3.1';
 
 const NOTABLE_FRACTAL_PRESETS = [
     { id: 'seahorse', labelKey: 'frac.preset.seahorse', modelId: 'mandelbrot', bounds: { xMin: -0.768, xMax: -0.732, yMin: 0.088, yMax: 0.118 }, paramC: { cx: -0.750, cy: 0.103 }, maxIter: 220 },
@@ -1013,7 +1013,7 @@ class DPlaneFractalsApp {
             const cores = navigator.hardwareConcurrency || 4;
             const poolSize = Math.min(12, Math.max(2, cores));
             for (let i = 0; i < poolSize; i++) {
-                const w = new Worker('./js/fractal-worker.js?v=2.3', { type: 'module' });
+                const w = new Worker('./js/fractal-worker.js?v=2.3.1', { type: 'module' });
                 w.onerror = () => {
                     this.useWorkers = false;
                 };
