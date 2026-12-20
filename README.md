@@ -1,5 +1,6 @@
 # dplane v3.0 — Discrete Dynamical Systems Laboratory
 
+[![DOI](https://zenodo.org/badge/github/1456739143.svg)](https://doi.org/10.5281/zenodo.25465641)
 [![Version](https://img.shields.io/badge/version-2.3-0ea5e9.svg)](https://github.com/lars29-ufpr/dplane)
 [![Languages](https://img.shields.io/badge/languages-11-10b981.svg)](#multilingual-support--suporte-multilíngue)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
