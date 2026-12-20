@@ -1,0 +1,115 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage[margin=2.5cm]{geometry}
+
+\title{dplane: Uma Aplicação Web/PWA Open-Source e Multilíngue para o Ensino de Sistemas Dinâmicos Discretos}
+\author{Luiz Antonio Ribeiro de Santana\\
+\small Departamento de Matemática (DMAT) -- Universidade Federal do Paraná (UFPR)\\
+\small ORCID: \href{https://orcid.org/0009-0004-7421-4367}{0009-0004-7421-4367}\\
+\small Repositório: \url{https://github.com/lars29-ufpr/dplane} -- DOI: \href{https://doi.org/10.5281/zenodo.25465641}{10.5281/zenodo.25465641}}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+O ensino de sistemas dinâmicos discretos em cursos de graduação em Matemática, Física, Engenharia e áreas afins frequentemente esbarra na barreira de instalação de ambientes computacionais complexos ou na rigidez de scripts estáticos. Este artigo apresenta o \textbf{dplane}, uma aplicação web e \textit{Progressive Web App} (PWA) de código aberto, gratuita e sem necessidade de instalação, projetada para a exploração visual e interativa de sistemas dinâmicos discretos unidimensionais, bidimensionais e fractais. Desenvolvida com suporte nativo a múltiplos núcleos via \textit{Web Workers}, funcionamento offline e interface traduzida para 11 idiomas, a ferramenta integra o ecossistema educacional de código aberto da UFPR e busca democratizar o aprendizado ativo de conceitos como órbitas, diagramas de teia (\textit{cobweb}), bifurcações, expoentes de Lyapunov, pontos fixos, bacias de atração e conjuntos de Mandelbrot e Julia.
+\end{abstract}
+
+\section{Introdução}
+O estudo de sistemas dinâmicos discretos ocupa um papel central na formação científica e matemática moderna, conectando conceitos fundamentais de cálculo, álgebra linear e modelagem aplicada a fenômenos como dinâmica populacional, caos determinístico e geometria fractal~\cite{Strogatz2018,Kot2001,Devaney2003}. No entanto, em sala de aula, a exploração numérica e gráfica desses sistemas costuma exigir que estudantes instalem e configurem bibliotecas em Python, MATLAB ou ambientes similares — um obstáculo prático que frequentemente desvia o foco da interpretação matemática para questões de configuração de software.
+
+Para superar essa limitação no ensino de equações diferenciais ordinárias, desenvolvemos anteriormente as ferramentas \textit{dfieldX} e \textit{pplaneX}~\cite{RibeiroDeSantana2026}. O \textbf{dplane} estende essa proposta pedagógica para o domínio discreto, oferecendo um ambiente unificado diretamente no navegador em \url{https://lars29-ufpr.github.io/dplane/}, com código-fonte disponível sob licença MIT em \url{https://github.com/lars29-ufpr/dplane} e arquivamento permanente com DOI via Zenodo (\href{https://doi.org/10.5281/zenodo.25465641}{10.5281/zenodo.25465641}).
+
+\section{Arquitetura de Software e Principais Recursos}
+O \textbf{dplane} foi projetado com tecnologias web abertas (HTML5, CSS3 e JavaScript modular), priorizando desempenho numérico, facilidade de acesso e independência de bibliotecas externas em tempo de execução. A aplicação está disponível online como uma \textit{Progressive Web App} (PWA) sem necessidade de instalação em \url{https://lars29-ufpr.github.io/dplane/}, com código-fonte hospedado no GitHub em \url{https://github.com/lars29-ufpr/dplane}.
+
+\begin{itemize}
+    \item \textbf{Projeto Modular Unificado:} A interface organiza o estudo de sistemas dinâmicos discretos~\cite{Hirsch2013} em três módulos integrados:
+    \begin{itemize}
+        \item \textbf{Módulo 1D:} Relações de recorrência escalares $x_{n+1} = f(x_n)$ com diagramas de teia (\textit{cobweb}) interativos, séries temporais, diagramas de bifurcação e interpretação dinâmica de expressões matemáticas.
+        \item \textbf{Módulo 2D:} Sistemas discretos planares acoplados $(x_{n+1}, y_{n+1}) = (f(x_n, y_n), g(x_n, y_n))$ com retratos de fase interativos, recursos de \textit{zoom} e translação (\textit{pan}), séries temporais emparelhadas e exploração paramétrica.
+        \item \textbf{Módulo de Fractais e Bacias:} Bacias de atração (Newton, Halley, Nova, Magnet I), conjuntos de Mandelbrot, Julia e Phoenix, além de mapas de expoentes de Lyapunov.
+    \end{itemize}
+
+    \item \textbf{Computação Paralela com \textit{Web Workers}:} Cálculos intensivos em malha e varreduras paramétricas (diagramas de bifurcação, mapas de Lyapunov e fractais) são delegados a um conjunto (\textit{pool}) de \textit{ES Module Web Workers}, utilizando transferências \textit{zero-copy} via \texttt{ArrayBuffer} e cancelamento baseado em geração, o que mantém a interface gráfica responsiva mesmo em explorações de alta resolução~\cite{Hunter2007}.
+
+    \item \textbf{Entrega Dupla (Web/PWA e Inicializador Local):} Além da publicação estática no GitHub Pages com \textit{Service Worker} para uso \textit{offline}, o projeto inclui um inicializador local em Python (\texttt{desktop/dplane-local.py}) baseado exclusivamente na biblioteca padrão, sem dependências externas.
+
+    \item \textbf{Internacionalização (11 Idiomas):} A interface conta com localização completa em 11 idiomas, detecção automática do idioma do navegador e troca em tempo de execução sem necessidade de recarregar a página.
+\end{itemize}
+
+\section{Exemplos Didáticos e Guia de Uso da Interface}
+Os três módulos do \textbf{dplane} compartilham uma barra superior comum contendo os botões de navegação entre módulos (\textit{1D}, \textit{2D} e \textit{Fractais}), o seletor de idioma (com 11 idiomas) e, nos módulos 1D e 2D, o seletor de fundo dos gráficos (\textit{Escuro}, \textit{Neutro} ou \textit{Branco})[cite: 6, 7, 8]. A seguir, apresentamos os controles literais e o fluxo de uso de cada módulo junto aos respectivos exemplos clássicos.
+
+\subsection{Módulo 1D: Mapa Logístico}
+No Módulo 1D, o cabeçalho exibe o diagnóstico dinâmico em tempo real (\textit{Expoente de Lyapunov} e regime observado)[cite: 6]. No painel lateral esquerdo, o usuário encontra os seguintes controles:
+\begin{itemize}
+    \item \textbf{Modelo Dinâmico e Equação Personalizada:} Menu suspenso para seleção de mapas pré-definidos ou inserção de uma expressão personalizada $x_{n+1} = f(x)$, acompanhada dos campos \textit{x mín}, \textit{x máx}, do seletor \textit{Parâmetro de Bifurcação} e do botão \textbf{Aplicar Modelo}[cite: 6]. As funções suportadas incluem \texttt{sin}, \texttt{cos}, \texttt{tan}, \texttt{exp}, \texttt{log}, \texttt{sqrt}, \texttt{abs}, \texttt{mod(a,b)}, \texttt{pi} e \texttt{e} (com \texttt{\^{}} para potência)[cite: 6].
+    \item \textbf{Condição Inicial ($x_0$) e Parâmetros:} Controle deslizante (\textit{slider}) e campo numérico para ajustar $x_0$, seguidos dos \textit{sliders} específicos de cada modelo e de um cartão informativo com a fórmula e a descrição do sistema[cite: 6].
+    \item \textbf{Gráficos e Botões de Ação:} A área principal exibe três painéis — \textbf{Diagrama de Teia (Cobweb)}, \textbf{Série Temporal (Órbita Dupla)} e \textbf{Diagrama de Bifurcação 1D} — cada um com botões dedicados de exportação em \textbf{PNG} e \textbf{SVG}[cite: 6]. No diagrama de bifurcação, é possível aplicar zoom local usando \textit{Shift + arrastar} (ou botão direito) e retornar à vista original pelo botão \textbf{Resetar Zoom}[cite: 6]. Nos demais gráficos, a roda do mouse controla o zoom e o arraste realiza a translação (\textit{pan})[cite: 6].
+\end{itemize}
+
+Na Figura~\ref{fig:1d}, observa-se o mapa logístico canônico~\cite{May1976} ($x_{n+1} = r x_n (1 - x_n)$) em $r = 3{,}80$ e $x_0 = 0{,}2$, reunindo o diagrama de teia, a série temporal com órbita dupla (evidenciando o efeito borboleta quando $\lambda > 0$), o expoente de Lyapunov calculado ($\lambda = 0{,}419$) e o diagrama de bifurcação[cite: 6].
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figures/fig1_1d.png}
+    \caption{Módulo 1D do \textbf{dplane} exibindo o mapa logístico canônico~\cite{May1976} em $r = 3{,}80$ ($x_0 = 0{,}2$), com diagrama de teia (\textit{Cobweb}), série temporal (órbita dupla), expoente de Lyapunov ($\lambda = 0{,}419$) e diagrama de bifurcação.}
+    \label{fig:1d}
+\end{figure}
+
+\subsection{Módulo 2D: Mapa de Hénon}
+No Módulo 2D (\textit{Sandbox}), a barra superior acrescenta o diagnóstico de Lyapunov planar ($\lambda_1, \lambda_2$) e o controle deslizante de \textbf{Iterações} (de 100 até 150\,000, com padrão em 50\,000)[cite: 7]. Os principais controles do painel lateral são:
+\begin{itemize}
+    \item \textbf{Modelo Dinâmico 2D e Sistema Personalizado:} Seleção de modelos pré-definidos ou edição livre das equações $x_{n+1} = f(x, y)$ e $y_{n+1} = g(x, y)$, com limites de domínio (\textit{x mín}, \textit{x máx}, \textit{y mín}, \textit{y máx}) e botão \textbf{Aplicar Sistema}[cite: 7].
+    \item \textbf{Condições Iniciais:} Controles deslizantes e campos numéricos para $(x_0, y_0)$, que também podem ser definidos clicando diretamente sobre o gráfico do plano de fases[cite: 7].
+    \item \textbf{Ferramentas Interativas 2D:} Caixas de seleção para \textbf{Gradiente Temporal (Cinza $\rightarrow$ Azul $\rightarrow$ Ciano $\rightarrow$ Branco)} e \textbf{Manter Órbitas (Multi-órbita)}, além dos botões \textbf{Limpar Órbitas} e \textbf{Pontos Fixos} (com exibição dos ciclos e pontos fixos detectados logo abaixo)[cite: 7].
+    \item \textbf{Gráficos e Exportação:} O \textbf{Plano de Fases (Phase Plane)} e a \textbf{Série Temporal (X e Y vs n)} possuem botões individuais de exportação em \textbf{PNG} e \textbf{SVG}; na série temporal, um seletor permite alternar entre \textit{X e Y}, \textit{Apenas X} ou \textit{Apenas Y}[cite: 7].
+\end{itemize}
+
+A Figura~\ref{fig:2d} apresenta o mapa de Hénon~\cite{Henon1976} ($x_{n+1} = 1 - a x_n^2 + y_n$, $y_{n+1} = b x_n$) com $a = 1{,}4$, $b = 0{,}3$ e 50\,000 iterações em gradiente temporal, exibindo os expoentes de Lyapunov ($\lambda_1 = 0{,}425$, $\lambda_2 = -1{,}629$), os pontos fixos do tipo sela e as séries temporais emparelhadas.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figures/fig2_2d.png}
+    \caption{Módulo 2D do \textbf{dplane} exibindo o mapa de Hénon~\cite{Henon1976} ($a = 1{,}4$, $b = 0{,}3$) com 50\,000 iterações em gradiente temporal, expoentes de Lyapunov ($\lambda_1 = 0{,}425$, $\lambda_2 = -1{,}629$), pontos de sela e séries temporais de $X$ e $Y$.}
+    \label{fig:2d}
+\end{figure}
+
+\subsection{Fractais e Bacias: Conjuntos de Mandelbrot e Julia}
+No módulo \textit{Fractais \& Bacias}, a barra superior disponibiliza o botão \textbf{Guia \& Fórmulas} (que abre um diálogo de referência matemática para as quatro famílias implementadas: Bacias de Raízes de Newton-Raphson e Halley; Sistemas Racionais e Mapa Nova; Tempo de Escape, Julia e Phoenix; e Expoentes de Lyapunov 1D $\rightarrow$ 2D e Zircon Zity) e o indicador de coordenadas do cursor $z = x + yi$[cite: 8]. No painel lateral, encontram-se:
+\begin{itemize}
+    \item \textbf{Sistema e Presets:} Menus para escolher o \textbf{Sistema Complexo / Bacia} e as \textbf{Regiões Notáveis (Presets)}[cite: 8].
+    \item \textbf{Iterações e Cores:} Controle deslizante de \textbf{Iterações Máximas} (30 a 400, padrão 120) e seletor de \textbf{Paleta de Cores (Escape)} com as opções \textit{Espectral Suave}, \textit{Oceano Profundo} e \textit{Fogo / Solar}[cite: 8].
+    \item \textbf{Parâmetro $c = c_x + i c_y$ e Ações:} Controles deslizantes para $\mathrm{Re}(c) = c_x$ e $\mathrm{Im}(c) = c_y$ (no intervalo $[-2{,}0,\, 2{,}0]$), além dos botões \textbf{Resetar Zoom} e \textbf{Limpar Órbita}[cite: 8].
+    \item \textbf{Visualização Acoplada e Exportação:} O usuário pode clicar no gráfico principal para traçar órbitas $z_n$, usar a roda do mouse para zoom ou \textit{Shift + arrastar} para zoom em caixa[cite: 8]. Nos modos acoplados, é exibido o painel \textbf{Conjunto de Julia Acoplado $K(c)$} acompanhado de legenda visual (interior, tempo de escape/bacia e guia da órbita, ou passos A/B e linhas de ordem/caos no modo Lyapunov), com botões de exportação \textbf{PNG} e \textbf{SVG} em ambos os gráficos[cite: 8].
+\end{itemize}
+
+Conforme ilustrado na Figura~\ref{fig:fractals}, o acoplamento Mandelbrot--Julia~\cite{Devaney2003} permite inspecionar em tempo real a correspondência entre o plano de parâmetros e o plano dinâmico, destacando no exemplo uma órbita crítica de período~5.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figures/fig3_fractals.png}
+    \caption{Módulo de Fractais e Bacias do \textbf{dplane} exibindo o conjunto de Mandelbrot (plano de parâmetros) e o conjunto de Julia acoplado $K(c)$~\cite{Devaney2003}, com uma órbita crítica de período~5 em destaque.}
+    \label{fig:fractals}
+\end{figure}
+
+\section{Considerações Finais}
+Este artigo apresentou o \textbf{dplane}, uma aplicação web e \textit{Progressive Web App} (PWA) de código aberto voltada ao ensino de sistemas dinâmicos discretos. Ao reunir em um único ambiente os módulos 1D, 2D e de Fractais e Bacias — com computação paralela via \textit{Web Workers}, funcionamento \textit{offline}, inicializador local em Python sem dependências externas e interface em 11 idiomas — a ferramenta reduz barreiras técnicas em sala de aula e incentiva a exploração visual e interativa de fenômenos clássicos como bifurcações, caos determinístico, atratores estranhos e dinâmica complexa.
+
+A possibilidade de inserir expressões personalizadas nos módulos 1D e 2D amplia esse escopo para além dos exemplos pré-definidos, permitindo que docentes e estudantes investiguem modelos próprios sem editar código-fonte. Além de complementar as ferramentas \textit{dfieldX} e \textit{pplaneX} no domínio contínuo~\cite{RibeiroDeSantana2026}, o \textbf{dplane} integra-se a um ecossistema aberto que possibilita reproduzir experimentos, exportar figuras em formatos vetoriais e rasterizados (SVG e PNG) e adaptar o código-fonte sob licença MIT. O software encontra-se disponível em \url{https://lars29-ufpr.github.io/dplane/}, com código em \url{https://github.com/lars29-ufpr/dplane} e arquivamento permanente via Zenodo (\href{https://doi.org/10.5281/zenodo.25465641}{10.5281/zenodo.25465641}).
+
+Como trabalhos futuros, prevê-se a ampliação do catálogo de modelos pré-definidos nos três módulos, o refinamento contínuo do desempenho e da experiência em dispositivos móveis, e a elaboração de roteiros de atividades e sequências didáticas voltadas a disciplinas de graduação e pós-graduação em Matemática, Física e áreas correlatas.
+
+\bibliographystyle{plain}
+\bibliography{referencias}
+
+\end{document}
