@@ -1,5 +1,5 @@
 // sw.js — dplane v3.0 Offline Service Worker
-const CACHE_NAME = 'dplane-v3.0.6';
+const CACHE_NAME = 'dplane-v3.0.7';
 
 const CORE_ASSETS = [
   './',

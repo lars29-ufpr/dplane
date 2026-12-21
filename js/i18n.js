@@ -3372,5 +3372,16 @@ export function setLanguage(lang) {
         }
     });
 
+    const path = window.location.pathname;
+    if (path.endsWith('2d.html') && translations[lang]['title.module2d']) {
+        document.title = `dplane | ${translations[lang]['title.module2d']}`;
+    } else if (path.endsWith('fractals.html') && translations[lang]['title.moduleFractals']) {
+        document.title = `dplane | ${translations[lang]['title.moduleFractals']}`;
+    } else if (path.endsWith('1d.html') && translations[lang]['title.module']) {
+        document.title = `dplane | ${translations[lang]['title.module']}`;
+    } else if (translations[lang]['home.subtitle']) {
+        document.title = `dplane • ${translations[lang]['home.subtitle']}`;
+    }
+
     window.dispatchEvent(new CustomEvent('languageChanged', { detail: { lang } }));
 }
