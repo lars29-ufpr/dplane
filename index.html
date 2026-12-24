@@ -438,23 +438,75 @@
       --bg-dark: #f1f5f9;
       --card-bg: #ffffff;
       --card-border: #cbd5e1;
-      --cyan-accent: #0284c7;
+      --cyan-accent: #0369a1;
       --text-main: #0f172a;
-      --text-muted: #475569;
+      --text-muted: #334155;
       color-scheme: light;
     }
     html[data-theme="light"] .about-card {
       box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
     }
+    html[data-theme="light"] .about-author {
+      color: #1d4ed8;
+    }
+    html[data-theme="light"] .about-list {
+      color: #1e293b;
+    }
+    html[data-theme="light"] .suite-ecosystem-box {
+      background: rgba(2, 132, 199, 0.08);
+      border-color: rgba(2, 132, 199, 0.32);
+      color: #1e293b;
+    }
+    html[data-theme="light"] .suite-ecosystem-box strong {
+      color: #0f172a;
+    }
+    html[data-theme="light"] .suite-ecosystem-box a {
+      color: #0369a1;
+    }
+    html[data-theme="light"] .institutional-logos {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+    }
+    html[data-theme="light"] .module-card {
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+    html[data-theme="light"] .module-card:hover {
+      box-shadow: 0 12px 28px rgba(3, 105, 161, 0.16);
+    }
+    html[data-theme="light"] .module-card p,
+    html[data-theme="light"] .brand-subtitle,
+    html[data-theme="light"] footer {
+      color: #334155;
+    }
+    html[data-theme="light"] .brand-title > span:last-child,
+    html[data-theme="light"] #btn-install-pwa {
+      color: #0369a1 !important;
+      background: rgba(2, 132, 199, 0.12) !important;
+      border-color: rgba(2, 132, 199, 0.42) !important;
+    }
     html[data-theme="light"] #home-lang-select,
     html[data-theme="light"] #home-theme-btn,
     html[data-theme="light"] #skip-btn {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       color: #0f172a;
       border-color: #cbd5e1;
     }
     html[data-theme="light"] .footer-links a {
-      color: #475569;
+      color: #334155;
+    }
+    html[data-theme="light"] .footer-links a:hover,
+    html[data-theme="light"] .footer-links button {
+      color: #0369a1;
+    }
+    @media (max-width: 860px) {
+      #home-theme-btn {
+        position: absolute;
+        top: 12px;
+        right: 16px;
+        padding: 5px 10px;
+        font-size: 0.82rem;
+      }
     }
   </style>
   <link rel="manifest" href="manifest.json">
