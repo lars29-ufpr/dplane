@@ -95,3 +95,64 @@ export function setPlotTheme(themeId) {
     try { localStorage.setItem('dplane_plot_theme', themeId); } catch (e) {}
     window.dispatchEvent(new CustomEvent('plotThemeChanged', { detail: { themeId } }));
 }
+
+// Gerenciador de tema Claro / Escuro da interface (compartilhado com a Suíte EDO)
+export const SUITE_THEME_KEY = 'suite-edo-theme';
+
+export function getUiTheme() {
+    const attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'light' || attr === 'dark') return attr;
+    try {
+        const saved = localStorage.getItem(SUITE_THEME_KEY);
+        if (saved === 'light' || saved === 'dark') return saved;
+    } catch (e) {}
+    return 'dark';
+}
+
+export function setUiTheme(theme, { syncPlot = true, persist = true } = {}) {
+    const nextTheme = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', nextTheme);
+
+    if (persist) {
+        try { localStorage.setItem(SUITE_THEME_KEY, nextTheme); } catch (e) {}
+    }
+
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+        metaTheme.setAttribute('content', nextTheme === 'light' ? '#f1f5f9' : '#0b1329');
+    }
+
+    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', nextTheme === 'light' ? 'true' : 'false');
+        const icon = btn.querySelector('.theme-icon');
+        if (icon) icon.textContent = nextTheme === 'light' ? '☾' : '☀';
+    });
+
+    if (syncPlot) {
+        setPlotTheme(nextTheme);
+        const sel = document.getElementById('plot-theme-select');
+        if (sel) sel.value = nextTheme;
+    }
+
+    window.dispatchEvent(new CustomEvent('uiThemeChanged', { detail: { theme: nextTheme } }));
+}
+
+export function initUiTheme({ syncPlot = true } = {}) {
+    let initial = 'dark';
+    try {
+        const saved = localStorage.getItem(SUITE_THEME_KEY);
+        if (saved === 'light' || saved === 'dark') initial = saved;
+    } catch (e) {}
+
+    setUiTheme(initial, { syncPlot, persist: false });
+
+    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+        if (btn.dataset.uiThemeBound === '1') return;
+        btn.dataset.uiThemeBound = '1';
+        btn.addEventListener('click', () => {
+            const current = getUiTheme();
+            setUiTheme(current === 'light' ? 'dark' : 'light', { syncPlot, persist: true });
+        });
+    });
+}
+

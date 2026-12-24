@@ -1,12 +1,20 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>dplane | Módulo 2D</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('suite-edo-theme');
+          if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+        } catch (_) {}
+      })();
+    </script>
     <link rel="icon" type="image/jpeg" href="assets/dplane.jpeg">
-    <link rel="stylesheet" href="css/main.css?v=2.3">
-    <link rel="stylesheet" href="[https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&display=swap](https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&display=swap)">
+    <link rel="stylesheet" href="css/main.css?v=3.1">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&display=swap">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0b1329">
 </head>
@@ -28,8 +36,14 @@
             <a href="fractals.html" id="nav-fractals" class="nav-btn" data-i18n="nav.fractals" style="color: var(--text-muted); text-decoration: none; padding: 5px 10px; border: 1px solid var(--border); border-radius: 4px;">Fractais</a>
         </nav>
 
+        <!-- Botão de Tema Claro / Escuro -->
+        <button id="btn-theme-toggle" type="button" class="ui-theme-btn" data-theme-toggle aria-pressed="false" aria-label="Alternar tema claro / escuro" title="Alternar tema claro / escuro" data-i18n-aria="theme.aria" data-i18n-title="theme.aria" style="margin-left: auto; margin-right: 10px;">
+            <span class="theme-icon" aria-hidden="true">☀</span>
+            <span data-i18n="theme.toggle">Tema</span>
+        </button>
+
         <!-- Seletor de Fundo dos Gráficos -->
-        <div class="theme-selector" style="margin-left: auto; margin-right: 10px;">
+        <div class="theme-selector" style="margin-right: 10px;">
             <select id="plot-theme-select" aria-label="Fundo dos Gráficos">
                 <option value="dark" data-i18n="theme.dark">🌑 Escuro</option>
                 <option value="neutral" data-i18n="theme.neutral">🌫️ Neutro</option>
@@ -37,7 +51,7 @@
             </select>
         </div>
 
-        <!-- Seletor de Idiomas (9 idiomas da Suíte) -->
+        <!-- Seletor de Idiomas (11 idiomas da Suíte) -->
         <div class="lang-selector" style="margin-right: 12px;">
             <select id="lang-select" aria-label="Idioma / Language">
                 <option value="pt">🇧🇷 Português</option>

@@ -1,7 +1,7 @@
 // js/app-2d.js
 
 import { setLanguage, currentLang, translations } from './i18n.js?v=2.3';
-import { setPlotTheme, currentPlotThemeId } from './theme.js';
+import { setPlotTheme, currentPlotThemeId, initUiTheme } from './theme.js';
 import { MODELS_2D } from './models-2d.js';
 import { compileCustom2D } from './custom-parser.js';
 import { calculateLyapunov2D, classifyLyapunov2D, findFixedPoints2D, detectPeriodicCycle2D } from './math-engine-2d.js';
@@ -83,6 +83,7 @@ class DPlane2DApp {
             this.themeSelect.addEventListener('change', (e) => setPlotTheme(e.target.value));
         }
         window.addEventListener('plotThemeChanged', () => this.updateSimulation());
+        initUiTheme({ syncPlot: true });
 
         this.langSelect = document.getElementById('lang-select');
         if (this.langSelect) {

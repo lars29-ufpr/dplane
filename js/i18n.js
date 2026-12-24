@@ -155,6 +155,8 @@ export const translations = {
         "title.main": "dplane",
         "title.module": "Módulo 1D",
         "theme.dark": "🌑 Escuro",
+        "theme.toggle": "Tema",
+        "theme.aria": "Alternar tema claro / escuro",
         "theme.neutral": "🌫️ Neutro",
         "theme.light": "☀️ Branco",
         "label.lyapunov": "Expoente de Lyapunov:",
@@ -458,6 +460,8 @@ export const translations = {
         "title.main": "dplane",
         "title.module": "1D Module",
         "theme.dark": "🌑 Dark",
+        "theme.toggle": "Theme",
+        "theme.aria": "Toggle light / dark theme",
         "theme.neutral": "🌫️ Neutral",
         "theme.light": "☀️ White",
         "label.lyapunov": "Lyapunov Exponent:",
@@ -761,6 +765,8 @@ export const translations = {
         "title.main": "dplane",
         "title.module": "Módulo 1D",
         "theme.dark": "🌑 Oscuro",
+        "theme.toggle": "Tema",
+        "theme.aria": "Alternar tema claro / oscuro",
         "theme.neutral": "🌫️ Neutro",
         "theme.light": "☀️ Blanco",
         "label.lyapunov": "Exponente de Lyapunov:",
@@ -1064,6 +1070,8 @@ export const translations = {
         "title.main": "dplane",
         "title.module": "Module 1D",
         "theme.dark": "🌑 Sombre",
+        "theme.toggle": "Thème",
+        "theme.aria": "Basculer thème clair / sombre",
         "theme.neutral": "🌫️ Neutre",
         "theme.light": "☀️ Blanc",
         "label.lyapunov": "Exposant de Lyapunov :",
@@ -1367,6 +1375,8 @@ export const translations = {
         "title.main": "dplane",
         "title.module": "Модуль 1D",
         "theme.dark": "🌑 Тёмный",
+        "theme.toggle": "Тема",
+        "theme.aria": "Переключить светлую / тёмную тему",
         "theme.neutral": "🌫️ Нейтральный",
         "theme.light": "☀️ Белый",
         "label.lyapunov": "Показатель Ляпунова:",
@@ -1670,6 +1680,8 @@ export const translations = {
         "title.main": "dplane",
         "title.module": "1D Модул",
         "theme.dark": "🌑 Тъмен",
+        "theme.toggle": "Тема",
+        "theme.aria": "Превключване на светла / тъмна тема",
         "theme.neutral": "🌫️ Неутрален",
         "theme.light": "☀️ Бял",
         "label.lyapunov": "Показател на Ляпунов:",
@@ -1973,6 +1985,8 @@ export const translations = {
         "title.main": "dplane",
         "title.module": "Модуль 1D",
         "theme.dark": "🌑 Темний",
+        "theme.toggle": "Тема",
+        "theme.aria": "Перемкнути світлу / темну тему",
         "theme.neutral": "🌫️ Нейтральний",
         "theme.light": "☀️ Білий",
         "label.lyapunov": "Показник Ляпунова:",
@@ -2276,6 +2290,8 @@ export const translations = {
         "title.main": "dplane",
         "title.module": "1D-Modul",
         "theme.dark": "🌑 Dunkel",
+        "theme.toggle": "Design",
+        "theme.aria": "Helles / dunkles Design umschalten",
         "theme.neutral": "🌫️ Neutral",
         "theme.light": "☀️ Weiß",
         "label.lyapunov": "Ljapunow-Exponent:",
@@ -2579,6 +2595,8 @@ export const translations = {
         "title.main": "dplane",
         "title.module": "Modulo 1D",
         "theme.dark": "🌑 Scuro",
+        "theme.toggle": "Tema",
+        "theme.aria": "Cambia tema chiaro / scuro",
         "theme.neutral": "🌫️ Neutro",
         "theme.light": "☀️ Bianco",
         "label.lyapunov": "Esponente di Lyapunov:",
@@ -2872,6 +2890,8 @@ export const translations = {
         "title.main": "dplane",
         "title.module": "1Dモジュール",
         "theme.dark": "🌑 ダーク",
+        "theme.toggle": "テーマ",
+        "theme.aria": "ライト / ダークテーマ切替",
         "theme.neutral": "🌫️ ニュートラル",
         "theme.light": "☀️ ホワイト",
         "label.lyapunov": "リアプノフ指数:",
@@ -3175,6 +3195,8 @@ export const translations = {
         "title.main": "dplane",
         "title.module": "1D 模块",
         "theme.dark": "🌑 深色",
+        "theme.toggle": "主题",
+        "theme.aria": "切换浅色 / 深色主题",
         "theme.neutral": "🌫️ 中性灰",
         "theme.light": "☀️ 纯白",
         "label.lyapunov": "李雅普诺夫指数:",
@@ -3369,6 +3391,20 @@ export function setLanguage(lang) {
         const key = el.getAttribute('data-i18n');
         if (translations[lang][key]) {
             el.textContent = translations[lang][key];
+        }
+    });
+
+    document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        const key = el.getAttribute('data-i18n-title');
+        if (translations[lang][key]) {
+            el.setAttribute('title', translations[lang][key]);
+        }
+    });
+
+    document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+        const key = el.getAttribute('data-i18n-aria');
+        if (translations[lang][key]) {
+            el.setAttribute('aria-label', translations[lang][key]);
         }
     });
 

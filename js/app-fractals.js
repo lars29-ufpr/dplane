@@ -2,6 +2,7 @@
 import { setLanguage, currentLang, translations } from './i18n.js?v=2.3.3';
 import { FRACTAL_MODELS, renderFractalToImageData, traceComplexOrbit, computeLyapunovSeries } from './fractals-engine.js?v=2.3.3';
 import { exportCanvasPNG, exportFractalSVG } from './export.js?v=2.3.3';
+import { initUiTheme } from './theme.js';
 
 const NOTABLE_FRACTAL_PRESETS = [
     // newton_z3
@@ -155,6 +156,8 @@ class DPlaneFractalsApp {
         this.cursorCoords = document.getElementById('fractal-cursor-coords');
         this.canvas = document.getElementById('fractal-main-canvas');
         this.ctx = this.canvas.getContext('2d');
+
+        initUiTheme({ syncPlot: false });
 
         if (this.langSelect) {
             this.langSelect.addEventListener('change', (e) => {

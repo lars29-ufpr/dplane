@@ -350,3 +350,99 @@ canvas {
 .brand-wordmark .brand-rest {
     color: #f8fafc;
 }
+
+/* ==========================================================================
+   Alternador de Tema Claro / Escuro & Tema Claro (sincronizado com Suíte EDO)
+   ========================================================================== */
+.top-bar {
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+}
+
+.top-bar select {
+    width: auto;
+}
+
+.theme-selector,
+.lang-selector,
+.ui-theme-btn {
+    flex-shrink: 0;
+}
+
+.ui-theme-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0.42rem 0.72rem;
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.ui-theme-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.ui-theme-btn .theme-icon {
+    font-size: 0.95em;
+    line-height: 1;
+}
+
+html[data-theme="light"] {
+    --bg-dark: #f1f5f9;
+    --panel-bg: #ffffff;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --accent: #0284c7;
+    --border: #cbd5e1;
+    color-scheme: light;
+}
+
+html[data-theme="light"] .brand-wordmark .brand-d {
+    color: #0284c7;
+}
+
+html[data-theme="light"] .brand-wordmark .brand-rest {
+    color: #0f172a;
+}
+
+html[data-theme="light"] .export-btn {
+    background: #f8fafc;
+    color: #334155;
+    border-color: #cbd5e1;
+}
+
+html[data-theme="light"] .export-btn:hover {
+    background: rgba(2, 132, 199, 0.1);
+    color: #0284c7;
+    border-color: #0284c7;
+}
+
+html[data-theme="light"] #custom-1d-panel,
+html[data-theme="light"] #custom-2d-panel,
+html[data-theme="light"] #model-info,
+html[data-theme="light"] #julia-companion-legend,
+html[data-theme="light"] .control-panel [style*="rgba(15, 23, 42"],
+html[data-theme="light"] #frac-guide-modal [style*="rgba(15, 23, 42"] {
+    background: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] #frac-guide-modal {
+    background: rgba(15, 23, 42, 0.45) !important;
+}
+
+html[data-theme="light"] #apply-custom-1d-btn,
+html[data-theme="light"] #apply-custom-2d-btn {
+    color: #ffffff !important;
+}
+

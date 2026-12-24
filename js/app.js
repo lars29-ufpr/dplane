@@ -1,4 +1,4 @@
-import { setPlotTheme, currentPlotThemeId } from './theme.js';
+import { setPlotTheme, currentPlotThemeId, initUiTheme } from './theme.js';
 import { exportCanvasPNG, exportCobwebSVG, exportTimeSeries1DSVG, exportDenseCanvasSVG } from './export.js?v=2.3';
 // js/app.js
 
@@ -128,6 +128,7 @@ class DPlaneApp {
             this.themeSelect.addEventListener('change', (e) => setPlotTheme(e.target.value));
         }
         window.addEventListener('plotThemeChanged', () => this.updateSimulation(true));
+        initUiTheme({ syncPlot: true });
 
         this.langSelect = document.getElementById('lang-select');
         this.langSelect.addEventListener('change', (e) => {

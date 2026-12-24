@@ -1,12 +1,20 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>dplane | Fractais & Bacias de Atração</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('suite-edo-theme');
+          if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+        } catch (_) {}
+      })();
+    </script>
     <link rel="icon" type="image/jpeg" href="assets/dplane.jpeg">
-    <link rel="stylesheet" href="css/main.css?v=3.0.0">
-    <link rel="stylesheet" href="[https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&display=swap](https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&display=swap)">
+    <link rel="stylesheet" href="css/main.css?v=3.1">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&display=swap">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0b1329">
 </head>
@@ -28,7 +36,12 @@
             <button type="button" id="frac-guide-btn" data-i18n="frac.guideBtn" style="color: var(--text-main); background: rgba(148, 163, 184, 0.12); border: 1px solid var(--border); border-radius: 4px; padding: 5px 10px; cursor: pointer; font-size: 0.85rem; font-weight: 600;">Guia & Fórmulas</button>
         </nav>
 
-        <div class="lang-selector" style="margin-left: auto; margin-right: 15px;">
+        <button id="btn-theme-toggle" type="button" class="ui-theme-btn" data-theme-toggle aria-pressed="false" aria-label="Alternar tema claro / escuro" title="Alternar tema claro / escuro" data-i18n-aria="theme.aria" data-i18n-title="theme.aria" style="margin-left: auto; margin-right: 10px;">
+            <span class="theme-icon" aria-hidden="true">☀</span>
+            <span data-i18n="theme.toggle">Tema</span>
+        </button>
+
+        <div class="lang-selector" style="margin-right: 15px;">
             <select id="lang-select" aria-label="Idioma / Language">
                 <option value="pt">🇧🇷 Português</option>
                 <option value="en">🇺🇸 English</option>
